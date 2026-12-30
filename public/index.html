@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Scia, corse su hoverboard</title>
+<meta name="description" content="Corse 3D su hoverboard, da solo o online fino a 5 amici. Gratis, dal telefono.">
+<meta property="og:title" content="Scia, corse su hoverboard">
+<meta property="og:description" content="Entra nella stanza e corri: niente da installare, nessun account.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3a27c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;1,600;1,800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10262c;--cream:#fff4e2;--hot:#ff5436;--sun:#ffd21f;--air:#2ff0c8;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#f3a27c;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{color-scheme:light;color:var(--ink);font:500 16px/1.3 Kanit,"Arial Narrow",Arial,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2{font-style:italic;font-weight:800;line-height:.9;margin:0}
+[hidden]{display:none!important}
+#c,#pad,#flash{position:fixed;inset:0;width:100%;height:100%;display:block}
+#flash{background:#fff;opacity:0;pointer-events:none}
+.scr{position:fixed;inset:0;display:none;padding:calc(14px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
+.cta{background:var(--hot);color:#fff;font-style:italic;font-weight:800;font-size:26px;line-height:1;min-height:60px;padding:0 28px;transform:skewX(-9deg);box-shadow:6px 6px 0 var(--ink)}
+.cta:active{translate:4px 4px;box-shadow:2px 2px 0 var(--ink)}
+.sec{background:var(--cream);min-height:46px;padding:0 18px;font-weight:600;transform:skewX(-9deg)}
+.sec:active{background:var(--sun)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-s="load">
+<canvas id="c" aria-label="Scena di gioco 3D"></canvas>
+
+<style>
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#f3a27c;z-index:9;text-align:center;padding:24px}
+#load h1{font-size:96px;color:#fff;transform:skewX(-6deg);text-shadow:7px 7px 0 var(--ink)}
+#load div{width:200px;height:10px;background:var(--ink);transform:skewX(-20deg);overflow:hidden}#load i{display:block;height:100%;width:40%;background:var(--sun);animation:ld 1s linear infinite}@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+</style>
+<section id="load"><h1>Scia</h1><div><i></i></div><p id="loadT">Carico le piste</p></section>
+
+<style>
+[data-s=menu] #menu{display:flex;flex-direction:column;justify-content:space-between}
+#menu header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#menu h1{font-size:clamp(60px,19vw,104px);color:#fff;transform:skewX(-5deg);text-shadow:5px 5px 0 var(--ink)}
+#menu header div:last-child{display:grid;gap:8px;justify-items:end}
+#menu .sec{font-size:15px;min-height:44px;padding:0 14px;white-space:nowrap}
+.box{background:var(--cream);padding:14px;display:grid;gap:11px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));max-width:460px;width:100%;margin-inline:auto}
+.who{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:10px}
+.who>button{height:64px;background:var(--ink);color:var(--sun);font-size:30px;font-weight:800;transform:skewX(-9deg)}
+.who h2{font-size:32px}.who p{margin:0;font-size:15px}
+.who .nm{display:flex;align-items:baseline;gap:10px}
+#rStats{display:grid;gap:3px;margin-top:5px}#rStats div{display:grid;grid-template-columns:62px 1fr;align-items:center;font-size:13px;line-height:1.15}#rStats i{height:7px;background:#e4d3ba;transform:skewX(-20deg)}#rStats b{display:block;height:100%;background:var(--hot)}
+#tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tracks button{height:74px;text-align:left;padding:7px 9px;color:#fff;background:linear-gradient(var(--a),var(--b) 62%,var(--d));display:flex;flex-direction:column;justify-content:space-between;transform:skewX(-5deg);outline-offset:-4px}
+#tracks b{line-height:1.05;font-size:15px;font-style:italic;text-shadow:0 1px 3px #0009}#tracks small{font-size:13px;color:var(--ink);background:var(--cream);align-self:flex-start;padding:0 7px}
+#tracks .on{box-shadow:inset 0 0 0 4px var(--ink)}
+#tSub{margin:0;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+#diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#ecdcc4}#diff button{min-height:46px;font-size:14px}#diff .on{background:var(--ink);color:#fff}
+.row .cta{box-shadow:none;min-height:52px}.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}.row.two .cta{padding:0 8px}.cta.alt{background:var(--ink);color:var(--sun)}
+@media (min-aspect-ratio:1/1){[data-s=menu] #menu{justify-content:space-between}.box{margin-inline:auto 0;width:min(430px,54vw)}#menu header{position:absolute;inset:calc(12px + var(--st)) calc(16px + var(--sr)) auto calc(20px + var(--sl))}#menu h1{font-size:clamp(54px,11vw,110px)}#menu header div:last-child{position:fixed;left:calc(20px + var(--sl));bottom:calc(16px + var(--sb));display:flex;right:auto}.box{margin-block:auto}}
+@media (max-height:430px){.box{gap:7px;padding:10px 14px}#tracks button{height:54px}#tSub{display:none}.who>button{height:56px}.who h2{font-size:26px}}
+</style>
+<main id="menu" class="scr">
+  <header>
+    <div><h1>Scia</h1></div>
+    <div><button class="sec" id="how" type="button">Come si gioca</button><button class="sec snd" id="snd1" type="button" aria-pressed="true">Audio: sì</button></div>
+  </header>
+  <div class="box">
+    <div class="who"><button id="prev" type="button" aria-label="Rider precedente">‹</button><div><div class="nm"><h2 id="rName"></h2><p id="rTag"></p></div><div id="rStats"></div></div><button id="next" type="button" aria-label="Rider successivo">›</button></div>
+    <div id="tracks" role="group" aria-label="Pista"></div>
+    <p id="tSub"></p>
+    <div id="diff" role="group" aria-label="Difficoltà"></div>
+    <div class="row two"><button class="cta alt" id="online" type="button">Online</button><button class="cta" id="go" type="button">Corri</button></div>
+  </div>
+</main>
+
+<style>
+[data-s=lobby] #lobby{display:flex;flex-direction:column;justify-content:flex-end}
+#lobby .box{gap:8px;max-height:100%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#lobby .vw{display:grid;gap:8px}
+#lobby .top{display:flex;align-items:center;gap:10px}#lobby .top h2{font-size:30px;flex:1}#lobby .top claude-share{flex:none}
+#lobby .sec{background:#ecdcc4;min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap}#lobby .sec:active{background:var(--sun)}
+#lobby .cta{box-shadow:none;min-height:50px;width:100%;padding:0 12px}
+#lobby button:disabled{opacity:.5;cursor:default}#lobby button:focus-visible{outline-offset:-3px}
+#lobby input{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:0;height:44px;padding:0 10px;width:100%;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#lobby input:focus{outline:3px solid var(--hot);outline-offset:-1px}
+#code{text-transform:uppercase}#code::placeholder{text-transform:none}
+#lobby .fld{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+#lbRooms{display:grid;align-content:start;gap:5px;height:98px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#lbRooms p{margin:0;align-self:center;font-size:15px}
+#lbRooms button{min-height:46px;padding:0 12px;background:var(--ink);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;touch-action:pan-y}
+#lbRooms span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbRooms small{font-size:13px;margin-left:8px}#lbRooms b{color:var(--sun);font-variant-numeric:tabular-nums}
+#lbMsg,#lbWait{margin:0;font-size:15px}#lbErr{margin:0;padding:6px 10px;font-size:14px;background:var(--ink);color:#fff}
+#lbSlots{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#lbSlots li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;height:24px;padding:0 10px;font-size:15px;line-height:1}
+#lbSlots i{height:14px;border:1px solid var(--ink);transform:skewX(-15deg)}#lbSlots span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}#lbSlots small{font-size:13px}#lbSlots .me{background:var(--ink);color:#fff}#lbSlots .no{color:#6b5f4c}
+#lbRider{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:10px;text-align:center}#lbRider button{height:44px;background:var(--ink);color:var(--sun);font-size:26px;line-height:1;font-weight:800;transform:skewX(-9deg)}#lbRider b{font-style:italic;font-size:20px}
+#lbTracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#ecdcc4}#lbTracks button{min-height:44px;padding:2px 5px;font-size:13px;line-height:1.1}#lbTracks .on{background:var(--ink);color:#fff}
+#lbHost{display:grid;gap:8px}#lbHost .go{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+@media (max-height:430px){#lobby .box,#lobby .vw,#lbHost{gap:6px}#lobby .top h2{font-size:26px}#lbSlots li{height:22px}}
+</style>
+<section id="lobby" class="scr" aria-label="Gara online">
+  <div class="box">
+    <div class="vw" id="lbOut">
+      <div class="top"><h2>Online</h2><button class="sec" id="lbBack" type="button">Indietro</button></div>
+      <p id="lbMsg" role="status"></p>
+      <div class="vw" id="lbForm">
+        <div class="fld"><label for="nick">Il tuo nome</label><input id="nick" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>
+        <div id="lbRooms" role="group" aria-label="Stanze aperte"></div>
+        <button class="cta" id="lbNew" type="button">Crea stanza</button>
+        <div class="fld"><label for="code">Hai un codice?</label><input id="code" type="text" maxlength="4" placeholder="4 lettere" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="sec" id="lbJoin" type="button">Entra</button></div>
+      </div>
+    </div>
+    <div class="vw" id="lbIn" hidden>
+      <div class="top"><h2 id="lbCode"></h2><claude-share hidden><button type="button" class="sec">Invita</button></claude-share><button class="sec" id="lbLeave" type="button" aria-label="Esci dalla stanza">Esci</button></div>
+      <ol id="lbSlots"></ol>
+      <div id="lbRider"><button id="lbPrev" type="button" aria-label="Rider precedente">‹</button><b id="lbRName"></b><button id="lbNext" type="button" aria-label="Rider successivo">›</button></div>
+      <div id="lbHost"><div id="lbTracks" role="group" aria-label="Pista"></div><div class="go"><button class="sec" id="lbBots" type="button"></button><button class="cta" id="lbStart" type="button">Via!</button></div></div>
+      <p id="lbWait" role="status"></p>
+    </div>
+    <p id="lbErr" role="alert" hidden></p>
+  </div>
+</section>
+
+<style>
+#race{padding:0;pointer-events:none}[data-s=race] #race,[data-s=pause] #race{display:block}#race button,#pad{pointer-events:auto}
+.tl{position:absolute;left:calc(14px + var(--sl));top:calc(10px + var(--st));color:#fff;font-style:italic;font-weight:800;text-shadow:3px 3px 0 var(--ink);line-height:.85}
+.tl .p{font-size:78px}.tl .p small{font-size:34px;vertical-align:top}.tl .l{font-size:22px;margin-top:8px}.tl .t{font-size:19px;margin-top:8px;font-variant-numeric:tabular-nums}
+.tr{position:absolute;right:calc(12px + var(--sr));top:calc(10px + var(--st));display:flex;align-items:flex-start;gap:8px}
+#map{width:104px;height:104px;display:block}
+#bPause{width:46px;height:46px;background:var(--cream);transform:skewX(-9deg);display:grid;place-items:center}#bPause::before{content:"";width:6px;height:18px;border-inline:5px solid var(--ink);box-sizing:content-box}
+#msg{position:absolute;left:50%;top:25%;translate:-50% 0;white-space:nowrap;font-style:italic;font-weight:800;font-size:clamp(24px,7.4vw,40px);color:#fff;text-shadow:3px 3px 0 var(--ink);opacity:0}
+#msg.on{opacity:1;animation:pop .28s cubic-bezier(.2,1.6,.4,1)}#msg.good{color:var(--sun)}#msg.bad{color:#ffb3a6}#msg.trick{color:var(--air)}#msg.tip{font-size:22px}#msg.big{font-size:clamp(48px,14.5vw,110px);top:21%}
+@keyframes pop{from{transform:scale(.4) skewX(-20deg);opacity:0}}
+#stick{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%;border:4px solid #fff9;background:#10262c33;opacity:0;pointer-events:none}#stick.on{opacity:1}#knob{position:absolute;inset:24px;border-radius:50%;background:#fff}
+.air{position:absolute;left:calc(16px + var(--sl));bottom:calc(20px + var(--sb));width:min(38vw,230px);pointer-events:none;color:#fff;font-weight:600;font-size:15px;text-shadow:2px 2px 0 var(--ink)}
+.air .bar{height:20px;background:var(--ink);transform:skewX(-20deg);padding:4px;margin-top:4px;position:relative}.air .bar i{display:block;height:100%;background:var(--air);transform-origin:left;}
+.air .bar::after{content:"";position:absolute;inset:4px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),var(--ink) calc(25% - 3px) 25%)}
+.air b{font-size:34px;font-style:italic;font-weight:800;font-variant-numeric:tabular-nums}
+.b{position:absolute;border-radius:50%;display:grid;place-content:center;justify-items:center;color:var(--ink);font-weight:600;font-style:italic;box-shadow:0 5px 0 var(--ink);background:var(--cream);line-height:1;overflow:hidden;isolation:isolate}
+.b.dn{translate:0 4px;box-shadow:0 1px 0 var(--ink)}
+.b::before{content:"";position:absolute;inset:0;background:var(--sun);transform:scaleY(var(--c,0));transform-origin:bottom;z-index:-1}
+#bTurbo{width:98px;height:98px;right:calc(14px + var(--sr));bottom:calc(20px + var(--sb));font-size:20px;background:#d9c8b2}#bTurbo.rdy{background:var(--hot);color:#fff}
+#bJump{width:86px;height:86px;right:calc(26px + var(--sr));bottom:calc(132px + var(--sb));font-size:18px}
+#bDrift{width:78px;height:78px;right:calc(124px + var(--sr));bottom:calc(28px + var(--sb));font-size:16px}
+#bItem{width:72px;height:72px;right:calc(120px + var(--sr));bottom:calc(120px + var(--sb));font-size:13px;opacity:.55}#bItem.full{opacity:1;background:var(--sun)}#bItem svg{width:32px;height:32px;fill:currentColor}
+@media (min-aspect-ratio:1/1){.tl .p{font-size:62px}#bJump{bottom:calc(126px + var(--sb))}#bItem{bottom:calc(118px + var(--sb))}#msg{top:18%}#msg.big{font-size:84px;top:14%}}
+</style>
+<section id="race" class="scr" aria-label="Gara">
+  <div id="pad"></div><div id="stick"><div id="knob"></div></div>
+  <div class="tl"><div class="p"><span id="hPos">6</span><small>º</small></div><div class="l">Giro <span id="hLap">1/3</span></div><div class="t" id="hTime">0:00,00</div></div>
+  <div class="tr"><canvas id="map" width="200" height="200" aria-label="Mappa"></canvas><button id="bPause" type="button" aria-label="Pausa"></button></div>
+  <div id="msg" role="status"></div>
+  <div class="air"><b id="hKmh">0</b> km/h<div class="bar"><i id="enF"></i></div></div>
+  <button class="b" id="bItem" type="button"><svg id="iIc" viewBox="0 0 48 48"></svg><span id="iTx">Vuoto</span></button>
+  <button class="b" id="bJump" type="button"><span id="jTx">Salto</span></button>
+  <button class="b" id="bDrift" type="button">Derapa</button>
+  <button class="b" id="bTurbo" type="button">Turbo</button>
+</section>
+<div id="flash"></div>
+
+<style>
+[data-s=pause] #pause,[data-s=end] #end{display:grid;align-content:center;justify-items:center;gap:14px}
+#pause{background:#10262cb8}#pause h2{color:#fff;font-size:64px;margin-bottom:8px}#pause button{width:min(280px,80vw)}
+[data-s=end] #end{align-content:end}
+#end .box{gap:10px}#eT{font-size:46px}#eS{margin:0;font-weight:600}
+#eL{list-style:none;margin:0;padding:0;display:grid;gap:2px}#eL li{display:grid;grid-template-columns:20px 14px 1fr auto;gap:10px;align-items:center;padding:3px 10px;font-size:15px}#eL i{height:14px;border:1px solid var(--ink);transform:skewX(-15deg)}#eL em{font-style:normal;font-variant-numeric:tabular-nums}#eL .me{background:var(--ink);color:#fff}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns .cta{grid-column:1/-1;box-shadow:none;min-height:54px}.btns .sec{background:#ecdcc4}
+#help{position:fixed;inset:0;z-index:5;background:var(--sun);overflow:auto;touch-action:pan-y;padding:calc(24px + var(--st)) calc(20px + var(--sr)) calc(28px + var(--sb)) calc(20px + var(--sl))}
+#help>div{max-width:620px;margin:auto}#help h2{font-size:44px;margin-bottom:16px}#help dl{margin:0 0 20px;display:grid;gap:12px}#help dt{font-weight:800;font-style:italic;font-size:20px;line-height:1.1}#help dd{margin:2px 0 0;line-height:1.35}#help .cta{box-shadow:none}
+@media (max-height:520px){#eL{grid-template-columns:1fr 1fr}#end .box{max-width:640px;gap:6px}#eT{font-size:32px}}
+</style>
+<section id="pause" class="scr"><h2>Pausa</h2><button class="cta" id="resume" type="button">Riprendi</button><button class="sec" id="restart" type="button">Ricomincia</button><button class="sec snd" id="snd2" type="button" aria-pressed="true">Audio: sì</button><button class="sec" id="quit" type="button">Torna al menu</button></section>
+<section id="end" class="scr"><div class="box"><h2 id="eT"></h2><p id="eS"></p><ol id="eL"></ol><div class="btns"><button class="cta" id="nextT" type="button">Prossima pista</button><button class="sec" id="again" type="button">Rivincita</button><button class="sec" id="toMenu" type="button">Menu</button></div></div></section>
+<section id="help" class="sc" hidden aria-label="Come si gioca"><div><h2>Come si gioca</h2><dl>
+<div><dt>Sterza</dt><dd>Trascina il pollice sinistro dove vuoi. L'accelerazione è automatica.</dd></div>
+<div><dt>Turbo</dt><dd>Consuma una tacca di aria. Col turbo attivo sfondi i vetri che chiudono alcune scorciatoie.</dd></div>
+<div><dt>Salto e trick</dt><dd>Tieni premuto per caricare, rilascia per saltare. In aria tocca ancora: ogni trick chiuso prima di atterrare dà aria e spinta. La direzione del pollice cambia il trick.</dd></div>
+<div><dt>Derapa</dt><dd>Tieni premuto mentre sterzi. Più dura, più forte è il mini turbo quando rilasci.</dd></div>
+<div><dt>Rail e strade alte</dt><dd>Salta vicino a un rail per agganciarlo: vai forte e ricarichi aria. Sulle rampe tieni premuto Salto per arrivare alla strada alta.</dd></div>
+<div><dt>Scia</dt><dd>Resta dietro a un avversario per prendere velocità.</dd></div>
+<div><dt>Partenza lampo</dt><dd>Tieni premuto Salto durante il conto alla rovescia.</dd></div>
+<div><dt>Da computer</dt><dd>Frecce o WASD, Spazio salto, Maiusc turbo, X derapata, E oggetto, P pausa.</dd></div>
+</dl><button class="cta" id="helpX" type="button">Ho capito</button></div></section>
+
+<script src="three.min.js"></script>
+<script>if(!window.THREE)document.getElementById('loadT').textContent='Il motore 3D non si è caricato. Controlla la connessione e ricarica.';addEventListener('error',function(e){var l=document.getElementById('load');if(l&&!l.hidden&&window.THREE)document.getElementById('loadT').textContent='Questo dispositivo non riesce ad avviare il 3D ('+e.message+').'});</script>
+<script src="track.js"></script>
+<script src="rider.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="room.js"></script>
+<script src="net.js"></script>
+<script src="lobby.js"></script>
+</body>
+</html>
