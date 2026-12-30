@@ -3,23 +3,23 @@
    Ogni telefono comanda il proprio rider; l'host (chi è nella stanza da più tempo) comanda i bot
    e i rider di chi si scollega. Chi viene colpito lo decide il telefono della vittima. */
 {
-  const g = window.__g, N = g.net, MAX = 5, ABC = 'ABCDEFGHJKLMNPRSTUVWXYZ', subs = [], int = (v, a, b, d = a) => Number.isFinite(+v) ? Math.min(b, Math.max(a, Math.round(+v))) : d, num = v => Number.isFinite(+v) ? +v : 0;
+  const g = window.__g, G = g.play, N = g.net, MAX = 5, ABC = 'ABCDEFGHJKLMNPRSTUVWXYZ', subs = [], int = (v, a, b, d = a) => Number.isFinite(+v) ? Math.min(b, Math.max(a, Math.round(+v))) : d, num = v => Number.isFinite(+v) ? +v : 0;
   const str = (v, n) => typeof v === 'string' ? v.replace(/[^\p{L}\p{N} _.\-!?]/gu, '').trim().slice(0, n) : '';
   let lob = null, rm = null, offs = [], me = '', t0 = 0, race = null, evs = [], evN = 0, seen = {}, sendT = 0, tags = null, lastSig = '', conf = { track: g.sel.track, bots: true }, gone = {};
   const fire = () => subs.forEach(f => f());
   const Net = window.Net = {
     status: 'connecting', error: '', room: null, name: str(g.store.get('nick', ''), 12) || 'Rider' + (10 + Math.random() * 89 | 0),
     onChange(f) { subs.push(f); }, setName(s) { this.name = str(s, 12) || 'Rider'; g.store.set('nick', this.name); hello(); },
-    rooms() { const out = new Map(); if (lob) for (const p of lob.peers()) { const o = p.presence.open; if (o && !p.sameTab && /^[A-Z]{4}$/.test(o.code)) out.set(o.code, { code: o.code, host: str(o.host, 12) || 'Rider', n: int(o.n, 1, MAX), track: int(o.track, 0, 2) }); } return [...out.values()]; },
+    rooms() { const out = new Map(); if (lob) for (const p of lob.peers()) { const o = p.presence.open; if (o && !p.sameTab && /^[A-Z]{4}$/.test(o.code)) out.set(o.code, { code: o.code, host: str(o.host, 12) || 'Rider', n: int(o.n, 1, MAX), track: int(o.track, 0, TRACKS.length - 1) }); } return [...out.values()]; },
     enter() { this.error = ''; g.show('lobby'); fire(); }, exit() { this.leave(); g.menu(); },
     create() { let c = ''; for (let i = 0; i < 4; i++) c += ABC[Math.random() * ABC.length | 0]; return this.join(c); },
     async join(code) {
       code = String(code).toUpperCase().trim(); if (!/^[A-Z]{4}$/.test(code)) { this.error = 'Il codice ha 4 lettere'; return fire(); } if (!lob || this.busy) return; this.leave(); this.busy = true; this.error = '';
       try { rm = await lob.join('scia-' + code.toLowerCase()); } catch { this.error = 'Non riesco a entrare, riprova'; this.busy = false; return fire(); }
-      this.busy = false; this.code = code; t0 = Date.now(); conf = { track: g.sel.track, bots: true }; hello(); offs = [rm.onPeers(sync, () => { if (rm) { this.error = 'Collegamento alla stanza perso'; stop(); } })]; joinedAt = performance.now(); sync();
+      this.busy = false; this.code = code; t0 = Date.now(); conf = { track: g.sel.track, bots: true }; joinedAt = performance.now(); hello(); if (!rm) return; offs = [rm.onPeers(sync, () => { if (rm) { this.error = 'Collegamento alla stanza perso'; stop(); } })]; sync();
     },
     leave() { if (!rm) return; const r = rm; rm = null; offs.forEach(f => f()); offs = []; r.leave().catch(() => { }); this.room = null; endRace(); if (lob) lob.presence({ open: null }).catch(() => { }); fire(); },
-    rider(d) { g.sel.rider = (g.sel.rider + d + 8) % 8; g.store.set('rider', g.sel.rider); g.grid(true); hello(); }, track(i) { conf.track = int(i, 0, 2); hello(); }, setBots(b) { conf.bots = !!b; hello(); },
+    rider(d) { g.sel.rider = (g.sel.rider + d + 8) % 8; g.store.set('rider', g.sel.rider); g.grid(true); hello(); }, track(i) { conf.track = int(i, 0, TRACKS.length - 1); hello(); }, setBots(b) { conf.bots = !!b; hello(); },
     start() {
       const R = this.room; if (!R || !R.isHost || R.racing) return; const slots = R.players.map(p => ({ o: p.peer, ri: p.rider, nm: p.name })), used = new Set(slots.map(s => s.ri));
       if (conf.bots) for (let i = 0; i < 8 && slots.length < 8; i++) if (!used.has(i)) slots.unshift({ o: '', ri: i, nm: '' });
@@ -35,7 +35,7 @@
   function sync() {
     if (!rm) return; const P = people(), mine = P.find(p => p.sameTab); if (!mine) return; me = mine.peer;
     if (P.indexOf(mine) >= MAX) { if (performance.now() - joinedAt > 1200) { Net.leave(); Net.error = 'Stanza piena'; fire(); } else setTimeout(sync, 1300); return; }
-    const top = P.slice(0, MAX), H = top[0], hp = H.presence.p, host = H === mine; if (!host && mine) conf = { track: int(hp.tr, 0, 2), bots: !!hp.b };
+    const top = P.slice(0, MAX), H = top[0], hp = H.presence.p, host = H === mine; if (!host && mine) conf = { track: int(hp.tr, 0, TRACKS.length - 1), bots: !!hp.b };
     let live = null; for (const p of top) { const q = p.presence.g; if (q && Array.isArray(q.slots) && q.slots.some(s => s && s.o && top.some(z => z.peer === s.o)) && (!live || p === H)) live = q; }
     Net.room = { code: Net.code, isHost: host, racing: !!live, track: conf.track, bots: conf.bots, players: top.map(p => ({ peer: p.peer, name: str(p.presence.p.nm, 12) || 'Rider', rider: int(p.presence.p.ri, 0, 7), me: p === mine, host: p === H })) };
     if (live && (!race || race.id !== live.id) && !gone[live.id]) begin(live);
@@ -47,9 +47,10 @@
     /* l'host pubblica la stanza nell'atrio comune */
     const open = host ? { code: Net.code, host: Net.name, n: top.length, track: conf.track } : null, sig = JSON.stringify([open, Net.room]); if (sig !== lastSig) { lastSig = sig; lob.presence({ open }).catch(() => { }); fire(); }
   }
+  const seedOf = id => { let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 || 1; }; // stesso seme per tutti: stessi eventi, casse e pericoli
   function begin(q) {
     const slots = q.slots.slice(0, 8).map(s => ({ o: typeof s.o === 'string' ? s.o : '', ri: int(s.ri, 0, 7), nm: str(s.nm, 12) })), k = slots.findIndex(s => s.o === me); if (k < 0) return;
-    race = { id: q.id, slots }; evs = []; evN = 0; seen = {}; N.on = true; g.sel.track = int(q.track, 0, 2); g.start(null, slots, k); own(); makeTags(); rm.presence({ in: q.id, s: null, ev: null }).catch(() => { });
+    race = { id: q.id, slots }; evs = []; evN = 0; seen = {}; N.on = true; g.sel.track = int(q.track, 0, TRACKS.length - 1); N.seed = seedOf(q.id); g.start(null, slots, k); own(); makeTags(); rm.presence({ in: q.id, s: null, ev: null }).catch(() => { });
   }
   function endRace() { if (!race) return; gone[race.id] = performance.now(); race = null; N.on = false; if (tags) tags.forEach(t => t.remove()); tags = null; if (rm) rm.presence({ in: null, s: null, ev: null, ...(Net.room && Net.room.isHost ? { g: null } : {}) }).catch(() => { }); }
   N.back = () => { endRace(); g.menu(); g.show('lobby'); setTimeout(sync, 1700); sync(); fire(); };
@@ -57,8 +58,8 @@
   /* chi guida chi: il mio rider io, gli altri i loro telefoni, bot e scollegati l'host */
   function own() { if (!race) return; const live = new Set(rm.peers().filter(p => p.presence.in === race.id || p.sameTab).map(p => p.peer)), T = performance.now(); let h = ''; for (const p of people()) if (live.has(p.peer) && race.slots.some(s => s.o === p.peer)) { h = p.peer; break; }
     race.drv = h; for (const r of g.riders) { const o = r.own; if (o && live.has(o)) r.away = 0; else if (o && !r.away) r.away = T; const who = o && (live.has(o) || T - r.away < 3500) ? o : h, rem = who !== me; if (r.rem && !rem) { r.net = null; } r.who = who; r.rem = rem; if (!rem && r !== g.me) r.human = false; } }
-  const pack = r => [r.i, g.track.paths.indexOf(r.path), +r.s.toFixed(1), +r.x.toFixed(2), +r.h.toFixed(2), +r.v.toFixed(1), +r.th.toFixed(2), r.lap, Math.round(r.prog), (r.air ? 1 : 0) | (r.stun > 0 ? 2 : 0) | (r.shield > 0 ? 4 : 0) | (r.boost > 0 ? 8 : 0) | (r.fall ? 16 : 0) | (r.inv > 0 ? 32 : 0), r.drift, r.trick ? r.trick.ax : -1, r.trick ? r.trick.dir : 0, r.tn, +(+r.fin).toFixed(2), +r.vy.toFixed(1)];
-  N.ev = e => { if (!race) return; e.n = ++evN; evs.push(e); if (evs.length > 14) evs.shift(); };
+  const pack = r => [r.i, g.track.paths.indexOf(r.path), +r.s.toFixed(1), +r.x.toFixed(2), +r.h.toFixed(2), +r.v.toFixed(1), +r.th.toFixed(2), r.lap, Math.round(r.prog), (r.air ? 1 : 0) | (r.stun > 0 ? 2 : 0) | (r.shield > 0 ? 4 : 0) | (r.boost > 0 ? 8 : 0) | (r.fall ? 16 : 0) | (r.inv > 0 ? 32 : 0) | G.netFlags(r), r.drift, r.trick ? r.trick.dir : 0, r.tn, +(+r.fin).toFixed(2), +r.vy.toFixed(1), ...G.packX(r)];
+  N.ev = e => { if (!race) return; e.n = ++evN; evs.push(e); if (evs.length > 16) evs.shift(); };
   N.frame = now => {
     if (!race || !rm) return; own(); drawTags(); const T = performance.now(); if (T - sendT < 45) return; sendT = T;
     rm.presence({ in: race.id, s: { q: T | 0, r: g.riders.filter(r => !r.rem).map(pack) }, ev: evs.length ? evs : null }).catch(() => { });
@@ -67,28 +68,26 @@
     const T = performance.now(), R = g.riders, K = g.track.paths;
     for (const p of P) {
       if (p.sameTab || p.presence.in !== race.id) continue; const S = p.presence.s, mem = seen[p.peer] || (seen[p.peer] = { q: -1, n: 0 });
-      if (S && S.q !== mem.q && Array.isArray(S.r)) { mem.q = S.q; for (const a of S.r) { if (!Array.isArray(a) || a.length < 16 || !a.every(Number.isFinite)) continue; const r = R[a[0]]; if (!r || !r.rem || r.who !== p.peer || !K[a[1]]) continue; if (!r.net || r.net.tn !== a[13]) { if (r.net && a[11] >= 0) r.trick = { n: '', ax: int(a[11], 0, 2), dir: a[12] < 0 ? -1 : 1, t: 0 }; r.tn = a[13]; } r.net = { T, p: K[a[1]], s: a[2], x: a[3], h: a[4], v: g.clamp(a[5], 0, 140), th: a[6], lap: a[7], prog: a[8], fl: a[9], dr: g.clamp(a[10], -1, 1), tn: a[13], fin: a[14], vy: a[15] }; } }
+      if (S && S.q !== mem.q && Array.isArray(S.r)) { mem.q = S.q; for (const a of S.r) { if (!Array.isArray(a) || a.length < 19 || !a.every(Number.isFinite)) continue; const r = R[a[0]]; if (!r || !r.rem || r.who !== p.peer || !K[a[1]]) continue; if (!r.net || r.net.tn !== a[12]) { if (r.net && a[15] >= 0) G.netTrick(r, int(a[15], 0, 13), int(a[11], -2, 2)); r.tn = a[12]; } r.net = { T, p: K[a[1]], s: a[2], x: a[3], h: a[4], v: g.clamp(a[5], 0, 140), th: a[6], lap: a[7], prog: a[8], fl: a[9], dr: g.clamp(a[10], -1, 1), tn: a[12], fin: a[13], vy: g.clamp(a[14], -80, 40), gr: a[16], wall: int(a[17], -1, 1, 0), item: a[18] }; } }
       const E = p.presence.ev; if (Array.isArray(E)) for (const e of E) { if (!e || !(e.n > mem.n)) continue; mem.n = e.n; event(e, p.peer); }
     }
   }
   function event(e, from) {
     const r = R(e.r), K = g.track.paths; function R(i) { return Number.isInteger(i) ? g.riders[i] : null; }
-    if (e.k === 'x') { const L = g.mines, i = L.findIndex(m => m.id === e.id); if (i >= 0) L.splice(i, 1); return; }
+    if (e.k === 'x') { G.removeEnt(e.id); return; }
     if (!r || r.who !== from) return; const p = K[e.p];
     if (e.k === 'g') { const k = g.track.main.kids[e.i]; if (k && k.glass && !k.glass.broken) g.smash({ ...r, boost: 1 }, k, true); }
-    if (e.k === 'm' && p) { if (g.mines.length < 22) g.mines.push({ path: p, s: g.clamp(num(e.s), 0, p.len), x: g.clamp(num(e.x), -10, 10), o: r, t: 40, id: String(e.id).slice(0, 12) }); }
-    if (e.k === 's' && p && g.shots.length < 12) g.shots.push({ path: p, s: g.clamp(num(e.s), 0, p.len), x: g.clamp(num(e.x), -10, 10), h: 0, o: r, tg: R(e.g) || null, t: 5 });
-    if (e.k === 'e') { let hit = false; for (const q of g.riders) if (q !== r && !q.rem && !q.fin && q.prog > num(e.g)) hit = g.hurt(q, 'emp') && q === g.me || hit; g.flash(); if (hit) g.say('Scossa da ' + (r.nm || r.d.name) + '!', 'bad'); }
+    else if (['d', 's', 'i', 'l', 'h', 'c', 'w', 'b'].includes(e.k)) G.remote(e, r, p);
   }
   /* rider remoti: previsione in avanti + correzione morbida */
   N.drive = (r, dt) => {
-    const n = r.net; r.stun = Math.max(0, r.stun - dt); r.boost = Math.max(0, r.boost - dt); if (r.trick) { r.trick.t += dt / .56; if (r.trick.t >= 1) r.trick = null; } if (!n) return;
+    const n = r.net; r.stun = Math.max(0, r.stun - dt); r.boost = Math.max(0, r.boost - dt); if (r.trick) { r.trick.t += dt / (r.trick.dur || .56); if (r.trick.t >= 1) r.trick = null; } if (!n) return;
     const age = Math.min(.6, (performance.now() - n.T) / 1000 + .06); let path = n.p, s = n.s + n.v * Math.cos(n.th) * age, x = n.x, h = n.h, M = g.track.main;
     if (path !== M && s > path.len) { s = path.s1 + s - path.len; x += path.x1; h += path.y1; path = M; } if (path === M && s >= M.len) s -= M.len;
     if (r.path !== path) g.switchTo(r, path, s, x, h); let d = s - r.s; if (path === M) d -= Math.round(d / M.len) * M.len;
     if (Math.abs(d) > 30) r.s = s; else r.s += n.v * Math.cos(n.th) * dt + d * (1 - Math.exp(-7 * dt)); if (path === M) r.s = ((r.s % M.len) + M.len) % M.len; else r.s = g.clamp(r.s, 0, path.len);
-    if (n.fl & 1) h = Math.max(n.fl & 16 ? -16 : 0, h + n.vy * age - 13.5 * age * age);
-    r.x = g.damp(r.x, x, 12, dt); r.h = g.damp(r.h, h, 16, dt); r.v = n.v; r.th = g.damp(r.th, n.th, 12, dt); r.vy = n.vy; r.lap = n.lap; r.prog = n.prog + n.v * age; r.drift = n.dr; r.air = !!(n.fl & 1); r.fall = !!(n.fl & 16); if (n.fl & 2) r.stun = Math.max(r.stun, .2); r.shield = n.fl & 4 ? .3 : 0; if (n.fl & 8) r.boost = .15; r.inv = n.fl & 32 ? .5 : 0; if (n.fin > 0) r.fin = n.fin;
+    if (n.fl & 1) h = Math.max(n.fl & 16 ? -16 : 0, h + n.vy * age - r.gv * .5 * age * age);
+    r.x = g.damp(r.x, x, 12, dt); r.h = g.damp(r.h, h, 16, dt); r.v = n.v; r.th = g.damp(r.th, n.th, 12, dt); r.vy = n.vy; r.lap = n.lap; r.prog = n.prog + n.v * age; r.drift = n.dr; r.air = !!(n.fl & 1); r.fall = !!(n.fl & 16); if (n.fl & 2) r.stun = Math.max(r.stun, .2); r.shield = n.fl & 4 ? .3 : 0; if (n.fl & 8) r.boost = .15; r.inv = n.fl & 32 ? .5 : 0; if (n.fin > 0) r.fin = n.fin; G.unpackX(r, n, dt);
   };
   /* nomi sopra la testa */
   const v = new THREE.Vector3();

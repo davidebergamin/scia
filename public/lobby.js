@@ -8,6 +8,7 @@ const text=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 const seen={};
 const fill=(id,data,build)=>{const k=JSON.stringify(data);if(seen[id]===k)return;seen[id]=k;$(id).replaceChildren(...build())};
 const net=()=>window.Net;
+let shown=-1;const pics={},thumb=i=>pics[i]||(pics[i]=UI.artCv(TRACKS[i],236,116,{box:[.1,.1,.9,.92],w:1.5}));
 
 function render(){
   const N=net();if(!N)return;
@@ -18,7 +19,7 @@ function render(){
 }
 function outside(N){
   const st=N.status,ready=st==='ready';
-  const msg=ready?'':st==='unavailable'?"L'online funziona solo per chi apre il gioco da un account Claude con accesso: tu, i tuoi colleghi o chi hai invitato per email.":'Mi collego…';
+  const msg=ready?'':st==='unavailable'?"Il server non risponde. Controlla la connessione e riapri il gioco.":'Mi collego…';
   text('lbMsg',msg);$('lbMsg').hidden=!msg;$('lbForm').hidden=!ready;
   const nick=$('nick');
   if(document.activeElement!==nick&&nick.value!==(N.name||''))nick.value=N.name||'';
@@ -36,11 +37,12 @@ function inRoom(R){
   text('lbCode',R.code);
   const ps=R.players.map(p=>[p.name,p.rider,!!p.me,!!p.host]);
   fill('lbSlots',ps,()=>Array.from({length:MAX},(_,i)=>{
-    const p=ps[i],li=el('li',null,p?(p[2]?'me':''):'no'),sw=el('i');
-    if(!p){li.append(sw,el('span','Libero'));return li}
-    const r=riderOf(p[1]);
-    sw.style.background='#'+(r.suit>>>0).toString(16).padStart(6,'0');
-    li.append(sw,el('span',p[0]||'Senza nome'),el('small',[r.name,p[3]&&'Host',p[2]&&'tu'].filter(Boolean).join(' · ')));
+    const p=ps[i],li=el('li',null,p&&p[2]?'me':''),pic=el('i');
+    li.append(pic);
+    if(!p){li.append(el('span','Libero'));return li}
+    pic.innerHTML=UI.face(riderOf(p[1]));   // disegno interno, nessun testo di altri
+    li.append(el('span',p[0]||'Senza nome'));
+    const tag=[p[2]&&'Tu',p[3]&&'Host'].filter(Boolean).join(', ');if(tag)li.append(el('small',tag));
     return li;
   }));
   const me=R.players.find(p=>p.me);
@@ -50,10 +52,11 @@ function inRoom(R){
   $('lbHost').hidden=!host;$('lbWait').hidden=host;
   text('lbWait',R.racing?'Gara in corso, entri alla prossima':"Aspetta che l'host faccia partire");
   if(host){
-    fill('lbTracks',R.track,()=>[0,1,2].map(i=>{
-      const b=el('button',trackName(i),i===R.track?'on':'');
+    fill('lbTracks',R.track,()=>TRACKS.map((t,i)=>{
+      const b=el('button',null,i===R.track?'on':'');b.append(thumb(i),el('span',trackName(i)));
       b.type='button';b.dataset.i=i;b.setAttribute('aria-pressed',String(i===R.track));return b;
     }));
+    const cur=$('lbTracks').children[R.track];if(cur&&shown!==R.track){shown=R.track;$('lbTracks').scrollLeft=cur.offsetLeft-$('lbTracks').offsetLeft-60}
     text('lbBots',R.bots?'Bot: sì':'Bot: no');$('lbBots').setAttribute('aria-pressed',String(!!R.bots));
   }
 }
