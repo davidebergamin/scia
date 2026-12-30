@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Prova stanze</title><pre id="o">avvio</pre>
+<script>
+const o=document.getElementById('o'),K='abcdefabcdefabcdef',L=[];let hits=0,left=0;const log=t=>{L.push(t);o.textContent=L.join('\n')};
+const go=(k)=>new Promise((ok,no)=>{const w=new WebSocket(location.origin.replace('http','ws')+'/ws/prova-'+(Date.now()/6e4|0)+'?k='+K+k);w.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='hi'){w.me=m.id;ok(w)}if(m.t==='p')hits++;if(m.t==='x')left++};w.onclose=e=>log('chiuso '+k+' '+e.code);w.onerror=()=>no('errore')});
+(async()=>{const W=[];for(let i=0;i<5;i++)W.push(await go(i));log('collegati '+W.length);const t=performance.now();for(let n=0;n<20;n++){W.forEach((w,i)=>w.send(JSON.stringify({n,i})));await new Promise(r=>setTimeout(r,45))}await new Promise(r=>setTimeout(r,800));log('messaggi ricevuti '+hits+' su 400');W[0].close();await new Promise(r=>setTimeout(r,600));log('uscita vista da '+left+' su 4');log('FINE')})().catch(e=>log('ERRORE '+e));
+</script>
