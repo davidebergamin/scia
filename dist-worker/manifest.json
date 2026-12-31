@@ -30,8 +30,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
-  "hash": "3cf5f52444229401ac2daa38e6a4e2bc",
-  "size": 259791,
+  "hash": "7ee8f3b8c28cf84f01455e1ca4dcdacf",
+  "size": 260291,
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
@@ -65,7 +65,7 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "f6efce3d7276f5f1f6d32e5d6d9ff34d",
+  "hash": "e6d9819a9ea4d1bdcfbb93de9f154ce5",
   "size": 79438,
   "type": "text/html; charset=utf-8"
  },
