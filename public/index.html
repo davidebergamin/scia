@@ -58,7 +58,7 @@ svg,img{display:block}
 
 <style>
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;background:var(--ink);z-index:9;text-align:center;padding:24px}
-#load .logo{width:min(70vw,340px)}
+#load .logo{overflow:visible;width:min(70vw,340px)}
 #load div{width:200px;height:8px;background:#ffffff22;transform:skewX(-20deg);overflow:hidden}#load i{display:block;height:100%;width:40%;background:var(--sun);animation:ld 1s linear infinite}@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
 </style>
 <section id="load"><svg class="logo" viewBox="-34 0 392 150" role="img" aria-label="Scia"><use href="#lg"/></svg><div><i></i></div><p id="loadT">Carico le piste</p></section>

@@ -18,7 +18,7 @@ const UI = (() => {
   async function pump() { qT = 0; if (!Q.length) return; if (/race|pause/.test(document.body.dataset.s)) { qT = setTimeout(pump, 1500); return; } const k = Q.shift(); if (!PH[k]) try { let p = await AVATAR.portrait(k, 160); if (p && p.toDataURL) p = p.toDataURL('image/png'); if (typeof p === 'string') put(k, p); } catch { } if (Q.length && !qT) qT = setTimeout(pump, 24); }
   const want = (k, first) => { if (PH[k] || !okAv(k) || typeof AVATAR === 'undefined' || !AVATAR.portrait) return; const i = Q.indexOf(k); if (i >= 0) { if (!first) return; Q.splice(i, 1); } first ? Q.unshift(k) : Q.push(k); if (!qT) qT = setTimeout(pump, 40); };
   const face = d => { const k = keyOf(d); if (okAv(d.av)) want(k, d.first); return `<img alt="" draggable="false" data-f="${k}" src="${PH[k] || sil(d)}">`; };
-  const photo = (d, url) => put(keyOf(d), url);
+  const photo = (d, url) => { if (!okAv(d.av)) put(keyOf(d), url); };
   const backOf = d => mix(d.suit, d.glow, .35);
 
   /* ---------- anteprime: foto e clip vere del gioco (preview/<id>_1..4.jpg, <id>.mp4). Finché mancano resta la tinta della pista ---------- */
@@ -105,7 +105,7 @@ const UI = (() => {
     function labels() { const n = api ? api.store.get('nr', 0) : 0; document.body.classList.toggle('nolab', CF.lab === '0' || CF.lab === 'auto' && n >= 3); }
     function reset(me) { for (const i of ['msg', 'fin', 'ghint']) el(i).className = ''; while (live.length) { const q = live.pop(); clearTimeout(q.t); q.e.remove(); } for (const k in chipL) { clearTimeout(chipL[k].t); delete chipL[k]; } el('chips').replaceChildren(); H = { prev: s0(), top: 0, flow: 0, ov: 0, best: 0, name: '' }; seenT = {}; lastPl = 0; trickN = ''; text('cbT', ''); labels(); zk = null; el('zIc').innerHTML = ''; window.__back = false; dl0 = 0; fnd = []; el('lights').className = ''; last['combo.on'] = last['warn.on'] = undefined; cls('combo', 'on', false); cls('warn', 'on', false); best = 0; side = []; itA = itB = null; roll = 0; pr = prT = 0; tips = 0; pads = -1; last.hPos = last.hLap = null; paintA(); slot(null, 'iIc2', 'bItem2'); items(me); el('laps').innerHTML = ''; }
     function frame(dt, s) {
-      const me = s.me, pl = me.pl || s.riders.length; f++; if (s.live && !el('coach').hidden && s.time > .6) el('coach').hidden = true;
+      const me = s.me, pl = me.pl || s.riders.length; f++; if (s.live && window.Intro) Intro.end(); if (s.live && !el('coach').hidden && s.time > .6) el('coach').hidden = true;
       if (last.hPos !== pl) { const up = pl < (last.hPos || 9), first = last.hPos == null; text('hPos', pl); if (!first) { anim(el('posB'), [{ transform: `scale(${up ? 1.55 : .7})` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,1.7,.4,1)' }); if (s.live) Snd.play(up ? 'up' : 'down'); } cls('posB', 'p1', pl === 1); cls('posB', 'p3', pl > 1 && pl < 4); el('posB').hidden = s.riders.length < 2; }
       const lap = Math.min(s.laps, Math.max(1, me.lap + 1)); if (text('hLap', lap + '/' + s.laps)) el('laps').innerHTML = Array.from({ length: s.laps }, (_, i) => `<i class="${i < lap - 1 ? 'dn' : i === lap - 1 ? 'nw' : ''}"></i>`).join('');
       if (f % 3 === 0) { text('hTime', fmt(s.time)); text('hKmh', String(Math.round(me.v * 6.2))); drawMap(me, s.riders); }

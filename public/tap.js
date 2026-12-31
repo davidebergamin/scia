@@ -6,7 +6,7 @@
   addEventListener('pointerdown', e => { const b = target(e); if (b && e.pointerType !== 'mouse' && !b.closest('#race')) down.set(e.pointerId, { b, x: e.clientX, y: e.clientY, t: e.timeStamp }); }, true);
   addEventListener('pointercancel', e => down.delete(e.pointerId), true);
   addEventListener('pointerup', e => {
-    const d = down.get(e.pointerId); if (!d) return; down.delete(e.pointerId); if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 24 || e.timeStamp - d.t > 1200 || d.b.disabled) return;
+    const d = down.get(e.pointerId); if (!d) return; down.delete(e.pointerId); if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 24 || e.timeStamp - d.t > 4000 || d.b.disabled) return;
     const r = d.b.getBoundingClientRect(); if (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12) return;
     last = d.b; when = performance.now(); mine = true; try { d.b.click(); } finally { mine = false; }
   }, true);

@@ -11,3 +11,4 @@ D1 creati: scia = f5654bfd-57b4-4608-9332-b4b7d939b2a9 ; scia-beta = 6a7b8e0f-cd
 04:15 UTC: crediti finiti 02:25-03:20, ripresa 04:15. Consegnati passo 2: LUCE, MINIERA. Da chiudere: tutti gli altri (interrotti).
 04:25 UTC: inviata CHIUSURA.md a tutti gli interrotti. Poi: anteprime, bundle, beta, scia.
 04:50: tools/anteprime.py funziona (foto+clip). Rifare per tutte le 8 mappe quando gli autori hanno chiuso, poi bundle e beta.
+04:41: beta pubblicata OK (API e D1 rispondono, 41 file). dist con CSP parte senza errori. MOTORE chiuso. Aspetto FISICA, UI, ACCOUNT, 7 mappe.
