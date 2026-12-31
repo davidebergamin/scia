@@ -52,11 +52,13 @@ function hazState(z, t, o) {
 }
 
 /* statistiche dei board -> moltiplicatori fisici. Piccole sulla punta, evidenti su tutto il resto. */
-const ST_K = { top: .017, acc: .24, man: .15, air: .09, wat: .07 };
+const ST_K = { top: .017, acc: .24, man: .15, air: .06, wat: .07 };
+/* ritocco invisibile (millesimi di punta) misurato su centinaia di gare simulate: tiene le vittorie di ogni board vicine */
+const TRIM = { gru: -1.5, squama: -1.2, prisma: -1.6, domenica: -.6, saetta: 1, marea: 2.2, costole: 3.2, gemella: 1.9, manta: 1.2, rottame: 2.2 };
 function boardStats(bd) {
   const o = { top: 1, acc: 1, man: 1, air: 1, wat: 1 }, L = typeof BOARDS !== 'undefined' && BOARDS || []; const b = L.find(q => q.id === bd) || L[bd]; if (!b || !b.st) return o;
   let n = 0, m = 0, w = 0; for (const q of L) for (const k in ST_K) { m += +q.st[k] || 0; n++; } m /= n || 1; for (const q of L) for (const k in ST_K) w = Math.max(w, Math.abs((+q.st[k] || 0) - m)); if (!(w > 0)) return o;
-  for (const k in ST_K) o[k] = 1 + ((+b.st[k] || m) - m) / w * ST_K[k]; return o;
+  for (const k in ST_K) o[k] = 1 + ((+b.st[k] || m) - m) / w * ST_K[k]; o.top *= 1 + (TRIM[b.id] || 0) / 1000; return o;
 }
 
 function makePlay(X) {
@@ -490,7 +492,7 @@ function makePlay(X) {
       }
       const full = a.slip >= 1; a.slip = clamp(a.slip + (a.slipT ? dt * (has('scia') ? 2 : wa ? 1.3 : .95) : -dt * 1.1), 0, 1); if (a.slip >= 1 && !a.slipB) { a.slipB = true; if (a === me) snd('scia'); } if (full && !a.slipT && a.slipB && !a.rem && X.time - (a.slipK || -99) > 13) { a.slipB = false; a.slipK = X.time; boost(a, has('scia') ? 1.3 : .85, 1); stat('fionda'); if (a === me) X.say('Fionda', 'good'); } if (a.slip <= 0) a.slipB = false; if (a.slipT && !a.rem) a.en = Math.min(100, a.en + dt * 1.5);
       if (a.rem || a.fall) continue;
-      for (const e of P.ents) { if (e.path !== a.path || e.o === a || e.age < .25) continue; let d = e.s - a.s; if (a.path === main) d = wrap(d); if (Math.abs(d) < 5 && Math.abs(e.x - a.x) < 4 && a.h < 4.5 && a.star <= 0 && !a.fin && !(a.smk > X.time)) { a.smk = X.time + 4; if (a.shield > 0) { a.shield = 0; if (mine(a)) snd('block'); continue; } a.ink = 1.5; a.v *= .86; stat('hit:fumo'); mark(e.o, a, 'fumo'); if (mine(a)) snd('ink'); } }
+      for (const e of P.ents) { if (e.path !== a.path || e.o === a || e.age < .25) continue; let d = e.s - a.s; if (a.path === main) d = wrap(d); if (Math.abs(d) < 5 && Math.abs(e.x - a.x) < 4 && a.h < 4.5 && a.star <= 0 && !a.fin && !(a.smk > X.time)) { a.smk = X.time + 4; if (a.shield > 0) { a.shield = 0; if (mine(a)) snd('block'); continue; } a.ink = 1.2; a.v *= .86; stat('hit:fumo'); mark(e.o, a, 'fumo'); if (mine(a)) snd('ink'); } }
       if (X.st !== 'count' && !a.fin) { hazards(a); actors(a); }
     }
     for (const b of P.boxes) if (b.t > 0) b.t -= dt; for (let i = P.ents.length - 1; i >= 0; i--) { const e = P.ents[i]; e.age += dt; if ((e.t -= dt) <= 0) P.ents.splice(i, 1); } for (let i = P.hits.length - 1; i >= 0; i--) if ((P.hits[i].t -= dt) <= 0) P.hits.splice(i, 1);
@@ -655,7 +657,7 @@ function makePlay(X) {
     const ring = (path, s, x, r, col) => at('segno', path, s, x, .14 + (path.ground ? path.ground(s, x, T) || 0 : 0), 0, r, 1, r, col);
     P.vBox.length = P.vMine.length = P.vShot.length = 0; // le casse le disegna game.js; qui aloni per quelle doppie e d'oro
     for (const b of P.boxes) { b.x = boxX(b); if (b.t > 0) continue; P.vBox.push(b); if (b.k) at('alone', b.path, b.s, b.x, 1.7 + b.h, now * 2.4, 1, 1, 1, b.k === 2 ? 0xffc400 : 0x5fe0ff); if (b.k === 2) at('alone', b.path, b.s, b.x, 1.7 + b.h, -now * 2.4, 1, 1, 1, 0xfff07a); }
-    for (const e of P.ents) { const g = Math.min(1, e.age * 4) * Math.min(1, e.t * 1.5); if (P.life) at('nube', e.path, e.s, e.x, .1, e.s, 2.1 * g, 1.7 * g, 2.1 * g); else for (let i = 0; i < 6; i++) { const a = i * 1.047 + e.s, q = 2.3 + Math.sin(now * 2 + i) * .5; at('fumo', e.path, e.s + Math.sin(a) * 2.4, e.x + Math.cos(a) * 2.2, 1.3 + (i % 3) * .7, 0, q * g, q * g * .85, q * g, i % 2 ? 0xffffff : 0xcfc2ee); } }
+    for (const e of P.ents) { const g = Math.min(1, e.age * 4) * Math.min(1, e.t / 1.2); if (P.life) { e.path.at(e.s, A); if (A.p.distanceToSquared(X.cam.position) > 64) at('nube', e.path, e.s, e.x, .1, e.s, 1.7 * g, 1.4 * g, 1.7 * g); } else for (let i = 0; i < 6; i++) { const a = i * 1.047 + e.s, q = 2.3 + Math.sin(now * 2 + i) * .5; at('fumo', e.path, e.s + Math.sin(a) * 2.4, e.x + Math.cos(a) * 2.2, 1.3 + (i % 3) * .7, 0, q * g, q * g * .85, q * g, i % 2 ? 0xffffff : 0xcfc2ee); } }
     for (const q of P.spots) { const g = q.path.ground(q.s, q.x, T); if (q.k === 'schiuma') for (let i = 0; i < 4; i++) { const a = i * 1.6 + q.ph; at('schiuma', q.path, q.s + Math.sin(a) * q.r * .5, q.x + Math.cos(a) * q.r * .5, g + .1, a, q.r * .55, 1 + Math.sin(now * 2 + i) * .1, q.r * .55); } else { const b = bolla(q, T), k = b > 0 ? .5 + b * .5 : 1 + (1 + b) * .35; if (b > 0 || b < -.6) at('bolla', q.path, q.s, q.x, g + .3, 0, q.r * k, q.r * k * .75, q.r * k); ring(q.path, q.s, q.x, q.r, b > .7 || b < 0 ? 0xffffff : 0xff9ad8); } }
     for (const s of P.shots) { if (s.y === 'impulso') P.life ? at('a_impulso', s.path, s.s, s.x, .9 + s.h, Math.PI, 1.25, 1.25, 1.25) : at('h_impulso', s.path, s.s, s.x, 1 + s.h, now * 9, 1.5, 1.5, 1.5); else at('disco', s.path, s.s, s.x, .9 + s.h, now * 14, 1, 1, 1); if (s.y === 'impulso' && s.tg) ring(s.tg.path, s.tg.s, s.tg.x, 1.7 + Math.sin(now * 14) * .25, 0x4fe3ff); }
     for (const d of P.drones) { const t = d.tg, k = clamp((2.2 - d.t) / .5, 0, 1) * (P.life ? 1.7 : 1); if (P.life && meshes.nuvola.count < 6) P.life.setState(meshes.nuvola, meshes.nuvola.count, d.t < .7 ? 1 : 4, d.t < .7 ? 1 - d.t / .7 : 1); at('nuvola', t.path, t.s, t.x, t.h + 4.6 + clamp(d.t - 1.7, 0, .5) * 16, Math.sin(now * 2) * .3, k, k * (d.t < .6 ? 1 + Math.sin(now * 40) * .12 : 1), k); ring(t.path, t.s, t.x, 1.3 + d.t * 1.9, d.t < .6 ? Math.sin(now * 40) > 0 ? 0xffffff : 0xff2f4f : 0xffe14d); }
@@ -677,7 +679,7 @@ function makePlay(X) {
       else if (z.k === 'fire') { at('fire', main, z.s, hz.x, 0, now * 9, 1, hz.y * (.9 + Math.sin(now * 31) * .12), 1); ring(main, z.s, hz.x, w + .5, hot ? bl : 0xff8a3d); }
     }
     for (const k in meshes) { const m = meshes[k]; m.visible = m.count > 0; if (m.visible) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
-    const ik = X.st === 'race' && X.me ? X.me.ink : 0; if (ik > 0 || ink && ink.style.opacity !== '0') { if (!ink) { ink = document.createElement('div'); ink.id = 'fumo'; ink.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:0;transition:opacity .3s;background:radial-gradient(circle at 26% 40%,#8f82b8 0 12%,transparent 26%),radial-gradient(circle at 74% 34%,#8f82b8 0 13%,transparent 28%),radial-gradient(circle at 14% 66%,#a89cd0 0 9%,transparent 21%),radial-gradient(circle at 88% 62%,#a89cd0 0 9%,transparent 22%)'; document.getElementById('race').prepend(ink); } ink.style.opacity = ik > .3 ? '.75' : '0'; }
+    const ik = X.st === 'race' && X.me ? X.me.ink : 0; if (ik > 0 || ink && ink.style.opacity !== '0') { if (!ink) { ink = document.createElement('div'); ink.id = 'fumo'; ink.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:0;background:radial-gradient(circle at 27% 38%,#8f82b8 0 9vmin,transparent 21vmin),radial-gradient(circle at 73% 33%,#8f82b8 0 10vmin,transparent 22vmin),radial-gradient(circle at 15% 62%,#a89cd0 0 7vmin,transparent 17vmin),radial-gradient(circle at 87% 58%,#a89cd0 0 7vmin,transparent 17vmin)'; document.getElementById('race').prepend(ink); } ink.style.opacity = ik > 0 ? (.55 * Math.min(1, ik / 1.2)).toFixed(2) : '0'; }
   }
   /* stato compatto per la rete */
   const netFlags = r => (r.star > 0 ? 64 : 0) | (r.led ? 128 : 0) | (r.glide ? 256 : 0) | (r.dive ? 8192 : 0) | (r.mode === 'acqua' ? 512 : 0) | (r.ink > 0 ? 1024 : 0) | (r.flick > 0 ? 2048 : 0) | (r.mag > 0 ? 4096 : 0);

@@ -14,3 +14,5 @@ D1 creati: scia = f5654bfd-57b4-4608-9332-b4b7d939b2a9 ; scia-beta = 6a7b8e0f-cd
 04:41: beta pubblicata OK (API e D1 rispondono, 41 file). dist con CSP parte senza errori. MOTORE chiuso. Aspetto FISICA, UI, ACCOUNT, 7 mappe.
 COSMO chiuso (min 46).
 05:02: chiusi FISICA(ultimo giro bilanciamento in corso), NEON, LUNAPARK, BAIA, GIUNGLA, COSMO, MINIERA, MOTORE, LUCE. Mancano CASTELLO, GHIACCIO, UI, ACCOUNT. Faccio anteprime.
+05:13: tutti chiusi tranne ultimo giro FISICA. Resta: fix ui.js Account.result, anteprime miniera/castello/ghiaccio, collaudo finale orizz/vert, bundle, beta, scia.
+05:27: tutto chiuso. Collaudo finale coordinatore, poi beta e scia.

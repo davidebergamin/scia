@@ -15,11 +15,11 @@ with sync_playwright() as p:
             g.wait_for_timeout(1800); g.screenshot(path=f'{T}/s{i}.png'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{T}/s{i}.png','-vf','scale=640:360:flags=lanczos','-q:v','4',f'{O}/{id}_{i+1}.jpg'],check=True)
         g.context.close()
     if what in('tutto','clip'):
-        g=page(640,360); n=0; g.evaluate("window.requestAnimationFrame=()=>0;0")
+        g=page(640,360); n=0; g.evaluate("window.requestAnimationFrame=()=>0;FX.drop=()=>false;0")
         for s in SEG:
-            g.evaluate("a=>{__fw(m=>__g.st==='race'&&m.lap===0&&m.prog>=a*__g.track.len);window.__t=(window.__t||performance.now())+40;for(let k=0;k<26;k++)__g.draw(window.__t+=33)}",s)
+            g.evaluate("a=>{__fw(m=>__g.st==='race'&&m.lap===0&&m.prog>=a*__g.track.len);window.__t=(window.__t||performance.now())+40;for(let k=0;k<26;k++)__g.draw(window.__t+=14)}",s)
             for f in range(36):
-                g.evaluate("()=>{__g.draw(window.__t+=1000/24)}"); d=g.evaluate("__g.ren.domElement.toDataURL('image/jpeg',.92)"); open(f'{T}/f{n:04d}.jpg','wb').write(base64.b64decode(d.split(',')[1])); n+=1
+                g.evaluate("()=>{const R=__g.ren,r=R.render;R.render=()=>{};__g.draw(window.__t+=1000/72);__g.draw(window.__t+=1000/72);R.render=r;__g.draw(window.__t+=1000/72)}"); d=g.evaluate("__g.ren.domElement.toDataURL('image/jpeg',.92)"); open(f'{T}/f{n:04d}.jpg','wb').write(base64.b64decode(d.split(',')[1])); n+=1
         subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','24','-i',f'{T}/f%04d.jpg','-vf','scale=480:270:flags=lanczos,format=yuv420p','-c:v','libx264','-crf','27','-preset','slow','-an','-movflags','+faststart',f'{O}/{id}.mp4'],check=True)
         S=[f'{T}/f{k:04d}.jpg' for k in range(8,n,18)]
         from PIL import Image
