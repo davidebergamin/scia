@@ -21,3 +21,4 @@ COSMO chiuso (min 46).
 05:45: v3 PUBBLICATA su scia (repo Artifacts v3b2, commit 80ad749, D1 scia). Prossimo: rifiniture v3.1 e rapporto.
 05:40: v3 verificata online su scia. In corso: agente 'giocatore critico' (misura da principiante e corregge). Poi rifare bundle, beta, scia (repo nuovo v3b3) come sopra.
 06:40: v3.1 (principianti, bivi, derapata, armature, attori vicini) pronta: beta/scia repo v3b3.
+06:28: v3.1 ONLINE e verificata su scia (repo v3b3, commit 7693acf). Restano solo rifiniture facoltative: telefono vero, Google client id, galleria miniera u15.
