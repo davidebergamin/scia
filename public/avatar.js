@@ -357,7 +357,7 @@ function paint(g, a, c) {
 
 /* ---------- ritratti: un solo piccolo renderer riusato e spento quando non serve. fr = inquadratura: head (di serie), face hair hat (primi piani), full, body, legs, feet, hand, back, pet ---------- */
 const shots = new Map(); let pr = null, off = 0;
-const CLO = { face: [.47, .2], hair: [.66, .16], hat: [.74, .26] }, FRM = { cos: [[2.2, .9, -7.4], 0, 2.5], full: [[2.2, .9, -7.4], 0, 2.5], body: [[1.6, .5, -4], 2, 1.0], legs: [[2.2, .5, -4], 1, 1.25], feet: [[2.2, 1.1, -3.2], 0, .85], hand: [[1.6, .6, -4], 1, 1.1], back: [[0, .12, 1], 2, 1.5], pet: [[-.2, .25, -4], 37, .62] };
+const CLO = { face: [.47, .2], hair: [.66, .16], hat: [.74, .26] }, FRM = { cos: [[2.2, .9, -7.4], 0, 2.4], full: [[2.2, .9, -7.4], 0, 2.3], body: [[1.6, .5, -4], 2, 1.0], legs: [[2.2, .5, -4], 1, 1.25], feet: [[2.2, 1.1, -3.2], 0, .85], hand: [[1.6, .6, -4], 1, 1.1], back: [[0, .12, 1], 2, 1.5], pet: [[-.2, .25, -4], 37, .62] };
 function portrait(code, size = 160, o = {}) {
   const fr = o.fr || (o.full ? 'full' : 'head'), clo = CLO[fr], head = fr === 'head' || !!clo, bd = o.bd || 'saetta', av = valid(code), k = av + size + fr + (fr === 'head' ? '' : bd) + (o.bg ?? '') + (o.emote || '') + (o.calm ? 'c' : ''); let u = shots.get(k); if (u) return u;
   try {
