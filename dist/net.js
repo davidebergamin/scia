@@ -67,7 +67,7 @@
   /* chi guida chi: il mio rider io, gli altri i loro telefoni, bot e scollegati l'host */
   function own() { if (!race || !race.ready) return; const live = new Set(rm.peers().filter(p => p.presence.in === race.id || p.sameTab).map(p => p.peer)), T = performance.now(); let h = ''; for (const p of people()) if (live.has(p.peer) && race.slots.some(s => s.o === p.peer)) { h = p.peer; break; }
     race.drv = h; for (const r of g.riders) { const o = r.own; if (o && live.has(o)) r.away = 0; else if (o && !r.away) r.away = T; const who = o && (live.has(o) || T - r.away < 3500) ? o : h, rem = who !== me; if (r.rem && !rem) { r.net = null; } r.who = who; r.rem = rem; if (!rem && r !== g.me) r.human = false; } }
-  const pack = r => [r.i, g.track.paths.indexOf(r.path), +r.s.toFixed(1), +r.x.toFixed(2), +r.h.toFixed(2), +r.v.toFixed(1), +r.th.toFixed(2), r.lap, Math.round(r.prog), (r.air ? 1 : 0) | (r.stun > 0 ? 2 : 0) | (r.shield > 0 ? 4 : 0) | (r.boost > 0 ? 8 : 0) | (r.fall ? 16 : 0) | (r.inv > 0 ? 32 : 0) | G.netFlags(r), r.drift, r.trick ? r.trick.dir : 0, r.tn, +(+r.fin).toFixed(2), +r.vy.toFixed(1), ...G.packX(r)];
+  const pack = r => [r.i, g.track.paths.indexOf(r.path), +r.s.toFixed(1), +r.x.toFixed(2), +r.h.toFixed(2), +r.v.toFixed(1), +r.th.toFixed(2), r.lap, Math.round(r.prog), (r.air ? 1 : 0) | (r.stun > 0 ? 2 : 0) | (r.shield > 0 ? 4 : 0) | (r.boost > 0 ? 8 : 0) | (r.fall ? 16 : 0) | (r.inv > 0 ? 32 : 0) | G.netFlags(r), r.drift, r.trick ? r.trick.dir : 0, r.tn, +(+r.fin).toFixed(3), +r.vy.toFixed(1), ...G.packX(r)];
   N.ev = e => { if (!race) return; e.n = ++evN; evs.push(e); if (evs.length > 16) evs.shift(); };
   N.frame = now => {
     if (!race || !rm || !race.ready) return; own(); drawTags(); const T = performance.now(); semaforo(T); orologio(T); if (T - sendT < 45) return; sendT = T;
@@ -94,7 +94,7 @@
     if (path !== M && s > path.len) { s = path.s1 + s - path.len; x += path.x1; h += path.y1; path = M; } if (path === M && s >= M.len) s -= M.len;
     if (r.path !== path) g.switchTo(r, path, s, x, h); let d = s - r.s; if (path === M) d -= Math.round(d / M.len) * M.len;
     if (Math.abs(d) > 30) r.s = s; else r.s += n.v * Math.cos(n.th) * dt + d * (1 - Math.exp(-7 * dt)); if (path === M) r.s = ((r.s % M.len) + M.len) % M.len; else r.s = g.clamp(r.s, 0, path.len);
-    if (n.fl & 256) h = Math.max(.6, h + n.vy * age); else if (n.fl & 1) h = Math.max(n.fl & 16 ? -16 : 0, h + n.vy * age - r.gv * .5 * age * age); else if (path.kind !== 'rail' && n.fl & 512 && path.ground) h = path.ground(s, x, g.time); // sull'acqua conta l'onda, uguale per tutti
+    if (n.fl & 256) h = Math.max(.6, h + n.vy * age); else if (n.fl & 1) h = Math.max(n.fl & 16 ? -16 : 0, h + n.vy * age - r.gv * .5 * age * age); else if (path.kind !== 'rail' && n.fl & 512 && path.ground) h = path.ground(s, x, g.wc); // sull'acqua conta l'onda, uguale per tutti
     r.x = g.damp(r.x, x, 12, dt); r.h = g.damp(r.h, h, 16, dt); r.v = n.v; r.th = g.damp(r.th, n.th, 12, dt); r.vy = n.vy; r.lap = n.lap; r.prog = n.prog + n.v * age; r.drift = n.dr; r.air = !!(n.fl & 1); r.fall = !!(n.fl & 16); if (n.fl & 2) r.stun = Math.max(r.stun, .2); r.shield = n.fl & 4 ? .3 : 0; if (n.fl & 8) r.boost = .15; r.inv = n.fl & 32 ? .5 : 0; if (n.fin > 0) r.fin = n.fin; if (n.fin > 0 && r.lap < g.laps) r.lap = g.laps; G.unpackX(r, n, dt);
   };
   /* nomi sopra la testa */

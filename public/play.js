@@ -317,7 +317,7 @@ function makePlay(X) {
     const ai = r.human ? 1 : r.ai.k || 1, gap = lead && lead !== r ? lead.prog - r.prog : 0; let top = BASE * r.st.top * (1 + r.flow * .035) * ai * (1 + r.slip * (has('scia') ? .14 : .07)) * (r.human ? 1 + clamp((gap - 60) / 700, 0, .045) : 1);
     if (!r.drift && !rail && !r.led && !r.air) top *= 1 - .075 * clamp((Math.abs(kv) - 22) / 70, 0, 1) * (.3 + .7 * clamp(.5 - r.x * Math.sign(kv) / lim * .5, 0, 1)); // curva presa larga = si perde
     if (wat) top = top * fl_.top * r.st.wat * (r.air ? 1 : 1 - r.muro * fl_.sal) + (+z.flow || 0); else if (zk === 'conveyor' && !r.air) top += +z.flow || 0; else if (zk === 'mud' && !r.air) top *= .74; else if (zk === 'ice') top *= 1.03;
-    if (drp) top = Math.max(top, 66 + Math.min(10, r.airT * 5)) + (r.c.sy < 0 ? 6 : -9) * Math.abs(r.c.sy); else if (vol) top *= r.st.air * (1.03 - .17 * clamp(r.vy / 9, 0, 1) + .25 * clamp(-r.vy / 14, 0, 1));
+    if (drp) top = Math.max(top, 66 + Math.min(10, r.airT * 5)) + (r.c.sy < 0 ? 6 : -9) * Math.abs(r.c.sy); else if (vol) top *= (r.human && as <= .75 ? X.time - (r.rgT ?? -9) < 1.6 ? 1.04 : .88 : 1) * r.st.air * (1.03 - .17 * clamp(r.vy / 9, 0, 1) + .25 * clamp(-r.vy / 14, 0, 1));
     if (r.boost > 0) top = Math.max(top, VB * r.bk * lerp(1, ai, .85)); if (r.star > 0) top = Math.max(top, 79); if (rail || r.led) top = Math.max(top, 63); if (r.mag > 0) top *= 1.2; if (r.ink > 0) top *= .9; if (r.slow > 0 && r.star <= 0) top *= .62; if (stun) top = 22;
     if (!drp) top *= A.t.y < 0 ? 1 + Math.min(.6, -A.t.y) * .3 : 1 - Math.min(.55, A.t.y) * .17;
     if (ru && ru.topMult) top *= clamp(ru.topMult, .6, 1.3); top = Math.min(top, VMAX); const fl = p.flowAt ? p.flowAt(r.s, r.x, X.time) : null; if (fl != null && fl === fl && !r.air) top *= clamp(fl, .5, 1.5); top = go ? Math.max(12, top) : 0;
@@ -330,6 +330,8 @@ function makePlay(X) {
       const side = Math.sign(r.x), room = lim - Math.abs(r.x);
       if (r.drift && !r.air) { const e = steer * r.drift, on = clamp(A.k * r.drift * 60, 0, 1); q = r.drift * (lerp(3.2, -1.6, on) + (e > 0 ? e * lerp(2.5, 7.2, on) : e * 8.5)) * r.st.man; }
       else q = steer * LM * (vol ? 1.05 * r.st.air : r.air ? .74 * r.st.air : 1) - push;
+      /* in volo e in acqua il vento e la corrente portano di lato: chi non corregge finisce fuori dalla linea veloce e perde velocità */
+      if (r.human && as <= .75 && (vol || wat && !r.air)) { q += Math.sin(r.s * (vol ? .026 : .034) + r.lap * 2.1 + .8) * (vol ? 8.5 : 6.5); const fuori = Math.abs(r.x) - (lim - (vol ? 5 : 2.4)); if (fuori > 0) r.v -= Math.max(0, r.v - 30) * clamp(fuori / 3, 0, 1) * 1.5 * dt; }
       if (r.mag > 0 && r.magT && r.magT.path === p && !r.air) q += clamp(r.magT.x - r.x, -1, 1) * 5;
       /* imbocco dei bivi: se sterzi verso una strada aperta e visibile la presa si allarga e il cuscino del bordo si toglie. I segreti restano da guadagnare */
       let bocca = 0; if (r.human && p === main && !r.drift && !vol && as > .04) for (const k of p.kids) { if (k.kind === 'rail' || k.secret) continue; const d = wrap(k.s0 - r.s), sb = Math.sign(k.x0); if (d > 50 || d < -60 || !(steer * sb > .22) || !kidOpen(k, r) || d <= 0 && !near(k, r.s, n2)) continue; bocca = sb; q += sb * clamp(((d > 0 ? k.x0 : n2.x) - r.x) * sb * 1.3, 0, 7) * Math.min(1, as * 2); break; }
@@ -397,7 +399,7 @@ function makePlay(X) {
     for (const u of P.lifts) if (Math.abs(wrap(u.s - r.s)) < u.r * 1.6 && Math.abs(u.x - r.x) < u.r) { q += 13 * (u.pow || 1); if (!r.up2) { r.up2 = true; if (mine(r)) snd('updraft'); } }
     q = Math.min(q, (top - r.h) * 1.6); q = Math.max(q, (3.2 - r.h) * 2.4); if (end > 0 && end < 90) q = lerp(q, clamp((3 - r.h) / Math.max(.35, end / Math.max(30, r.v)), -14, 6), smooth(1 - end / 90));
     r.vy = damp(r.vy, q, 3.6, dt); r.h = clamp(r.h + r.vy * dt, .6, top + 4); r.airT += dt;
-    for (const g of P.rings) { const d = wrap(g.s - r.s); if (d < .5 && d > -2.5 && Math.abs(g.x - r.x) < g.r && Math.abs(g.h - r.h - .8) < g.r && r.rg !== g.i) { r.rg = g.i; boost(r, .75, .99, .8); r.en = Math.min(100, r.en + 4); stat('anello'); g.hot = X.now; if (g.o) g.o.hot = X.now; puff(r, 10, [0xffd21f, 0xffffff]); if (mine(r)) { snd('ring', g.i % 6); X.vib(10); } } }
+    for (const g of P.rings) { const d = wrap(g.s - r.s); if (d < .5 && d > -2.5 && Math.abs(g.x - r.x) < g.r && Math.abs(g.h - r.h - .8) < g.r && r.rg !== g.i) { r.rg = g.i; r.rgT = X.time; boost(r, .75, .99, .8); r.en = Math.min(100, r.en + 4); stat('anello'); g.hot = X.now; if (g.o) g.o.hot = X.now; puff(r, 10, [0xffd21f, 0xffffff]); if (mine(r)) { snd('ring', g.i % 6); X.vib(10); } } }
   }
   function finishStep(r, dt, go) {
     const p = r.path;

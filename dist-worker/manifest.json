@@ -30,8 +30,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
-  "hash": "18c62398e0ad1a9a2e1528d54dfd4bb4",
-  "size": 240626,
+  "hash": "02830e938b323480b0806118aa46508b",
+  "size": 245554,
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
@@ -40,8 +40,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "fcc1e000d69d52b83a64370e34287e0a",
-  "size": 45685,
+  "hash": "c8281c7a49535076dce37b6d2f6c4bcd",
+  "size": 46661,
   "type": "text/javascript; charset=utf-8"
  },
  "/garage.js": {
@@ -50,28 +50,23 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/icon-192.png": {
-  "hash": "9bdd4b9fea6fdaa54a659c2196baba6b",
-  "size": 5376,
+  "hash": "4d78208bb7363b398333543ac7762f43",
+  "size": 47220,
   "type": "image/png"
  },
  "/icon-512.png": {
-  "hash": "ef3b3eff3c4a9dae44c84952e7724235",
-  "size": 12052,
+  "hash": "2735ecad23c0d876d4a39330ad186a9f",
+  "size": 226528,
   "type": "image/png"
  },
  "/icon-mask.png": {
-  "hash": "6374a7e84221bcdbfd52bf542ddf1655",
-  "size": 10365,
+  "hash": "eb0eecdb542ca01e3882d78278baa7d1",
+  "size": 197984,
   "type": "image/png"
  },
- "/icon.svg": {
-  "hash": "b1dc06b9f01edaae32cfe13fdf5717a8",
-  "size": 341,
-  "type": "image/svg+xml"
- },
  "/index.html": {
-  "hash": "daf5e9c658f394315da3a6cd1966add8",
-  "size": 77873,
+  "hash": "583d5a0e6c668f8dae772ef875ca0b09",
+  "size": 78109,
   "type": "text/html; charset=utf-8"
  },
  "/intro.js": {
@@ -85,58 +80,58 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/manifest.webmanifest": {
-  "hash": "0d26f409b9b7985c5d0e97d4388cdb13",
-  "size": 517,
+  "hash": "6b19fdb05b7b962b7c80a36ace96ffdb",
+  "size": 508,
   "type": "application/manifest+json"
  },
  "/maps/baia.js": {
-  "hash": "733c51c6e890f811b91f1caa44f4619c",
-  "size": 54618,
+  "hash": "47e05c59ac4423b6505e7ec7726e729a",
+  "size": 54686,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/castello.js": {
-  "hash": "9374cde0afef3a57fac98d9c850a1a65",
-  "size": 103002,
+  "hash": "a28700a27875a80f2a9947d8039e66e3",
+  "size": 103093,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/cosmo.js": {
-  "hash": "a902abe67dbaead3993a2b8438d7b28f",
-  "size": 88097,
+  "hash": "98b8c9876da52824ce85dafca6668721",
+  "size": 88220,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/ghiaccio.js": {
-  "hash": "31f66c4c73d602c8066d42516c27ff97",
-  "size": 84336,
+  "hash": "b4a35392e8c2d5721564bd3b9d8e5e15",
+  "size": 84507,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/giungla.js": {
-  "hash": "b2d3bf77bdbeeb1bc28ddb1d2473a4ec",
-  "size": 72666,
+  "hash": "629f8f20866e7717eddd107db2fe0a75",
+  "size": 72629,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/lunapark.js": {
-  "hash": "78e6b9f142e54ee9c9d7e4785ca31ec4",
-  "size": 78958,
+  "hash": "f3f13a3f86990a3b82281fa3e435a5dc",
+  "size": 78946,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/miniera.js": {
-  "hash": "5fb9c98be060c960be9b05411f142550",
-  "size": 84248,
+  "hash": "45f81a99dadf7ebd34a47d62105bbc2e",
+  "size": 84191,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/neon.js": {
-  "hash": "4a95bba01b05dadb562bb1b7b82a8b92",
-  "size": 84347,
+  "hash": "8b937bf65eec530c89599a1279fa2213",
+  "size": 84456,
   "type": "text/javascript; charset=utf-8"
  },
  "/net.js": {
-  "hash": "832de48e4fc3b0f672a6a708ef8daf51",
-  "size": 16143,
+  "hash": "7ddc8e66f3d54b87668f8649a0325f31",
+  "size": 16141,
   "type": "text/javascript; charset=utf-8"
  },
  "/play.js": {
-  "hash": "ec20cdc8b6c55eb3fc06f2c3b5b7ff8f",
-  "size": 103354,
+  "hash": "c1007c5e8a346ac08b223672b992fb6c",
+  "size": 106143,
   "type": "text/javascript; charset=utf-8"
  },
  "/preview/baia.mp4": {
@@ -350,8 +345,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/rider.js": {
-  "hash": "a56bd5d096670f2d46007df4f16d51ff",
-  "size": 107657,
+  "hash": "c180f322ced377b45c0f6ed8d4bff0cb",
+  "size": 108069,
   "type": "text/javascript; charset=utf-8"
  },
  "/room.js": {
@@ -375,8 +370,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/ui.js": {
-  "hash": "a39bf785fdc05f419bdc79079ab4b81c",
-  "size": 52300,
+  "hash": "912d04261bdfda2bf93ab9c58fde1a9f",
+  "size": 52637,
   "type": "text/javascript; charset=utf-8"
  }
 }

@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Scia, corse su hoverboard</title>
+<title>Scia</title>
 <meta name="description" content="Corse 3D su hoverboard, da solo o online fino a 5 amici. Gratis, dal telefono.">
-<meta property="og:title" content="Scia, corse su hoverboard">
+<meta property="og:title" content="Scia">
 <meta property="og:description" content="Entra nella stanza e corri: niente da installare, nessun account.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Scia">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" href="icon-192.png?v=4" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png?v=4">
 <meta name="theme-color" content="#0c1c24">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;1,600;1,800&display=swap" rel="stylesheet">
@@ -235,11 +235,11 @@ svg,img{display:block}
 .tr{position:absolute;right:calc(12px + var(--sr));top:calc(10px + var(--st));display:flex;align-items:flex-start;gap:8px}
 #map{width:calc(104*var(--u));height:calc(104*var(--u));display:block}#bPause::after{content:"";width:6px;height:17px;border-inline:5px solid #fff;box-sizing:content-box}
 /* grandi solo conto alla rovescia, ultimo giro e arrivo: in alto, brevi, trasparenti */
-.mid{position:absolute;left:0;right:0;top:calc(150*var(--u) + var(--st));display:grid;justify-items:center;pointer-events:none}
-#msg{white-space:nowrap;opacity:0;min-height:1em;font-size:clamp(46px,14vw,80px);line-height:1.15;letter-spacing:.035em;-webkit-text-stroke-width:7px;filter:drop-shadow(0 4px 0 #0c1c2499)}#msg.on{opacity:1;animation:pop .28s var(--pop)}
-@keyframes pop{from{transform:scale(.4) skewX(-20deg);opacity:0}}
+.mid{position:absolute;left:0;right:0;top:calc(204*var(--u) + var(--st));display:grid;justify-items:center;pointer-events:none}
+#msg{white-space:nowrap;visibility:hidden;font-size:clamp(34px,10.5vw,60px);line-height:1;letter-spacing:.02em;-webkit-text-stroke-width:0;color:#fff;background:var(--ink);padding:.3em .7em .34em;border-radius:8px;border-bottom:5px solid var(--sun);transform:skewX(-8deg)}#msg.on{visibility:visible;animation:pop .28s var(--pop)}#msg:empty{display:none}
+@keyframes pop{from{transform:scale(.4) skewX(-20deg);opacity:0}to{transform:skewX(-8deg);opacity:1}}
 #lights{position:absolute;left:50%;top:calc(150*var(--u) + var(--st));translate:-50% 0;display:flex;gap:9px;padding:8px 14px;background:#0c1c24d9;border-radius:8px;transform:skewX(-10deg);opacity:0;transition:opacity .25s}#lights.on{opacity:1}#lights i{width:28px;height:28px;border-radius:50%;background:#26404b}#lights.n3 i:nth-child(1),#lights.n2 i:nth-child(-n+2),#lights.n1 i{background:var(--bad)}#lights.n0 i{background:#3dff8f}
-#fin{position:absolute;left:50%;top:calc(146*var(--u) + var(--st));height:50px;padding:0 30px;background:#ffd21f;color:var(--ink);font-style:italic;font-weight:800;font-size:29px;letter-spacing:.02em;line-height:50px;white-space:nowrap;transform:translateX(-50%) skewX(-10deg);border-radius:4px;opacity:0;pointer-events:none}#fin.on{opacity:1;animation:fin 1.5s var(--out)}@keyframes fin{0%{transform:translateX(-170%) skewX(-10deg);opacity:0}16%,82%{transform:translateX(-50%) skewX(-10deg);opacity:1}100%{transform:translateX(70%) skewX(-10deg);opacity:0}}
+#fin{position:absolute;left:50%;top:calc(204*var(--u) + var(--st));height:50px;padding:0 30px;background:#ffd21f;color:var(--ink);font-style:italic;font-weight:800;font-size:29px;letter-spacing:.02em;line-height:50px;white-space:nowrap;transform:translateX(-50%) skewX(-10deg);border-radius:4px;opacity:0;pointer-events:none}#fin.on{opacity:1;animation:fin 1.5s var(--out)}@keyframes fin{0%{transform:translateX(-170%) skewX(-10deg);opacity:0}16%,82%{transform:translateX(-50%) skewX(-10deg);opacity:1}100%{transform:translateX(70%) skewX(-10deg);opacity:0}}
 /* pericolo in arrivo: triangolino sopra il tachimetro e bordo basso che pulsa */
 #warn{position:absolute;left:calc(20px + 88*var(--u) + var(--sl));bottom:calc(72*var(--u) + var(--sb));opacity:0;width:36px;height:33px}#warn.on{opacity:1}#warn.near #wK{fill:var(--bad)}#wK{fill:var(--sun);transform-origin:32px 34px}.lh #warn{left:auto;right:calc(20px + 88*var(--u) + var(--sr))}#warn::after{content:"";position:fixed;left:0;right:0;bottom:0;height:10px;background:linear-gradient(transparent,var(--bad));opacity:0}#warn.near::after{opacity:1}
 #coach{position:absolute;left:0;right:0;top:calc(200*var(--u) + var(--st));display:grid;justify-items:center;opacity:0;animation:co 4.2s linear}@keyframes co{6%,90%{opacity:1}}#coach p{text-wrap:balance;margin:0;background:#0c1c24d9;border-radius:6px;padding:8px 14px;font-weight:600;font-size:14px;text-align:center;max-width:290px}#coach.les{top:calc(150*var(--u) + var(--st))}#coach.les p{font-size:12.5px;padding:5px 10px}
@@ -264,7 +264,7 @@ svg,img{display:block}
 #bItem2{width:calc(44*var(--u));height:calc(44*var(--u));inset-inline-end:calc(186*var(--u) + var(--se));bottom:calc(164*var(--u) + var(--sb));opacity:0;scale:.6;transition:opacity .15s,scale .2s var(--pop);z-index:-1}#bItem2.full{opacity:1;scale:1;background:var(--ic);color:var(--ink)}#bItem2 svg{width:calc(26*var(--u));height:calc(26*var(--u));fill:currentColor}
 #bDrift.l1{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #58c8ff}#bDrift.l2{box-shadow:0 0 0 3px var(--ink),0 0 0 8px #ff9a1f}#bDrift.l3{box-shadow:0 0 0 3px var(--ink),0 0 0 10px #ff4fd0}
 .lh #btns{direction:rtl;--se:var(--sl)}
-@media (min-aspect-ratio:1/1){#posB{font-size:calc(58*var(--u))}.mid,#lights,#fin{top:calc(14px + var(--st))}#coach,#coach.les{top:calc(62px + var(--st))}#msg{font-size:46px}}
+@media (min-aspect-ratio:1/1){#posB{font-size:calc(58*var(--u))}.mid,#lights,#fin{top:calc(14px + var(--st))}#coach,#coach.les{top:calc(62px + var(--st))}#msg{font-size:36px}}
 @media (max-height:480px){#map{width:84px;height:84px}#feed{top:calc(100px + var(--st))}#btns{--u:calc(var(--u0)*var(--bz,1)*.86)}#spd{--g:74px}#bBack{bottom:calc(112px + var(--sb));left:calc(30px + var(--sl))}.lh #bBack{right:calc(30px + var(--sr))}#warn{bottom:calc(20px + var(--sb))!important}}
 </style>
 <section id="race" class="scr" aria-label="Gara">

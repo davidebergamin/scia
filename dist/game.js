@@ -44,14 +44,16 @@
   scene.add(cam);
 
   /* ---------- stato ---------- */
-  let track, world, riders = [], me, st = 'menu', time = 0, now = 0, cd = 0, cdN = 9, boxL = [], orbL = [], mineL = [], shotL = [], shake = 0, flash = 0, orbit = 0, results = null, tipQ = [], place = 1;
+  let track, world, riders = [], me, st = 'menu', time = 0, now = 0, cd = 0, cdN = 9, boxL = [], orbL = [], mineL = [], shotL = [], shake = 0, flash = 0, orbit = 0, results = null, tipQ = [], subT = 0;
   const F = newFrame(), F2 = newFrame(), F3 = newFrame(), mat = new THREE.Matrix4(), v1 = new V3(), v2 = new V3(), q1 = new THREE.Quaternion(), camP = new V3(), camL = new V3(), camU = new V3(0, 1, 0), O0 = new THREE.Matrix4().makeScale(0, 0, 0);
 
   /* tempo del mondo: online è allineato a quello dell'host (net.off), così ponti a tempo, onde e creature coincidono su tutti i telefoni; il cronometro resta il proprio */
   const wt = () => time + (net.on ? net.off || 0 : 0);
+  /* orologio del mondo (ostacoli, treni, bivi a tempo, onde): più lento di quello di gara, così la pista si legge. È uno solo, quindi tutto resta sincronizzato anche online */
+  const CALMA = .72, wc = () => wt() * CALMA;
   /* regole di gioco: vedi play.js */
   const play = makePlay({
-    get riders() { return riders; }, get me() { return me; }, get time() { return wt(); }, get now() { return now; }, get st() { return st; }, get shake() { return shake; }, set shake(v) { shake = v; }, get flash() { return flash; }, set flash(v) { flash = v; },
+    get riders() { return riders; }, get me() { return me; }, get time() { return wc(); }, get now() { return now; }, get st() { return st; }, get shake() { return shake; }, set shake(v) { shake = v; }, get flash() { return flash; }, set flash(v) { flash = v; },
     dt: .016, fx, net, scene, cam, get mod() { return !net.on && sel.mode === 'week' && sel.week ? sel.mod || '' : ''; }, get laps() { return LAPS; }, get mode() { return net.on ? 'online' : sel.mode; }, say: (t, c) => say(t, c), vib: n => vib(n), hudItem: () => hudItem(), onLap: r => onLap(r), switchTo: (...a) => switchTo(...a), mainS: r => mainS(r), resetCam() { camP.set(0, 0, 0); }
   });
   boxL = play.vBox; mineL = play.vMine; shotL = play.vShot;
@@ -93,7 +95,7 @@
   /* ---------- movimento lungo i percorsi ---------- */
   const worldOf = (r, out) => { r.path.at(r.s, F3); return out.copy(F3.p).addScaledVector(F3.r, r.x).addScaledVector(F3.u, r.h); };
   function switchTo(r, path, s, x, h) { worldOf(r, v1); r.path = path; r.s = s; r.x = x; r.h = h; worldOf(r, v2); r.off.add(v1).sub(v2); if (r.off.lengthSq() > 900) r.off.set(0, 0, 0); r.g = 0; }
-  function onLap(r) { if (r.lap === 0) return; if (r.lap >= LAPS) { if (!r.fin) { r.fin = time; if (r === me) finish(); } return; } if (r === me) { Snd.play('lap'); say(r.lap === LAPS - 1 ? 'Ultimo giro!' : 'Giro ' + (r.lap + 1), 'big'); if (r.lap === LAPS - 1) Snd.play('go'); } }
+  function onLap(r) { if (r.lap === 0) return; if (r.lap >= LAPS) { if (!r.fin) { /* istante esatto del traguardo, non quello del fotogramma: r.s è quanto l'ha già superato. Online vale l'orologio comune della stanza, così i tempi di telefoni diversi si confrontano davvero */ const q = subT + clamp(r.s / Math.max(8, r.v), 0, .05); r.finL = time - q; r.fin = Math.round((wt() - q) * 1000) / 1000; if (r === me) finish(); } return; } if (r === me) { Snd.play('lap'); say(r.lap === LAPS - 1 ? 'Ultimo giro!' : 'Giro ' + (r.lap + 1), 'big'); if (r.lap === LAPS - 1) Snd.play('go'); } }
   const mainS = r => { const p = r.path, L = track.main.len; if (p === track.main) return r.s; return p.s0 + ((p.s1 - p.s0) % L + L) % L * r.s / p.len; };
 
   /* ---------- IA ---------- */
@@ -102,8 +104,10 @@
   /* ---------- interazioni ---------- */
   function interact(dt) {
     play.interact(dt); for (const o of orbL) { if (o.t > 0) { o.t -= dt; continue; } if (o.path === me.path && Math.abs(o.s - me.s) < 2.2 && Math.abs(o.x - me.x) < 1.7 && me.h < 2.4) { o.t = 9; me.en = Math.min(100, me.en + 1.5); Snd.play('orb'); fx.burst(me.w, 4, 0x2ff0c8, 5, .35, .3, 0, v1.copy(me.f).multiplyScalar(me.v)); } }
-    [...riders].sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog).forEach((r, i) => r.pl = i + 1);
+    classifica();
   }
+  /* unico punto che decide le posizioni: numero grande, righe, podio e profilo leggono tutti r.pl */
+  function classifica() { [...riders].sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin || a.i - b.i : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog || a.i - b.i).forEach((r, i) => r.pl = i + 1); }
 
   /* ---------- posa e grafica dei rider ---------- */
   function place3D(r, dt) {
@@ -116,7 +120,7 @@
     const g = r.path.ground(r.s, r.x, time), slope = !r.air && g > .02 ? .27 * Math.sqrt(g / 2.4) : r.glide ? clamp(r.vy * .032, -.5, .36) : r.air ? clamp(r.vy * .02, -.3, .35) : r.mode === 'acqua' ? clamp((r.gr || 0) * .035, -.2, .3) : 0; r.pit = damp(r.pit || 0, slope, 10, dt);
     m.tilt.quaternion.setFromEuler(_e.set(r.pit, -r.th * 1.25 - r.yw - fk * .5, r.roll - fk * .4)); m.tilt.position.set(0, 0, 0);
     /* tutta l'acrobazia (rotazioni, prese, ruzzoloni) la fa RiderMesh.pose */
-    const po = r.po || (r.po = {}); po.steer = clamp(r.th / .27, -1.2, 1.2); po.mode = r.mode; po.wing = r.wing; po.use = r.use; po.dl = r.dl; po.flick = r.flick; po.back = r === me && lookBack; po.item = r.item; po.crouch = r.held ? r.ch : 0; po.air = r.air; po.boost = r.boost > 0 ? 1 : 0; po.drift = r.drift; po.trick = r.trick; po.grind = r.grind || null; po.wall = r.wall || 0; po.hit = stn || r.hitT > 0; po.surf = r.surf; po.liq = r.fluid || po.liq || 'acqua'; po.fluid = r.fluid; po.emp = r.emp > 0; po.win = st === 'end' && r === me && r.pl <= 3 ? 1 : 0; po.vy = r.vy; po.v = r.v; po.pit = r.pit; po.win = po.win || (st !== 'menu' && r !== me && r.fin && r.pl <= 3 ? 1 : 0); po.idle = st === 'menu' || st === 'count'; po.menu = st === 'menu'; po.water = r.mode === 'acqua' ? 1 : 0; po.hitk = r.hk || 'spin'; po.emote = r.emote || null; po.lose = st === 'end' && r === me && r.pl > 3; m.setLod(r !== me && r.lod ? 1 : 0); m.pose(po, dt);
+    const po = r.po || (r.po = {}); po.steer = clamp(r.th / .27, -1.2, 1.2); po.mode = r.mode; po.wing = r.wing; po.use = r.use; po.dl = r.dl; po.flick = r.flick; po.back = r === me && lookBack; po.item = r.item; po.crouch = r.held ? r.ch : 0; po.air = r.air; po.boost = r.boost > 0 ? 1 : 0; po.drift = r.drift; po.trick = r.trick; { const su = r.grind && r.h > (r.led ? r.led.h || .9 : 0) + .22; po.grind = su ? null : r.grind || null; if (su) po.air = true; } po.wall = r.wall || 0; po.hit = stn || r.hitT > 0; po.surf = r.surf; po.liq = r.fluid || po.liq || 'acqua'; po.fluid = r.fluid; po.emp = r.emp > 0; po.win = st === 'end' && r === me && r.pl <= 3 ? 1 : 0; po.vy = r.vy; po.v = r.v; po.pit = r.pit; po.win = po.win || (st !== 'menu' && r !== me && r.fin && r.pl <= 3 ? 1 : 0); po.idle = st === 'menu' || st === 'count'; po.menu = st === 'menu'; po.water = r.mode === 'acqua' ? 1 : 0; po.hitk = r.hk || 'spin'; po.emote = r.emote || null; po.lose = st === 'end' && r === me && r.pl > 3; m.setLod(r !== me && r.lod ? 1 : 0); m.pose(po, dt);
     if (st !== 'menu') m.root.visible = !(r.inv > 0 && r.inv < 1.9 && Math.sin(now * 40) > .2); m.root.matrixWorldNeedsUpdate = true;
     /* scia */
     const H = r.hist; r.hd = (r.hd || 0) + dt; if (!H.length || r.hd > .022) { r.hd = 0; const e = H.length >= TR ? H.pop() : { p: new V3(), r: new V3() }; e.p.copy(r.w).addScaledVector(r.f, -1).addScaledVector(r.u, -.12); e.r.copy(r.rt); H.unshift(e); } else { H[0].p.copy(r.w).addScaledVector(r.f, -1).addScaledVector(r.u, -.12); H[0].r.copy(r.rt); }
@@ -201,7 +205,7 @@
   const hud = { msg: $('msg') }, fmt = UI.fmt, lapT = { n: 0, t: 0, best: 0 }, hs = { me: null, riders: null, track: null, shots: null, laps: LAPS, time: 0, now: 0, live: false };
   let msgT = 0; const say = (t, c = '') => { if (c === 'big' && /^([123]|Via!|Ultimo giro!?|Vittoria!|Sul podio!|Arrivo!)$/.test(t)) UI.hud.say(t, c); else if (UI.feed) UI.feed(t.replace(/!$/, ''), c === 'big' ? '' : c); }, hudItem = () => UI.hud.items(me), mapInit = () => UI.hud.map(track), drawMap = () => UI.hud.drawMap(me, riders);
   function lapMark(t) { const d = t - lapT.t; if (d > 1 && (!lapT.best || d < lapT.best)) lapT.best = d; lapT.t = t; }
-  function drawHud(dt) { if (me.lap > lapT.n) { lapT.n = me.lap; if (me.lap < LAPS) lapMark(time); } hs.me = me; hs.riders = riders; hs.track = track; hs.laps = LAPS; hs.shots = play.shots; hs.drones = play.drones; hs.time = time; hs.now = now; hs.live = st === 'race'; UI.hud.frame(dt, hs); lezione(); }
+  function drawHud(dt) { if (me.lap > lapT.n) { lapT.n = me.lap; if (me.lap < LAPS) lapMark(time); } hs.me = me; hs.riders = riders; hs.track = track; hs.laps = LAPS; hs.shots = play.shots; hs.drones = play.drones; hs.time = wt(); hs.now = now; hs.live = st === 'race'; UI.hud.frame(dt, hs); lezione(); }
 
   /* le tre lezioni della prima gara, una volta sola e solo quando servono davvero: turbo sul dritto, derapata in curva, oggetto in mano */
   let lez = store.get('lez', 0) | 0, lezT = 2.4; const LEZ = [['Turbo carico: toccalo sul dritto', 'bTurbo'], ['Curva: tieni Derapa e sterza, poi lascia', 'bDrift'], ['Hai un oggetto: toccalo per usarlo', 'bItem']];
@@ -231,8 +235,8 @@
   }
   let prevSt; function pause(on) { if (net.on) { if (on && document.hidden) return; if (st === 'race' || st === 'count') show(on ? 'pause' : 'race'); return; } if (on && (st === 'race' || st === 'count')) { prevSt = st; st = 'pause'; show('pause'); Snd.ctx && Snd.ctx.suspend(); } else if (!on && st === 'pause') { st = prevSt; show('race'); Snd.ctx && Snd.ctx.resume(); lastT = 0; } }
   document.addEventListener('visibilitychange', () => document.hidden && pause(true));
-  function finish() { st = 'end'; me.human = false; place = me.pl; lapMark(me.fin); const id = track.def.id, b = store.get('best.' + id, 0), rec = !b || me.fin < b; if (rec && LAPS === (track.laps || track.def.laps || 3)) store.set('best.' + id, me.fin); saveGhost(); say(place === 1 ? 'Vittoria!' : place <= 3 ? 'Sul podio!' : 'Arrivo!', 'big'); Snd.play('win'); orbit = 0; for (let i = 0; i < 80; i++) fx.emit(me.w.x + (Math.random() - .5) * 12, me.w.y + 4 + Math.random() * 5, me.w.z + (Math.random() - .5) * 12, me.f.x * 40, Math.random() * 6, me.f.z * 40, [0xff5436, 0xffd21f, 0x2ff0c8, 0xffffff][i % 4], .6, 2, 7); results = { rec, t: 2.2 }; }
-  const resO = () => ({ me, riders, place, rec: !!(results && results.rec), lap: lapT.best, time, net: net.on, track: track.def, laps: LAPS, tricks: play.myTricks || 0, dist: Math.round(track.len * LAPS), secrets: [...me.secs], ghost: ghD });
+  function finish() { st = 'end'; me.human = false; classifica(); lapMark(me.finL); const id = track.def.id, b = store.get('best.' + id, 0), rec = !b || me.fin < b; if (rec && LAPS === (track.laps || track.def.laps || 3)) store.set('best.' + id, me.fin); saveGhost(); /* online l'arrivo di un altro può essere ancora in viaggio: il posto lo dice la schermata finale */ say(net.on || me.pl > 3 ? 'Arrivo!' : me.pl === 1 ? 'Vittoria!' : 'Sul podio!', 'big'); Snd.play('win'); orbit = 0; for (let i = 0; i < 80; i++) fx.emit(me.w.x + (Math.random() - .5) * 12, me.w.y + 4 + Math.random() * 5, me.w.z + (Math.random() - .5) * 12, me.f.x * 40, Math.random() * 6, me.f.z * 40, [0xff5436, 0xffd21f, 0x2ff0c8, 0xffffff][i % 4], .6, 2, 7); results = { rec, t: 2.2 }; }
+  const resO = () => ({ me, riders, place: me.pl, rec: !!(results && results.rec), lap: lapT.best, time, net: net.on, track: track.def, laps: LAPS, tricks: play.myTricks || 0, dist: Math.round(track.len * LAPS), secrets: [...me.secs], ghost: ghD });
   const listResults = () => UI.list(resO());
   /* fantasma della prova a tempo: 6 campioni al secondo [percorso, s*10, x*10, h*10] */
   let listT = 0, ghR = null, ghP = null, ghD = null, ghS = [], ghT = 0; const GH = 1 / 6, gKey = () => 'fant.' + track.def.id + '.' + LAPS;
@@ -249,8 +253,8 @@
   let lastT = 0, acc = 0, frames = 0, slow = 0;
   function sim(dt) {
     if (st === 'count') { if (net.on && net.go) { net.go = false; net.hold = false; cd = 4.2; } else if (net.on && net.hold && !play.fresh && cd - dt < 4.25) { cd = 4.25 + dt; net.pronto = true; } if (play.fresh) { play.fresh = false; cd = 4.2 + (window.Intro ? Intro.start(track, net.on) : 0); play.announce(); } cd -= dt; if (window.Intro && Intro.skipped && cd > 4.2) cd = 4.2; const n = Math.ceil(cd); if (n !== cdN && n <= 3) { cdN = n; if (n > 0) { say(String(n), 'big'); Snd.play('count'); } } if (cd <= 0) { st = 'race'; say('Via!', 'big'); Snd.play('go'); for (const r of riders) if (!r.rem) play.launchStart(r); } }
-    if (st === 'race' || st === 'end') time += dt; track.now = wt();
-    if (st !== 'menu') { lookBack = st === 'race' && !!(window.__back || inp.k.KeyB); const live = st === 'count' || (me.human && !window.__auto); if (live) readInput(dt); for (const r of riders) if (!r.rem && (r !== me || !live)) { if (st !== 'count') think(r, dt); } if (st === 'count') { me.held = me.c.jump; me.ch = me.c.jump ? Math.min(1, me.ch + dt / .8) : 0; } const n = Math.max(1, Math.ceil(dt * 60 - .1)); for (let i = 0; i < n; i++) { for (const r of riders) if (st !== 'count') r.rem ? net.drive(r, dt / n) : step(r, dt / n); if (st !== 'count') interact(dt / n); } }
+    if (st === 'race' || st === 'end') time += dt; track.now = wc();
+    if (st !== 'menu') { lookBack = st === 'race' && !!(window.__back || inp.k.KeyB); const live = st === 'count' || (me.human && !window.__auto); if (live) readInput(dt); for (const r of riders) if (!r.rem && (r !== me || !live)) { if (st !== 'count') think(r, dt); } if (st === 'count') { me.held = me.c.jump; me.ch = me.c.jump ? Math.min(1, me.ch + dt / .8) : 0; } const n = Math.max(1, Math.ceil(dt * 60 - .1)); for (let i = 0; i < n; i++) { subT = dt * (n - 1 - i) / n; for (const r of riders) if (st !== 'count') r.rem ? net.drive(r, dt / n) : step(r, dt / n); if (st !== 'count') interact(dt / n); } }
     if (st === 'end' && results && results.t <= 0 && (listT += dt) > .5) { listT = 0; listResults(); }
     if (results && results.t > 0) { results.t -= dt; if (results.t <= 0) showResults(); }
   }
@@ -266,7 +270,7 @@
     if (Snd.ctx && st !== 'menu') Snd.engine(st === 'end' ? me.v * .5 : me.v, me.boost > 0 ? 1 : 0, me.path.kind === 'rail' && me.h === 0);
     flash = Math.max(0, flash - dt * 1.6); $('flash').style.opacity = reduce ? 0 : flash; net.frame(now); FX.render(st === 'race' || st === 'count' ? camL : null, st === 'menu' ? null : me);
   }
-  window.__g = { get wt() { return wt(); }, portraits, play, lookOf, mine, avOk, bdOk, gridNet, camera, inp, readInput, get laps() { return LAPS; }, net, F, switchTo, hurt, say, show, grid, store, clamp, damp, menuOnly: menu, tick: () => draw(performance.now()), draw, flash() { flash = .5; Snd.play('zap'); }, get now() { return now; }, vis: r => r.mesh.root.visible, get me() { return me; }, get riders() { return riders; }, get track() { return track; }, get st() { return st; }, get time() { return time; }, ren, scene, cam, sel, start, sim, step, think, fx, loadTrack, menu, loadAsync, setDpr(v) { dpr = dprMax = v; resize(); } };
+  window.__g = { get wt() { return wt(); }, get wc() { return wc(); }, portraits, play, lookOf, mine, avOk, bdOk, gridNet, camera, inp, readInput, get laps() { return LAPS; }, net, F, switchTo, hurt, say, show, grid, store, clamp, damp, menuOnly: menu, tick: () => draw(performance.now()), draw, flash() { flash = .5; Snd.play('zap'); }, get now() { return now; }, vis: r => r.mesh.root.visible, get me() { return me; }, get riders() { return riders; }, get track() { return track; }, get st() { return st; }, get time() { return time; }, ren, scene, cam, sel, start, sim, step, think, fx, loadTrack, menu, loadAsync, setDpr(v) { dpr = dprMax = v; resize(); } };
   const boot = () => { UI.mount({ sel, store, DIFF, show, menu, start: () => start(), grid: () => grid(true), preview: () => preview(), quality(q) { dprMax = q === 'bassa' ? 1 : Math.min(devicePixelRatio || 1, q === 'alta' ? 2.5 : touch ? 1.75 : 2); dpr = dprMax; slow = 0; resize(); } }); menu(); booted = true; requestAnimationFrame(frame); $('load').hidden = true; if (typeof AVATAR === 'undefined') setTimeout(portraits, 400); /* i ritratti veri li fa AVATAR.portrait, fuori schermo */ };
   (document.fonts && document.fonts.load ? Promise.race([document.fonts.load('italic 800 40px Kanit'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(boot, boot);
 }

@@ -22,3 +22,4 @@ COSMO chiuso (min 46).
 05:40: v3 verificata online su scia. In corso: agente 'giocatore critico' (misura da principiante e corregge). Poi rifare bundle, beta, scia (repo nuovo v3b3) come sopra.
 06:40: v3.1 (principianti, bivi, derapata, armature, attori vicini) pronta: beta/scia repo v3b3.
 06:28: v3.1 ONLINE e verificata su scia (repo v3b3, commit 7693acf). Restano solo rifiniture facoltative: telefono vero, Google client id, galleria miniera u15.
+31/12 v3.1.1 (da un'altra chat, partendo da 506e19b): posizioni online coerenti (classifica() unica, tempi su orologio comune), CF/urti contro il guidato, orologio del mondo wc() a 0,72, rail: vite()/fuori/gal/fr, HUD velocità in alto, mare/valanga, icona nuova. CHI LAVORA SULLA v3.2: unire main PRIMA di pubblicare, altrimenti queste correzioni spariscono.
