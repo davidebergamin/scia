@@ -30,8 +30,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
-  "hash": "4e75c104cb79e65a1de5b3a6ab0b4f2f",
-  "size": 254863,
+  "hash": "3cf5f52444229401ac2daa38e6a4e2bc",
+  "size": 259791,
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
@@ -40,8 +40,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "50a133853bc415399bef7a151909e11d",
-  "size": 55012,
+  "hash": "67a28bf783ef2e3b2363031db698f3b6",
+  "size": 55988,
   "type": "text/javascript; charset=utf-8"
  },
  "/garage.js": {
@@ -50,28 +50,23 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/icon-192.png": {
-  "hash": "9bdd4b9fea6fdaa54a659c2196baba6b",
-  "size": 5376,
+  "hash": "4d78208bb7363b398333543ac7762f43",
+  "size": 47220,
   "type": "image/png"
  },
  "/icon-512.png": {
-  "hash": "ef3b3eff3c4a9dae44c84952e7724235",
-  "size": 12052,
+  "hash": "2735ecad23c0d876d4a39330ad186a9f",
+  "size": 226528,
   "type": "image/png"
  },
  "/icon-mask.png": {
-  "hash": "6374a7e84221bcdbfd52bf542ddf1655",
-  "size": 10365,
+  "hash": "eb0eecdb542ca01e3882d78278baa7d1",
+  "size": 197984,
   "type": "image/png"
  },
- "/icon.svg": {
-  "hash": "b1dc06b9f01edaae32cfe13fdf5717a8",
-  "size": 341,
-  "type": "image/svg+xml"
- },
  "/index.html": {
-  "hash": "d265c0ad9ec4fdbf669b49bfeceab7c7",
-  "size": 79139,
+  "hash": "f6efce3d7276f5f1f6d32e5d6d9ff34d",
+  "size": 79438,
   "type": "text/html; charset=utf-8"
  },
  "/intro.js": {
@@ -85,53 +80,53 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/manifest.webmanifest": {
-  "hash": "0d26f409b9b7985c5d0e97d4388cdb13",
-  "size": 517,
+  "hash": "6b19fdb05b7b962b7c80a36ace96ffdb",
+  "size": 508,
   "type": "application/manifest+json"
  },
  "/maps/baia.js": {
-  "hash": "2f89a525e3350cf3c4cfe7cc001c5c0e",
-  "size": 90495,
+  "hash": "913e770340bc72a84dd8d3739e8bd054",
+  "size": 90563,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/castello.js": {
-  "hash": "25f892455ea2c892af9d27b5b2ecb417",
-  "size": 130635,
+  "hash": "e67599f99358f9dd3d09cb7a6bc17ecb",
+  "size": 130726,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/cosmo.js": {
-  "hash": "5a233859e550e13ad84a035e4f9a435c",
-  "size": 107395,
+  "hash": "cdd57a0d94426731f2085367521771cc",
+  "size": 107518,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/ghiaccio.js": {
-  "hash": "cacaaee30740fab253ef1c7b6739c740",
-  "size": 114002,
+  "hash": "fb901a09eac69391cfb0570388870419",
+  "size": 114173,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/giungla.js": {
-  "hash": "50e2fd7532c1270af24f192ebe2b2c87",
-  "size": 100321,
+  "hash": "5a64e88da31b65366dbaec8c3cdf1c48",
+  "size": 100263,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/lunapark.js": {
-  "hash": "87c5c103fafbe81e2e6dd6325603901b",
-  "size": 109358,
+  "hash": "ea5b0beb58bdb48106944a25653ee9fe",
+  "size": 109325,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/miniera.js": {
-  "hash": "6a5a685b0ed689aa8434c06d17f3c770",
-  "size": 101793,
+  "hash": "feaf6a0bb5b6102fdb28215299f8c6e9",
+  "size": 101736,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/neon.js": {
-  "hash": "4f74dd877d5927df3c06690a0be656d4",
-  "size": 103899,
+  "hash": "802a8090ba119e0e44d6caa45e62abb7",
+  "size": 104025,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/spazio.js": {
-  "hash": "4f01ebcc01ab8addfc39c89ba1fda88f",
-  "size": 40969,
+  "hash": "c1cd0776fe92609b5e388ac56af35da3",
+  "size": 42178,
   "type": "text/javascript; charset=utf-8"
  },
  "/musica.js": {
@@ -140,13 +135,13 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/net.js": {
-  "hash": "e89d3c0cc648a7d39c3c0c3169c1f820",
-  "size": 16425,
+  "hash": "bd7f38ef49b3c91e2388c93e03d739f7",
+  "size": 16423,
   "type": "text/javascript; charset=utf-8"
  },
  "/play.js": {
-  "hash": "4d5e90299068511c80bb5b69703092d8",
-  "size": 112665,
+  "hash": "1f846721ac935e0c4443400101f9ecae",
+  "size": 115452,
   "type": "text/javascript; charset=utf-8"
  },
  "/preview/baia.mp4": {
@@ -360,8 +355,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/rider.js": {
-  "hash": "85e50a47cdbe5c11f8e4bef0fd8e0394",
-  "size": 115318,
+  "hash": "b15243999fa431dcff29b8bd45246ce9",
+  "size": 115730,
   "type": "text/javascript; charset=utf-8"
  },
  "/room.js": {
@@ -385,8 +380,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/ui.js": {
-  "hash": "3a3a4955ac2ef5da365c52afaea0df7c",
-  "size": 56143,
+  "hash": "aa74fc2adc4f3e606c3003cf7294852e",
+  "size": 56496,
   "type": "text/javascript; charset=utf-8"
  }
 }

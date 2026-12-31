@@ -33,3 +33,4 @@ COSMO chiuso (min 46).
 12:36 UTC: MENU chiuso (tap.js a touchend, ecc). Restano AVATAR, CHIAREZZA, SOLIDO2.
 AVATAR e CHIAREZZA chiusi; resta SOLIDO2.
 31/12 v3.1.2, comprende il ramo v311 (da un'altra chat, partendo da 506e19b): posizioni online coerenti (classifica() unica, tempi su orologio comune), CF/urti contro il guidato, orologio del mondo wc() a 0,72, rail: vite()/fuori/gal/fr, HUD velocità in alto, mare/valanga, icona nuova. CHI LAVORA SULLA v3.2: unire main PRIMA di pubblicare, altrimenti queste correzioni spariscono.
+13:50 UTC: v3.2 = v3 + main(v3.1.2) uniti, collaudati. Pubblicazione repo v320. BAR neon segue wc() (0,72).
