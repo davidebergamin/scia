@@ -44,3 +44,9 @@ Salto in aria: tocco, tieni premuto o doppio tocco, più lo stick. In volo tocco
 - Segreti: i bot non li prendono (3,5% solo a Folle).
 - Camera: `inquadra()` tiene il rider al 32-68% della larghezza e al 49-61% (verticale) o 56-71% (orizzontale) dell'altezza. Rivali a meno di ~4 m nascosti. Piena qualità solo per me e i 2 rivali più vicini.
 - Online: si parte insieme quando tutti hanno caricato (massimo 12 s); `__g.wt` = tempo del mondo allineato all'host, `__g.time` = cronometro proprio.
+## Consegna 5 (solidità, camera, z-fighting)
+- `track.libero(path, s, o)` (o null): spazio libero attorno alla strada, da maps/spazio.js. Rifarlo a mappe finite: `node tools/spazio.js` (tutte) o `node tools/spazio.js <id>`. Se le lunghezze non tornano il gioco lo ignora. Lo usano la camera (`tieni` in game.js) e la fisica (`muri` in play.js: soffitti nei salti, pareti nel volo).
+- `node tools/solido.js [id] [--n 3000] [--gara] [--dett]`: rider di prova contro la geometria vera. `node tools/zfight.js [id]`: superfici alla stessa quota.
+- Strati (core.js `strato(k)`): terreno 1, pareti .5-1.5, strada 0, figlie -1, frecce -2, piastre -3, ombre -4, segni -5. Nei materiali del kit: `mat:{pat:'stone', po:-1}`.
+- Le figlie troppo piegate all'imbocco si addolciscono da sole (`addolcisci`). `near`/`back` in play.js danno la quota vera anche dove le strade si torcono. Dal bordo pista si entra anche in una strada che sta rientrando (senza premio). Chi cade su un'altra strada ci atterra (`sotto`).
+- Camera: near .6; `focus.w` = posizione del rider, serve a far sparire gli oggetti piccoli fra camera e rider.

@@ -43,7 +43,7 @@ const Garage = window.Garage = (() => {
     $('gUndo').onclick = () => { const q = undo.pop(); if (!q) return; Snd.play('swipe'); api.sel.av = q[0]; api.sel.bd = q[1]; api.store.set('looks', q[2]); save(); paint(true); };
     $('gRnd').onclick = () => { Snd.play('box'); if (cat === 'tavola' && OKB) { const L = BOARDS.filter(b => b.id !== api.sel.bd); wear(null, L[Math.random() * L.length | 0].id); } else if (OKA) wear(AVATAR.random(null, { bo: dec().bo })); paint(true); Stage.emote('me', 'festa'); };
     $('gMos').onclick = () => Stage.emote('me', ['ciao', 'ballo', 'salto', 'festa'][emo++ % 4]);
-    $('gOk').onclick = () => UI.back();
+    $('gOk').onclick = () => document.querySelector('.v-garage .bk').click();
     $('gWarn').lastChild.onclick = () => { const a = dec(); for (const c of AVATAR.covers(cur(), part())) a[c] = 0; Snd.play('swipe'); wear(AVATAR.encode(a)); paint(true); };
     addEventListener('resize', () => { if (open) paint(true); }); addEventListener('pagehide', () => { if (save.t) sync(); });
   }
@@ -68,11 +68,11 @@ const Garage = window.Garage = (() => {
   /* voci di una parte: quelle curate, più quella addosso se arriva da un look vecchio o da un costume */
   const list = k => { const S = AVATAR.show[k] || P[k].items.map((_, i) => i), v = dec()[k]; return S.includes(v) ? S : [v, ...S]; };
   function paintPart(O, k) {
-    colors(k); const a = dec(), o = FRM[k] ? { fr: FRM[k], bd: api.sel.bd } : { fr: 'face' };
-    O.replaceChildren(...list(k).map(i => { const b = tile(thumb(() => bare(AVATAR.encode({ ...dec(), [k]: i }), k), o, FRM[k] === 'full' ? 'tall' : ''), P[k].items[i].name, a[k] === i, b => { if (dec()[k] === i) return; Snd.play('swipe'); wear(AVATAR.encode({ ...dec(), [k]: i })); only(b); stage(); if (NIL.test(k)) colors(k); if (k === 'po') Stage.turn(0); }); b.dataset.v = k + i; return b; }));
+    colors(k); const a = dec(), o = FRM[k] ? { fr: FRM[k], bd: api.sel.bd, calm: !/^(bo|bd|ht|po|bk|pe)$/.test(k) } : { fr: 'face' };
+    O.replaceChildren(...list(k).map(i => { const b = tile(thumb(() => bare(AVATAR.encode({ ...dec(), [k]: i }), k), o, FRM[k] === 'full' ? 'tall' : ''), P[k].items[i].name, a[k] === i, b => { if (dec()[k] === i) return; Snd.play('swipe'); wear(AVATAR.encode({ ...dec(), [k]: i })); only(b); stage(); if (NIL.test(k) || k === 'ha' || k === 'br' || k === 'be') colors(k); if (k === 'po') Stage.turn(0); }); b.dataset.v = k + i; return b; }));
   }
   function colors(k) {
-    const R = $('gCol'), L = COL[k]; R.className = ''; R.replaceChildren(); if (!L || NIL.test(k) && !dec()[k]) { R.hidden = true; return; } R.hidden = false;
+    const R = $('gCol'), L = k === 'ha' && AVATAR.name('ha', dec().ha) === 'Rasato' ? COL.ha.slice(0, 1) : COL[k]; R.className = ''; R.replaceChildren(); if (!L || NIL.test(k) && !dec()[k] || k === 'ha' && !dec().ha || k === 'br' && AVATAR.name('br', dec().br) === 'Nessuna' || k === 'be' && !dec().be) { R.hidden = true; return; } R.hidden = false;
     let n = Math.min(ink[k] || 0, L.length - 1); const [c] = L[n], q = P[c];
     if (L.length > 1) { const w = H('div', 'gsw'); L.forEach(([, t], i) => { const b = H('button', '', t); b.dataset.v = 'ink' + i; mark(b, i === n); b.onclick = () => { ink[k] = i; Snd.play('tap'); colors(k); }; w.append(b); }); R.append(w); }
     const w = H('div', 'gcs sc'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', q.name); for (const i of list(c)) { const it = q.items[i], b = H('button'); b.dataset.v = c + i; b.setAttribute('aria-label', it.name); mark(b, dec()[c] === i); const d = H('i', it.hex ? '' : 'no'); if (it.hex) d.style.setProperty('--c', it.hex); b.append(d); b.onclick = () => { if (dec()[c] === i) return; Snd.play('tap'); wear(AVATAR.encode({ ...dec(), [c]: i })); for (const x of w.children) mark(x, x === b); stage(); retune(); }; w.append(b); } R.append(w); center(w);

@@ -296,12 +296,14 @@ MAP(rinumera({
       C.actor({ name: 'spazzino', geo: g, n: 3, r: 1.8, hgt: 2.6, hit: 'bounce', sound: 'boing', at(i, t, o) { o.s = S([8.2, 9.62, 13.6][i]); const a = t * (.55 + i * .1) + i * 2; o.x = i === 2 ? -4.5 + Math.sin(a) * 4 : Math.sin(a) * 9; o.ry = Math.cos(a) * .9; } }); }
     yield;
     /* ================= 7. CAVI ================= */
-    C.section('cavi', 26, 30.9, 150, () => {
+    C.section('cavi', 26, 129.4, 150, () => {
       const py = G(); for (const s of [-1, 1]) { b(py, 1.3, 70, 1.6, 0x3a5a70, s * 18, -20, 0); b(py, .3, 14, .4, CI, s * 17.2, 7, .8, 1.2); b(py, 1, 1, 1, 0xff4a3a, s * 18, 15.8, 0, 1.6); } b(py, 38, 1.6, 1.8, 0x3a5a70, 0, 13.6, 0); b(py, 34, .3, .4, AM, 0, 12.6, 1, 1.2); for (const x of [-11, -4, 4, 11]) for (let i = 0; i < 3; i++) py.add(gC(.55 - i * .1, .55 - i * .1, .3, 8), 0x9af0e0, { t: [x, 12 - i * .5, 0], glow: .4 }); C.inst(py, [26.95, 27.6, 28.25].map(u => ({ m: C.frame(S(u), 0, 0, { up: 1 }) })), { name: 'tralicci', cell: 1200 });
       const cw = G(); for (const x of [-4, 4]) for (let i = 0; i < 3; i++) { const P = []; for (let j = 0; j <= 30; j++) { const s = C.lerp(S(26.5), S(28.9), j / 30), k = Math.abs(((j / 30 * 3.7 + .5) % 1) - .5) * 2, p = C.pos(s, x * (1 + i * .4), 11.4 - 2.4 * (1 - k * k) + i * .3); P.push(p); } cw.add(sweep(P, .07, 4), 0x1a2a38); } C.one(cw, { name: 'fili', pass: 1 });
       const tp = G(); b(tp, 20, 1.4, 5, 0x3a5a70, 0, -1.6, 0); b(tp, 20, .4, .4, AM, 0, -.4, -2.4, 1.4); for (const s of [-1, 1]) b(tp, 1, 60, 3, 0x2a4050, s * 7, -31, 0); C.inst(tp, [{ m: C.frame(S(26.66), 0, 0, { up: 1 }) }, { m: C.frame(S(28.86), 0, 0, { up: 1, ry: PI }) }], { name: 'testate', cell: 1200, pass: 1 });
       signs([{ m: C.frame(S(27.5), -31, 6, { up: 1, ry: .7 }), w: 22, h: 11, i: 4 }, { m: C.frame(S(28.3), 33, 10, { up: 1, ry: -.7 }), w: 22, h: 11, i: 5 }, { m: C.frame(S(141.7), -hw(141.7) - 6, 9, { up: 1, ry: .3 }), w: 4, h: 14, i: 1, v: 1 }, { m: C.frame(S(30.3), hw(30.3) + 6, 9, { up: 1, ry: -.3 }), w: 4, h: 14, i: 7, v: 1 }], []);
       const cb = G(); cb.add(lathe([[.4, -3.4], [1.7, -3.2], [2, -2], [2, -.6], [1.4, 0], [0, .2]], 10), 0xff8a3a); cb.add(gC(2.04, 2.04, 1.1, 10, true), 0xfff0c0, { t: [0, -1.4, 0], glow: 1 }); b(cb, .2, 3, .2, 0x2a3a48, 0, 1.4, 0); C.move({ geo: cb, n: 6, name: 'cabine', pass: 1, far: 380, at(i, t, o) { const k = ((t * .035 + i / 6) % 1 + 1) % 1; o.s = C.lerp(S(26.3), S(29), k); o.x = (i % 2 ? 1 : -1) * 23; o.h = 9 + Math.sin(k * 19) * 1.4; } });
+    });
+    C.section('banchina', 141.3, 30.9, 150, () => {
       C.inst(shop(1), C.along(141.5, 30.8, 12, { x: 7, face: 'road', up: 1, rad: 5, h: -.4 }), { name: 'depositi', cell: 900 });
       const la = G(); for (const s of [-1, 1]) { b(la, .1, 11, 1.2, 0x3a5a70, s, 5, 0); b(la, .03, 8, .4, CI, s * .94, 5, .7, 1.4); } b(la, 2.1, 1, 1.4, 0x3a5a70, 0, 10.6, 0); b(la, 1.8, .25, .3, CI, 0, 9.9, .7, 1.4); C.inst(la, C.along(141.6, 30.9, 18, { x: 'mid' }).map(q => ({ m: C.frame(q.s, 0, 0, { up: 1, sc: [main.hwAt(q.s) + 2, 1, 1] }) })), { name: 'archi magnetici', cell: 900 });
     });

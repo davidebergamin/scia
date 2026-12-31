@@ -26,3 +26,5 @@ COSMO chiuso (min 46).
 10:40 UTC: fatti da me: musica.js (DnB), sblocco audio iPhone (audio.js), volo pilotato e derapata (play.js), bBack a destra, record locali v1 archiviati. Al deploy: UPDATE records/ghosts/weekly SET track=track||'@1' su D1 scia. In corso: 4 agenti mappe, avatar/garage, QA menu.
 10:55 UTC: nuovo agente SOLIDITA/CAMERA/ZFIGHT (core, play, fx, camera, tools/spazio.js|solido.js|zfight.js: rilanciarli a mappe finite). Dopo: revisione mia dei punti poco chiari, 40 foto per mappa.
 11:00 UTC: v3.1.1 ONLINE (ramo v311: audio, musica, derapata, bBack) mentre v3.2 e' in lavorazione in scia3 (ramo v3).
+10:42 UTC: ambiente riavviato. Chiusi: ghiaccio, cosmo, lunapark, miniera. In corso: baia+giungla, castello+neon, avatar/garage, QA menu, solidità. Io: revisione chiarezza (/tmp/me/chi.py).
+11:22 UTC: chiuse TUTTE le mappe. tracks.js aggiornato. guida frecce + camera volo in game.js. In corso: avatar/garage, QA menu, solidità. Poi: passata chiarezza, spazio.js, anteprime, deploy, SQL record @1.

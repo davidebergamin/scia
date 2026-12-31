@@ -18,7 +18,7 @@ function Mondo(t, o = {}) {
 const rip = {};
 for (const id of B.ids(process.argv.slice(2))) {
   let q; try { q = B.mappa(id); } catch (e) { console.log(id, 'NON SI COSTRUISCE:', e.message); continue; }
-  const { t } = q; t.libero = B.$('leggiSpazio')(t); const main = t.main, L = main.len, fam = {}, R = rng(4242); Math.random = R; const nk = p => p === main ? 'pista' : 'figlio ' + main.kids.indexOf(p);
+  const { t } = q; t.libero = B.$('typeof leggiSpazio==="function"?leggiSpazio:()=>null')(t); const main = t.main, L = main.len, fam = {}, R = rng(4242); Math.random = R; const nk = p => p === main ? 'pista' : 'figlio ' + main.kids.indexOf(p);
   const nota = (k, p, s, x, w, e) => { const u = B.uDi(t, p === main ? s : p.s0 + (p.s1 - p.s0) * s / p.len), g = fam[k] = fam[k] || {}, kk = nk(p) + ' u' + Math.floor(u * 2) / 2 + (w ? ' ' + w : ''); const h = g[kk] = g[kk] || { n: 0, m: 0, es: '' }; h.n++; if (e != null && e > h.m) h.m = e; if (!h.es) h.es = `s ${s.toFixed(0)} x ${x.toFixed(1)}`; };
   if (!solo) {
     const scena = o => o.name === 'mare' || o.userData.actor || o.userData.dyn || /^banco/.test(o.name) || (B.trasp(o) && !(o.userData.road && o.material.vertexColors === false)) && !(o.userData.road);
