@@ -57,12 +57,13 @@
   const X = { dark: null, du: null, blow: 1e9, sl: null, main: null, gate: 0, gx: -10, back: null, thr: 0 };
   const swap = (r, path, s, x, h) => { const g = window.__g; if (g && g.switchTo && r.off) g.switchTo(r, path, s, x, h); else { r.path = path; r.s = s; r.x = x; r.h = h; } };
   const mech = {
-    reset() { for (const r of (window.__g && window.__g.riders) || []) r.duL = -1; },
+    reset() { for (const r of (window.__g && window.__g.riders) || []) r.duL = r.duIn = -1; },
     step(r, dt, time, A) {
       const m = X.main; if (!m || r.fall) return;
       /* passaggi segreti: la gravità tira forte */
       if (r.path.pull && r.s > 14 && r.s < r.path.len - 6 && !r.fall && r.boost < .2) A.boost(r, .35, r.path.pull);
-      if (r.path === X.du && r.s > r.path.len * .8 && r.duL !== r.lap) { r.duL = r.lap; A.air(r, 45); A.give(r); A.snd(r, 'secret'); }
+      if (r.path === X.du && r.s < r.path.len * .4) r.duIn = r.lap;
+      if (r.path === X.du && r.duIn === r.lap && r.s > r.path.len * .8 && r.duL !== r.lap) { r.duL = r.lap; A.air(r, 45); A.give(r); A.snd(r, 'secret'); }
       if (r.path === m) {
         /* pad accesi dalle comete */
         if (!r.air && r.boost < .8) for (let i = 0; i < SLOT.length; i++) { const d = r.s - X.sl[i]; if (d > -4.5 && d < 4.5 && Math.abs(r.x - SLOT[i][1]) < 3.6) { const q = slotT(i, time); if (q > FALL && q < FALL + LIT) { A.boost(r, 1.05, 1.02); A.air(r, 6); A.snd(r, 'pad'); } } }

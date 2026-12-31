@@ -96,6 +96,8 @@
       if (x.mode === 'week') x.week = r.week || (A.week && A.week.week); if (on) { x.room = String(r.room || (N && N.room && N.room.code) || ''); let id = r.race; if (!id) try { id = N.debug().race; } catch { } x.race = String(id || ''); }
       /* giri scelti in stanza: il tempo di gara fa record solo coi giri predefiniti */
       const G = window.__g, std = (G && G.track && G.track.def.id === x.track && G.track.def.laps) || 3; x.laps = (r.laps || (G && G.laps) || std) | 0; x.full = x.laps === std; if (x.best && x.best * x.laps > x.time + .05) x.best = null; // un giro migliore più lento della media è un errore di misura
+      /* chi non ha mai aperto il garage corre con l'aspetto predefinito: lo salvo, così in classifica si vede */
+      if (!A.user.av && G && G.me && /^[\w-]{1,40}$/.test(G.me.av || '')) { A.user.av = G.me.av; if (!A.user.bd && x.mode !== 'week') A.user.bd = x.bd; A.dirty = true; }
       /* online il mio posto è quello che risulta dall'ordine d'arrivo, che può assestarsi dopo il traguardo */
       if (on) { let mine = ''; try { mine = N.debug().me; } catch { } const i = mine ? x.players.findIndex(p => p.peer === mine) : -1; if (i >= 0) x.place = i + 1; }
       const p = view.records[x.track] || {}, wk = x.mode === 'week', out = { rec: !wk && x.full && (p.t == null || x.time < p.t), recLap: !wk && !!x.best && (p.lap == null || x.best < p.lap), prev: p.t ?? null, prevLap: p.lap ?? null };

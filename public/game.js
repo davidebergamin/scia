@@ -46,9 +46,11 @@
   let track, world, riders = [], me, st = 'menu', time = 0, now = 0, cd = 0, cdN = 9, boxL = [], orbL = [], mineL = [], shotL = [], shake = 0, flash = 0, orbit = 0, results = null, tipQ = [], place = 1;
   const F = newFrame(), F2 = newFrame(), F3 = newFrame(), mat = new THREE.Matrix4(), v1 = new V3(), v2 = new V3(), q1 = new THREE.Quaternion(), camP = new V3(), camL = new V3(), camU = new V3(0, 1, 0), O0 = new THREE.Matrix4().makeScale(0, 0, 0);
 
+  /* tempo del mondo: online è allineato a quello dell'host (net.off), così ponti a tempo, onde e creature coincidono su tutti i telefoni; il cronometro resta il proprio */
+  const wt = () => time + (net.on ? net.off || 0 : 0);
   /* regole di gioco: vedi play.js */
   const play = makePlay({
-    get riders() { return riders; }, get me() { return me; }, get time() { return time; }, get now() { return now; }, get st() { return st; }, get shake() { return shake; }, set shake(v) { shake = v; }, get flash() { return flash; }, set flash(v) { flash = v; },
+    get riders() { return riders; }, get me() { return me; }, get time() { return wt(); }, get now() { return now; }, get st() { return st; }, get shake() { return shake; }, set shake(v) { shake = v; }, get flash() { return flash; }, set flash(v) { flash = v; },
     dt: .016, fx, net, scene, cam, get mod() { return !net.on && sel.mode === 'week' && sel.week ? sel.mod || '' : ''; }, get laps() { return LAPS; }, get mode() { return net.on ? 'online' : sel.mode; }, say: (t, c) => say(t, c), vib: n => vib(n), hudItem: () => hudItem(), onLap: r => onLap(r), switchTo: (...a) => switchTo(...a), mainS: r => mainS(r), resetCam() { camP.set(0, 0, 0); }
   });
   boxL = play.vBox; mineL = play.vMine; shotL = play.vShot;
@@ -235,8 +237,8 @@
   /* ---------- ciclo ---------- */
   let lastT = 0, acc = 0, frames = 0, slow = 0;
   function sim(dt) {
-    if (st === 'count') { if (play.fresh) { play.fresh = false; cd = 4.2 + (window.Intro ? Intro.start(track, net.on) : 0); play.announce(); } cd -= dt; if (window.Intro && Intro.skipped && cd > 4.2) cd = 4.2; const n = Math.ceil(cd); if (n !== cdN && n <= 3) { cdN = n; if (n > 0) { say(String(n), 'big'); Snd.play('count'); } } if (cd <= 0) { st = 'race'; say('Via!', 'big'); Snd.play('go'); for (const r of riders) if (!r.rem) play.launchStart(r); } }
-    if (st === 'race' || st === 'end') time += dt; track.now = time;
+    if (st === 'count') { if (net.on && net.go) { net.go = false; net.hold = false; cd = 4.2; } else if (net.on && net.hold && !play.fresh && cd - dt < 4.25) { cd = 4.25 + dt; net.pronto = true; } if (play.fresh) { play.fresh = false; cd = 4.2 + (window.Intro ? Intro.start(track, net.on) : 0); play.announce(); } cd -= dt; if (window.Intro && Intro.skipped && cd > 4.2) cd = 4.2; const n = Math.ceil(cd); if (n !== cdN && n <= 3) { cdN = n; if (n > 0) { say(String(n), 'big'); Snd.play('count'); } } if (cd <= 0) { st = 'race'; say('Via!', 'big'); Snd.play('go'); for (const r of riders) if (!r.rem) play.launchStart(r); } }
+    if (st === 'race' || st === 'end') time += dt; track.now = wt();
     if (st !== 'menu') { lookBack = st === 'race' && !!(window.__back || inp.k.KeyB); const live = st === 'count' || (me.human && !window.__auto); if (live) readInput(dt); for (const r of riders) if (!r.rem && (r !== me || !live)) { if (st !== 'count') think(r, dt); } if (st === 'count') { me.held = me.c.jump; me.ch = me.c.jump ? Math.min(1, me.ch + dt / .8) : 0; } const n = Math.max(1, Math.ceil(dt * 60 - .1)); for (let i = 0; i < n; i++) { for (const r of riders) if (st !== 'count') r.rem ? net.drive(r, dt / n) : step(r, dt / n); if (st !== 'count') interact(dt / n); } }
     if (st === 'end' && results && results.t <= 0 && (listT += dt) > .5) { listT = 0; listResults(); }
     if (results && results.t > 0) { results.t -= dt; if (results.t <= 0) showResults(); }
@@ -253,7 +255,7 @@
     if (Snd.ctx && st !== 'menu') Snd.engine(st === 'end' ? me.v * .5 : me.v, me.boost > 0 ? 1 : 0, me.path.kind === 'rail' && me.h === 0);
     flash = Math.max(0, flash - dt * 1.6); $('flash').style.opacity = reduce ? 0 : flash; net.frame(now); FX.render(st === 'race' || st === 'count' ? camL : null, st === 'menu' ? null : me);
   }
-  window.__g = { portraits, play, lookOf, mine, avOk, bdOk, gridNet, camera, inp, readInput, get laps() { return LAPS; }, net, F, switchTo, hurt, say, show, grid, store, clamp, damp, menuOnly: menu, tick: () => draw(performance.now()), draw, flash() { flash = .5; Snd.play('zap'); }, get now() { return now; }, vis: r => r.mesh.root.visible, get me() { return me; }, get riders() { return riders; }, get track() { return track; }, get st() { return st; }, get time() { return time; }, ren, scene, cam, sel, start, sim, step, think, fx, loadTrack, menu, loadAsync, setDpr(v) { dpr = dprMax = v; resize(); } };
+  window.__g = { get wt() { return wt(); }, portraits, play, lookOf, mine, avOk, bdOk, gridNet, camera, inp, readInput, get laps() { return LAPS; }, net, F, switchTo, hurt, say, show, grid, store, clamp, damp, menuOnly: menu, tick: () => draw(performance.now()), draw, flash() { flash = .5; Snd.play('zap'); }, get now() { return now; }, vis: r => r.mesh.root.visible, get me() { return me; }, get riders() { return riders; }, get track() { return track; }, get st() { return st; }, get time() { return time; }, ren, scene, cam, sel, start, sim, step, think, fx, loadTrack, menu, loadAsync, setDpr(v) { dpr = dprMax = v; resize(); } };
   const boot = () => { UI.mount({ sel, store, DIFF, show, menu, start: () => start(), grid: () => grid(true), preview: () => preview(), quality(q) { dprMax = q === 'bassa' ? 1 : Math.min(devicePixelRatio || 1, q === 'alta' ? 2.5 : touch ? 1.75 : 2); dpr = dprMax; slow = 0; resize(); } }); menu(); booted = true; requestAnimationFrame(frame); $('load').hidden = true; setTimeout(portraits, 400); };
   (document.fonts && document.fonts.load ? Promise.race([document.fonts.load('italic 800 40px Kanit'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(boot, boot);
 }

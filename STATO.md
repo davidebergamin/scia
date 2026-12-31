@@ -7,3 +7,4 @@ v2.2 online (main).
 02:00 UTC: inviate critiche passo 2 a tutti gli autori (PASSO2.md), manutenzione a MOTORE, FISICA (collaudo+camera+velocità), LUCE (pulizia), UI, ACCOUNT (tracks, bundle, deploy.md).
 Dopo: anteprime foto/video, bundle, D1, deploy su scia-beta poi scia, rapporto.
 02:00 UTC nota: ACCOUNT fermato perché bloccato su permesso WebFetch, ripartito senza. Regola per tutti: niente WebFetch stanotte.
+D1 creati: scia = f5654bfd-57b4-4608-9332-b4b7d939b2a9 ; scia-beta = 6a7b8e0f-cdde-4fc4-9862-701dfd7bc789 (schema ancora da applicare).

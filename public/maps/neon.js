@@ -21,15 +21,16 @@ const RD = {
   giardino(g, e, p, r) { g.fillStyle = '#4a5a62'; g.fillRect(0, 0, 512, 1024); for (let j = 0; j < 16; j++) { let x = -30 * (j % 3); while (x < 512) { const w = 70 + r() * 70; g.fillStyle = ['#7f9694', '#6f8886', '#8ea5a0', '#648080'][r() * 4 | 0]; g.beginPath(); g.moveTo(x + 9, j * 64 + 4); g.lineTo(x + w - 9, j * 64 + 3); g.lineTo(x + w - 3, j * 64 + 14); g.lineTo(x + w - 4, j * 64 + 52); g.lineTo(x + w - 12, j * 64 + 61); g.lineTo(x + 8, j * 64 + 60); g.lineTo(x + 2, j * 64 + 48); g.lineTo(x + 3, j * 64 + 13); g.fill(); x += w; } } for (let i = 0; i < 90; i++) { g.fillStyle = ['#ff9ac8', '#ffc4de', '#ff7ab4'][r() * 3 | 0]; g.beginPath(); g.ellipse(r() * 512, 10 + r() * 1000, 5, 9, r() * 3, 0, 7); g.fill(); } lines(g, e, [[10, 9, '#8affc8'], [493, 9, '#8affc8']]); }
 };
 for (const k in RD) ROADS['nz_' + k] = RD[k];
-/* ---------- meccaniche: ponti di luce a tempo, treno da cavalcare, ascensore magnetico, scala mobile ----------
+/* ---------- meccaniche: ponti di luce a tempo, treno da cavalcare, ascensore magnetico ----------
    Tutto dipende solo dal tempo di gara e dalla posizione del rider. */
-const TRV = 76, TRP = 4.8, TRN = 3, HALF = 7.4, CARS = 8;
+const TRV = 80, TRP = 4.8, TRN = 3, HALF = 7.4, CARS = 8;
 const MECH = {
+  beat: beatK,
   bind(track) {
     this.laps = track.laps; this.me = null; const m = this.m = track.main, S = u => m.sOf(u), V = () => new THREE.Vector3(), f = this.f = { p: V(), t: V(), r: V(), u: V(), k: 0 }, g = this.g = { p: V(), t: V(), r: V(), u: V(), k: 0 }; this.v = V();
     this.a = S(45.05); this.len = PANELS.reduce((n, q) => n + q[0], 0); this.b = this.a + this.len; this.cum = [0]; for (const q of PANELS) this.cum.push(this.cum[this.cum.length - 1] + q[0]);
     this.low = m.kids[0]; this.esc = m.kids[2]; this.la = S(31.3); this.lb = S(35.5); this.oa = S(15.3); this.ta = S(11.7); this.tb = S(17.05);
-    m.gaps.length = 0; this.low.flows.push({ a: 30, b: this.low.len - 20, v: .9 }); // il buco serviva solo a non disegnare la strada: qui si cammina sulla luce
+    m.gaps.length = 0; this.esc.flows.push({ a: 40, b: this.esc.len - 30, v: .9 }); this.low.flows.push({ a: 30, b: this.low.len - 20, v: .9 }); // il buco serviva solo a non disegnare la strada: qui si cammina sulla luce
     const k = this.low, n = this.n = Math.ceil(this.len / 2) + 1, T = this.T = new Float32Array(n * 3); for (let i = 0; i < n; i++) { m.at(this.a + i * 2, f); let b = 1e9; for (let j = 0; j < k.N; j++) { this.v.subVectors(k.P[j], f.p); const dt = Math.abs(this.v.dot(f.t)); if (dt < b) { b = dt; T[i * 3] = j * k.ds; T[i * 3 + 1] = this.v.dot(f.r); T[i * 3 + 2] = this.v.dot(f.u); } } }
   },
   reset() { this.me = null; },
@@ -60,12 +61,12 @@ const MECH = {
         if (A.me === r) for (let k = 0; k < 2; k++) { const d = this.opp(k, time) - s; if (d < 6 && d > -52) { if (r._op !== k) { r._op = k; A.snd(r, 'wind'); if (typeof FX !== 'undefined' && FX.shake) FX.shake(.16); } } else if (r._op === k) r._op = -1; }
         for (let i = 0; i < TRN; i++) { const h = this.train(i, time); if (h < 0) continue; const d = h - s; if (d < -2 || d > HALF * CARS + 1) { if (A.me === r && d < 0 && d > -30 && !r._hr) { r._hr = 1; A.snd(r, 'horn'); } continue; }
           const x = this.trainX(s); if (Math.abs(r.x - x) > 2.7 || r.h < 2.2 || r.h > 5 || r.vy > 6) continue;
-          if (s > this.tb - 62) { if (r._tr) { r._tr = 0; A.launch(r, 10); r.lv = -9; A.boost(r, 1.1, 1); } return; }
+          if (s > this.tb - 62) { if (r._tr) { r._tr = 0; A.launch(r, 10); r.lv = -9; A.boost(r, 1.5, 1.05); A.air(r, 25); } return; }
           if (!r._tr) { r._tr = 1; A.say(r, 'A bordo', 'good'); A.snd(r, 'secret'); } r.h = 3.9; r.vy = .1; r.air = true; r.x += (x - r.x) * Math.min(1, dt * 5); r.lv *= .8; r.v = Math.max(r.v, TRV - 1); A.boost(r, .2, 1.05); return; }
         r._tr = 0;
       } else if (s > this.la && s < this.lb) { if (r.boost < .1) A.boost(r, .29, 1.02); }
       else { r._pk = 0; r._hr = 0; r._tr = 0; }
-    } else if (r.path === this.esc) { const q = s / r.path.len; if (q > .3 && q < .52 && r.boost < .1 && !r.air) A.boost(r, .29, .9); }
+    }
   }
 };
 MAP({
@@ -99,7 +100,7 @@ MAP({
     { kind: 'road', a: 44.2, b: 48.9, side: 1, sideOut: 1, hw: 6, road: 'steel', via: [[-131, 158, -122], [-137, 154, -160], [-137, 156, -210], [-129, 160, -258], [-111, 163, -302]] },
     { kind: 'road', a: 37.45, b: 41.6, side: 1, sideOut: 1, hw: 4.8, road: 'nz_auto', e: 44, o: 44, via: [[-368, 160, 106], [-371, 162, 78], [-365, 163, 52]], pads: [[.3, 0], [.62, 0]] },
     { kind: 'road', a: 15.6, b: 20.8, side: -1, sideOut: -1, hw: 6.4, road: 'nz_scala', e: 50, o: 40, via: [[176, -13, -75], [176, -6, -130], [170, 2, -176]], pads: [] },
-    { kind: 'road', a: 35.95, b: 42.35, side: 1, sideOut: 1, hw: 4.2, secret: true, cover: 'holo', coverC: 0xff3d9a, coverH: 8, e: 42, o: 42, via: [[-268, 142, 108], [-296, 144, 110], [-314, 146, 107], [-334, 149, 100], [-342, 151, 80], [-334, 153, 60], [-314, 155, 51]], pads: [[.5, 0]] },
+    { kind: 'road', a: 35.95, b: 42.35, side: 1, sideOut: 1, hw: 4.2, secret: true, cover: 'holo', coverC: 0xff3d9a, coverH: 8, e: 58, o: 42, via: [[-268, 142, 108], [-296, 144, 110], [-314, 146, 107], [-334, 149, 100], [-342, 151, 80], [-334, 153, 60], [-314, 155, 51]], pads: [[.5, 0]] },
     { kind: 'road', a: 19.75, b: 26.45, side: 1, sideOut: 1, hw: 4, secret: true, cover: 'planks', coverH: 4, coverOut: false, road: 'nz_mercato', e: 40, o: 40, via: [[92, 5, -243], [50, 7, -246]] }
   ],
   nets: [{ a: 26.6, b: 28.9, c: 0xffe14d, c2: 0xff7a2a, r: .26, lines: [
@@ -308,7 +309,7 @@ MAP({
       const pn = G(); b(pn, .5, 2.6, 8, 0x4a4e72, 0, 1, 0); b(pn, .3, .3, 8, 0xff8a2a, -.2, 2.4, 0, 1.3); b(pn, .3, .8, 1, 0xfff0d8, -.25, 1.2, 0, .8); C.inst(pn, C.along(35.7, 44.3, 9, { x: 1.35, h: -.2, rad: .1 }).filter(q => { const e = main.edge[q.sd > 0 ? 1 : 0], i = Math.round(q.s / main.ds); for (let j = -5; j < 6; j++) if (e[i + j]) return false; return true; }).map(q => ({ m: q.sd > 0 ? q.m : q.m.clone().multiply(M4(0, 0, 0, PI)) })), { name: 'barriere', cell: 700 });
       const pl = G(); pl.add(gC(2.4, 3.4, 70, 9), 0x3f3a68, { t: [0, -37, 0] }); b(pl, 26, 2.4, 5, 0x4f4a7a, 0, -3.2, 0); b(pl, 20, .3, .4, MA, 0, -4.6, 2.6, 1.2); C.inst(pl, [36.3, 37.4, 38.5, 39.7, 40.9, 42.1, 44.2].map(u => ({ m: C.frame(S(u), 0, 0, { up: 1 }) })).filter(q => { const v = new V3().setFromMatrixPosition(q.m); return C.free(v.x, v.z, 2, v.y - 74, v.y - 9); }), { name: 'pilastri', cell: 1200, pass: 1 });
       const gl = G(); for (let i = 0; i < 12; i++) { const a = PI * (i + .5) / 12; b(gl, .8, 4.6, 1.1, 0x4a4e72, Math.cos(a) * 17, Math.sin(a) * 12.5 - .4, 0, 0, [0, 0, a]); if (i % 2) b(gl, .3, 3.4, .5, i % 4 === 1 ? AM : MA, Math.cos(a) * 16.4, Math.sin(a) * 12 - .4, .5, 1.5, [0, 0, a]); } C.inst(gl, C.along(38.75, 40.05, 12, { x: 'mid' }).map(q => ({ m: C.frame(q.s, 0, 0, {}) })), { name: 'galleria di luce', cell: 700 });
-      const gn = G(); for (const s of [-1, 1]) b(gn, .08, 12, .9, 0x4a4e72, s, 5, 0); b(gn, 2.1, .9, 1, 0x4a4e72, 0, 10.8, 0); b(gn, 2.1, .5, .8, 0x4a4e72, 0, 8, 0); const GU = [36.9, 40.4, 43.6]; C.inst(gn, GU.map(u => ({ m: C.frame(S(u), 0, 0, { sc: [hw(u) + 2, 1, 1] }) })), { name: 'portali strada', cell: 1200 });
+      const gn = G(); for (const s of [-1, 1]) b(gn, .08, 12, .9, 0x4a4e72, s, 5, 0); b(gn, 2.1, .9, 1, 0x4a4e72, 0, 10.8, 0); b(gn, 2.1, .5, .8, 0x4a4e72, 0, 8, 0); const GU = [37.28, 40.4, 43.6]; C.inst(gn, GU.map(u => ({ m: C.frame(S(u), 0, 0, { sc: [hw(u) + 2, 1, 1] }) })), { name: 'portali strada', cell: 1200 });
       signs([...GU.flatMap((u, i) => [-1, 1].map(s => ({ m: C.frame(S(u), s * hw(u) * .5, 9.4, {}), w: 8.6, h: 4.2, i: [[2, 6], [5, 1], [4, 3]][i][s > 0 ? 1 : 0], c: 0x1c4a5a }))), ...C.along(38, 44.4, 48, { x: 11, h: 9, side: -1, up: 1, ry: .5, rad: 6 }).map((q, i) => ({ m: q.m, w: 15, h: 7.5, i: [3, 0, 5, 1, 2][i % 5] }))], []);
       for (const [a, z, s, c] of [[35.95, 36.9, -1, CI], [38.4, 39.1, -1, MA], [40.2, 40.9, -1, AM], [42.55, 43.15, 1, CI]]) C.curtain({ a, b: z, side: s, x: 1.4, h: 8, type: 'holo', c });
     });

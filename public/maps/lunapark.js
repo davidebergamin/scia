@@ -58,7 +58,7 @@
   const mech = {
     reset() { LP.s = {}; LP.me = { pt: 0, m: 0, t: -9, dirty: 1 }; },
     step(r, dt, t, A) {
-      const m = r.path, q = st(r); LP.A = A; if (m.secret) { if (m.net) A.boost(r, .2, 1.12); else if (m === LP.sp) A.boost(r, .2, 1.07); return; } if (m !== LP.main) return; const s = r.s, z = LP.z; if (!z) return;
+      const m = r.path, q = st(r); LP.A = A; if (m.secret) { if (m.net) { A.boost(r, .2, 1.12); if (q.c !== r.lap + 1) { q.c = r.lap + 1; A.give(r); A.air(r, 30); } } else if (m === LP.sp) A.boost(r, .2, 1.07); return; } if (m !== LP.main) return; const s = r.s, z = LP.z; if (!z) return;
       if (s > z.f0 && s < z.f1) {
         if (q.z !== r.lap + 1) { q.z = r.lap + 1; q.m = 0; if (A.me === r) LP.me.m = 0; }
         for (let i = 0; i < 3; i++) if (!(q.m & 1 << i) && Math.abs(s - LP.T[i]) < 4 && Math.abs(r.x - TGT[i][1]) < 5 && r.h < 5) { q.m |= 1 << i; punti(r, 500); A.air(r, 8); A.snd(r, 'coin'); if (A.me === r) { LP.me.m = q.m; LP.me.t = t; } if (q.m === 7) { punti(r, 5000); A.boost(r, 2.2, 1.06); A.air(r, 25); A.say(r, 'Jackpot', 'good'); A.snd(r, 'good'); } }

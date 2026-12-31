@@ -169,7 +169,7 @@ export function weekOf(ms) {
 }
 const top = new Map(), S = v => v == null ? null : v / 1000;
 async function board(C, me, tab, col, key) {
-  const now = Date.now(), D = C.env.DB, f = `SELECT r.uid, r.t, ${tab === 'records' ? 'r.lap' : 'NULL AS lap'}, u.name, u.tag, u.av, u.bd FROM ${tab} r JOIN users u ON u.uid = r.uid WHERE r.${col} = ?1`;
+  const now = Date.now(), D = C.env.DB, f = `SELECT r.uid, r.t, ${tab === 'records' ? 'r.lap' : 'NULL AS lap'}, u.name, u.tag, u.av, ${tab === 'records' ? "COALESCE(NULLIF(r.bd, ''), u.bd)" : 'u.bd'} AS bd FROM ${tab} r JOIN users u ON u.uid = r.uid WHERE r.${col} = ?1`;
   const row = (r, i) => ({ pos: i, name: r.name, tag: r.tag, av: r.av, bd: r.bd, t: S(r.t), lap: S(r.lap), me: !!me && r.uid === me.uid });
   let c = top.get(tab + key); if (!c || c.x < now) { if (top.size > 60) top.clear(); c = { x: now + 1e4, r: (await D.prepare(f + ' AND r.t IS NOT NULL ORDER BY r.t, r.uid LIMIT 50').bind(key).all()).results }; top.set(tab + key, c); }
   const out = { top: c.r.map((r, i) => row(r, i + 1)), me: null, near: [] }; if (!me) return out;

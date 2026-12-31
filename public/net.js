@@ -29,7 +29,14 @@
     },
     debug: () => ({ host: hostId(), me, rem: g.riders.filter(r => r.rem).length, race: race && race.id, ev: evN })
   };
-  let joinedAt = 0;
+  let joinedAt = 0, hostT = null, lastF = 0;
+  /* si parte insieme: ogni telefono carica la pista e aspetta; l'host dà il via quando ci sono tutti (o dopo 12 s) */
+  function semaforo(T) {
+    if (!N.hold) return; race.t0 = race.t0 || T; const P = people(), H = hostId(); if (H === me) { if (!N.pronto) return; const miss = race.slots.some(s => { if (!s.o || s.o === me) return false; const p = P.find(q => q.peer === s.o); return p && p.presence.in !== race.id; }); if (miss && T - race.t0 < 12000) return; rm.presence({ go: race.id }).catch(() => { }); N.go = true; N.hold = false; }
+    else { const p = P.find(q => q.peer === H); if (p && p.presence.go === race.id || T - race.t0 > 15000) { N.go = true; N.hold = false; } }
+  }
+  /* orologio del mondo: rincorre dolcemente quello dell'host */
+  function orologio(T) { const dt = Math.min(.1, (T - lastF) / 1000); lastF = T; if (!hostT || hostId() === me || g.st !== 'race' && g.st !== 'end') return; const e = hostT.t + (T - hostT.T) / 1000 + .05 - g.wt; if (Math.abs(e) > 2) N.off += e; else N.off += g.clamp(e, -.12 * dt, .12 * dt); }
   function stop() { const wasRace = !!race; Net.leave(); if (wasRace) g.menu(); g.show('lobby'); fire(); }
   function hello() { if (!rm) return fire(); rm.presence({ p: { nm: Net.name, ri: g.sel.rider, av: g.sel.av || '', bd: g.sel.bd || '', t: t0, tr: conf.track, b: conf.bots } }).catch(() => { }); sync(); }
   const people = () => rm ? rm.peers().filter(p => p.kind === 'viewer' && p.presence.p).sort((a, b) => num(a.presence.p.t) - num(b.presence.p.t) || (a.peer < b.peer ? -1 : 1)) : [];
@@ -52,9 +59,9 @@
   const seedOf = id => { let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 || 1; }; // stesso seme per tutti: stessi eventi, casse e pericoli
   function begin(q) {
     const slots = q.slots.filter(s => s && typeof s === 'object').slice(0, 8).map(s => ({ o: typeof s.o === 'string' ? s.o : '', ri: int(s.ri, 0, 7), nm: str(s.nm, 12), av: g.avOk(s.av), bd: g.bdOk(s.bd) })), k = slots.findIndex(s => s.o === me); if (k < 0) return;
-    race = { id: q.id, slots }; evs = []; evN = 0; seen = {}; N.on = true; g.sel.track = int(q.track, 0, TRACKS.length - 1); N.seed = seedOf(q.id); N.laps = int(q.laps, 0, 9, 0); N.diff = q.diff == null ? -1 : int(q.diff, -1, 2, -1); const R = race, go = ok => { if (race !== R || !rm || ok === false) return; R.ready = true; own(); makeTags(); rm.presence({ in: q.id, s: null, ev: null }).catch(() => { }); }, w = g.start(null, slots, k); w && w.then ? w.then(go) : go();
+    race = { id: q.id, slots }; evs = []; evN = 0; seen = {}; N.on = true; N.off = 0; N.go = N.pronto = false; N.hold = true; hostT = null; g.sel.track = int(q.track, 0, TRACKS.length - 1); N.seed = seedOf(q.id); N.laps = int(q.laps, 0, 9, 0); N.diff = q.diff == null ? -1 : int(q.diff, -1, 2, -1); const R = race, go = ok => { if (race !== R || !rm || ok === false) return; R.ready = true; own(); makeTags(); rm.presence({ in: q.id, s: null, ev: null }).catch(() => { }); }, w = g.start(null, slots, k); w && w.then ? w.then(go) : go();
   }
-  function endRace() { if (!race) return; gone[race.id] = performance.now(); race = null; N.on = false; if (tags) tags.forEach(t => t.remove()); tags = null; if (rm) rm.presence({ in: null, s: null, ev: null, ...(Net.room && Net.room.isHost ? { g: null } : {}) }).catch(() => { }); }
+  function endRace() { if (!race) return; gone[race.id] = performance.now(); race = null; N.on = false; if (tags) tags.forEach(t => t.remove()); tags = null; if (rm) rm.presence({ in: null, s: null, ev: null, go: null, ...(Net.room && Net.room.isHost ? { g: null } : {}) }).catch(() => { }); }
   N.back = () => { endRace(); g.menu(); g.show('lobby'); setTimeout(sync, 1700); sync(); fire(); };
   N.quit = () => { Net.leave(); g.menu(); };
   /* chi guida chi: il mio rider io, gli altri i loro telefoni, bot e scollegati l'host */
@@ -63,14 +70,14 @@
   const pack = r => [r.i, g.track.paths.indexOf(r.path), +r.s.toFixed(1), +r.x.toFixed(2), +r.h.toFixed(2), +r.v.toFixed(1), +r.th.toFixed(2), r.lap, Math.round(r.prog), (r.air ? 1 : 0) | (r.stun > 0 ? 2 : 0) | (r.shield > 0 ? 4 : 0) | (r.boost > 0 ? 8 : 0) | (r.fall ? 16 : 0) | (r.inv > 0 ? 32 : 0) | G.netFlags(r), r.drift, r.trick ? r.trick.dir : 0, r.tn, +(+r.fin).toFixed(2), +r.vy.toFixed(1), ...G.packX(r)];
   N.ev = e => { if (!race) return; e.n = ++evN; evs.push(e); if (evs.length > 16) evs.shift(); };
   N.frame = now => {
-    if (!race || !rm || !race.ready) return; own(); drawTags(); const T = performance.now(); if (T - sendT < 45) return; sendT = T;
-    rm.presence({ in: race.id, s: { q: T | 0, r: g.riders.filter(r => !r.rem).map(pack) }, ev: evs.length ? evs : null }).catch(() => { });
+    if (!race || !rm || !race.ready) return; own(); drawTags(); const T = performance.now(); semaforo(T); orologio(T); if (T - sendT < 45) return; sendT = T;
+    rm.presence({ in: race.id, s: { q: T | 0, t: +g.wt.toFixed(2), r: g.riders.filter(r => !r.rem).map(pack) }, ev: evs.length ? evs : null }).catch(() => { });
   };
   function receive(P) {
     const T = performance.now(), R = g.riders, K = g.track.paths;
     for (const p of P) {
       if (p.sameTab || p.presence.in !== race.id) continue; const S = p.presence.s, mem = seen[p.peer] || (seen[p.peer] = { q: -1, n: 0 });
-      if (S && S.q !== mem.q && Array.isArray(S.r)) { mem.q = S.q; for (const a of S.r) { if (!Array.isArray(a) || a.length < 21 || !a.every(Number.isFinite)) continue; const r = R[a[0]]; if (!r || !r.rem || r.who !== p.peer || !K[a[1]]) continue; if (!r.net || r.net.tn !== a[12]) { if (r.net && a[15] >= 0) G.netTrick(r, int(a[15], 0, 40), int(a[11], -2, 2)); r.tn = a[12]; } r.net = { T, p: K[a[1]], s: g.clamp(a[2], 0, K[a[1]].len - .01), x: g.clamp(a[3], -26, 26), h: g.clamp(a[4], -20, 60), v: g.clamp(a[5], 0, 140), th: a[6], lap: a[7], prog: a[8], fl: a[9], dr: g.clamp(a[10], -1, 1), tn: a[12], fin: a[13], vy: g.clamp(a[14], -80, 40), gr: a[16], wall: int(a[17], -1, 1, 0), item: a[18], dl: g.clamp(a[19], 0, 3), sec: int(a[20], 0, 99, 0) }; } }
+      if (S && S.q !== mem.q && Array.isArray(S.r)) { mem.q = S.q; if (p.peer === hostId() && Number.isFinite(S.t) && S.t > 0 && S.t < 3600) hostT = { t: S.t, T }; for (const a of S.r) { if (!Array.isArray(a) || a.length < 21 || !a.every(Number.isFinite)) continue; const r = R[a[0]]; if (!r || !r.rem || r.who !== p.peer || !K[a[1]]) continue; if (!r.net || r.net.tn !== a[12]) { if (r.net && a[15] >= 0) G.netTrick(r, int(a[15], 0, 40), int(a[11], -2, 2)); r.tn = a[12]; } r.net = { T, p: K[a[1]], s: g.clamp(a[2], 0, K[a[1]].len - .01), x: g.clamp(a[3], -26, 26), h: g.clamp(a[4], -20, 60), v: g.clamp(a[5], 0, 140), th: a[6], lap: a[7], prog: a[8], fl: a[9], dr: g.clamp(a[10], -1, 1), tn: a[12], fin: a[13], vy: g.clamp(a[14], -80, 40), gr: a[16], wall: int(a[17], -1, 1, 0), item: a[18], dl: g.clamp(a[19], 0, 3), sec: int(a[20], 0, 99, 0) }; } }
       const E = p.presence.ev; if (Array.isArray(E)) for (const e of E) { if (!e || !(e.n > mem.n)) continue; mem.n = e.n; event(e, p.peer); }
     }
   }
