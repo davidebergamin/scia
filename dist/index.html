@@ -242,7 +242,7 @@ svg,img{display:block}
 #fin{position:absolute;left:50%;top:calc(146*var(--u) + var(--st));height:38px;padding:0 26px;background:#ffd21fd9;color:var(--ink);font-style:italic;font-weight:800;font-size:22px;line-height:38px;white-space:nowrap;transform:translateX(-50%) skewX(-10deg);border-radius:4px;opacity:0;pointer-events:none}#fin.on{opacity:1;animation:fin 1.5s var(--out)}@keyframes fin{0%{transform:translateX(-170%) skewX(-10deg);opacity:0}16%,82%{transform:translateX(-50%) skewX(-10deg);opacity:1}100%{transform:translateX(70%) skewX(-10deg);opacity:0}}
 /* pericolo in arrivo: triangolino sopra il tachimetro e bordo basso che pulsa */
 #warn{position:absolute;left:calc(20px + 88*var(--u) + var(--sl));bottom:calc(72*var(--u) + var(--sb));opacity:0;width:36px;height:33px}#warn.on{opacity:1}#warn.near #wK{fill:var(--bad)}#wK{fill:var(--sun);transform-origin:32px 34px}.lh #warn{left:auto;right:calc(20px + 88*var(--u) + var(--sr))}#warn::after{content:"";position:fixed;left:0;right:0;bottom:0;height:10px;background:linear-gradient(transparent,var(--bad));opacity:0}#warn.near::after{opacity:1}
-#coach{position:absolute;left:0;right:0;top:calc(200*var(--u) + var(--st));display:grid;justify-items:center;opacity:0;animation:co 4.2s linear}@keyframes co{6%,90%{opacity:1}}#coach p{text-wrap:balance;margin:0;background:#0c1c24d9;border-radius:6px;padding:8px 14px;font-weight:600;font-size:14px;text-align:center;max-width:290px}
+#coach{position:absolute;left:0;right:0;top:calc(200*var(--u) + var(--st));display:grid;justify-items:center;opacity:0;animation:co 4.2s linear}@keyframes co{6%,90%{opacity:1}}#coach p{text-wrap:balance;margin:0;background:#0c1c24d9;border-radius:6px;padding:8px 14px;font-weight:600;font-size:14px;text-align:center;max-width:290px}#coach.les{top:calc(150*var(--u) + var(--st))}#coach.les p{font-size:12.5px;padding:5px 10px}
 #ghint{position:absolute;left:calc(18px + var(--sl));bottom:calc(186*var(--u) + var(--sb));width:40px;display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;text-shadow:0 0 4px var(--ink),0 1px 2px var(--ink)}#ghint.on{opacity:.9}#ghint svg{width:30px;height:64px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px var(--ink))}#ghint circle{fill:#fff;stroke:none;animation:gh 1.6s ease-in-out infinite}@keyframes gh{0%,100%{transform:translateY(-12px)}50%{transform:translateY(12px)}}.lh #ghint{left:auto;right:calc(18px + var(--sr))}@media (max-height:480px){#ghint{left:calc(104px + var(--sl));bottom:calc(20px + var(--sb))}.lh #ghint{right:calc(104px + var(--sr))}#ghint svg{height:46px}}
 #stick{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%;border:4px solid #fff9;background:#0c1c2440;opacity:0;pointer-events:none}#stick.on{opacity:1}#knob{position:absolute;inset:26px;border-radius:50%;background:#fff}
 /* tachimetro */
@@ -263,7 +263,7 @@ svg,img{display:block}
 #bItem2{width:calc(44*var(--u));height:calc(44*var(--u));inset-inline-end:calc(186*var(--u) + var(--se));bottom:calc(164*var(--u) + var(--sb));opacity:0;scale:.6;transition:opacity .15s,scale .2s var(--pop);z-index:-1}#bItem2.full{opacity:1;scale:1;background:var(--ic);color:var(--ink)}#bItem2 svg{width:calc(26*var(--u));height:calc(26*var(--u));fill:currentColor}
 #bDrift.l1{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #58c8ff}#bDrift.l2{box-shadow:0 0 0 3px var(--ink),0 0 0 8px #ff9a1f}#bDrift.l3{box-shadow:0 0 0 3px var(--ink),0 0 0 10px #ff4fd0}
 .lh #btns{direction:rtl;--se:var(--sl)}.lh #spd{left:auto;right:calc(12px + var(--sr))}
-@media (min-aspect-ratio:1/1){#posB{font-size:calc(58*var(--u))}.mid,#lights,#fin{top:calc(14px + var(--st))}#coach{top:calc(62px + var(--st))}#msg{font-size:46px}}
+@media (min-aspect-ratio:1/1){#posB{font-size:calc(58*var(--u))}.mid,#lights,#fin{top:calc(14px + var(--st))}#coach,#coach.les{top:calc(62px + var(--st))}#msg{font-size:46px}}
 @media (max-height:480px){#map{width:84px;height:84px}#feed{top:calc(100px + var(--st))}#btns{--u:calc(var(--u0)*var(--bz,1)*.86)}#spd{--g:78px}#bBack{bottom:calc(112px + var(--sb));left:calc(30px + var(--sl))}.lh #bBack{right:calc(30px + var(--sr))}#warn{bottom:calc(20px + var(--sb))!important}}
 </style>
 <section id="race" class="scr" aria-label="Gara">
@@ -384,14 +384,14 @@ svg,img{display:block}
 <script src="tap.js?v=edf413ebd0"></script>
 <script src="three.min.js?v=170c6789f4"></script>
 <script>if(!window.THREE)document.getElementById('loadT').textContent='Il motore 3D non si è caricato. Controlla la connessione e ricarica.';addEventListener('error',function(e){var l=document.getElementById('load');if(l&&!l.hidden&&window.THREE)document.getElementById('loadT').textContent='Questo dispositivo non riesce ad avviare il 3D ('+e.message+').'});</script>
-<script src="core.js?v=7259cd2657"></script>
+<script src="core.js?v=dde764bd6e"></script>
 <script src="assets_env.js?v=1c89eea16c"></script>
 <script src="assets_life.js?v=eb10fb2319"></script>
 <!--MAPPE--><script src="maps/baia.js?v=e5effce242"></script>
 <script src="maps/giungla.js?v=71201fe358"></script>
 <script src="maps/lunapark.js?v=edec550b0b"></script>
 <script src="maps/miniera.js?v=bc1af888f1"></script>
-<script src="maps/castello.js?v=fb3bd01fd2"></script>
+<script src="maps/castello.js?v=7a236007e2"></script>
 <script src="maps/neon.js?v=1abcc90560"></script>
 <script src="maps/ghiaccio.js?v=da40dad38c"></script>
 <script src="maps/cosmo.js?v=241ccfcaea"></script>
@@ -399,14 +399,14 @@ svg,img{display:block}
 <script src="avatar.js?v=b2756d4fab"></script>
 <script src="rider.js?v=0d10ca574c"></script>
 <script src="fx.js?v=8c0ad5540c"></script>
-<script src="play.js?v=bac759537b"></script>
+<script src="play.js?v=85a98f7eca"></script>
 <script src="audio.js?v=ba8156d515"></script>
-<script src="ui.js?v=3928003969"></script>
+<script src="ui.js?v=483b0fe48c"></script>
 <script src="intro.js?v=3fffebac29"></script>
 <script src="stage.js?v=57cffb8b42"></script>
 <script src="garage.js?v=12bb2be4c3"></script>
 <script src="profile.js?v=3a79b6b2dc"></script>
-<script src="game.js?v=9a8f3cef91"></script>
+<script src="game.js?v=fd6a1fbc2e"></script>
 <script src="room.js?v=cbca80dd91"></script>
 <script src="account.js?v=734860c7e9"></script>
 <script src="net.js?v=da04498c0a"></script>

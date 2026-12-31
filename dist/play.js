@@ -61,6 +61,9 @@ function boardStats(bd) {
   for (const k in ST_K) o[k] = 1 + ((+b.st[k] || m) - m) / w * ST_K[k]; o.top *= 1 + (TRIM[b.id] || 0) / 1000; return o;
 }
 
+/* ritmo dei bot per mappa (misurato con un pilota da principiante): stessa sfida ovunque */
+const BOT_K = { castello: .972, neon: .992, giungla: .992, miniera: 1.01, lunapark: 1.008, ghiaccio: 1.015, cosmo: 1.015 };
+
 function makePlay(X) {
   const BASE = 53.4, VB = 71, VMAX = 82, LIM = .55, CF = .086, GRAV = 27, LATV = 15.5, TAU = Math.PI * 2, A = newFrame(), B = newFrame(), hz = {}, nr = { s: 0, x: 0, y: 0 }, n2 = { s: 0, x: 0, y: 0 };
   const m4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), va = new V3(), vb = new V3(), vc = new V3(), vs = new V3(), cc = new THREE.Color(), qq = new THREE.Quaternion(), UP = new V3(0, 1, 0), ao = {};
@@ -195,7 +198,7 @@ function makePlay(X) {
     if (!c.drift || r.v < 20) return endDrift(r, true); r.dt += dt;
     if (c.steer * r.drift < -.55 && k * r.drift < .004) { r.ds += dt; if (r.ds > .16) { startDrift(r, -r.drift, r.dl * .8); stat('cambio'); return; } } else r.ds = 0;
     if (r.air) return; const a = r.dl | 0, turn = clamp(k * r.drift * 42, 0, 1), inn = clamp(r.x * r.drift / lim, 0, 1);
-    r.dl = Math.min(3, r.dl + dt * (.34 + .95 * turn + .45 * inn * turn + .2 * Math.max(0, steer * r.drift) * turn)); if ((r.dl | 0) > a) { stat('livello' + (r.dl | 0)); r.dlT = .3; if (mine(r)) { snd('drift' + (r.dl | 0)); X.vib(10 + 5 * (r.dl | 0)); } }
+    r.dl = Math.min(3, r.dl + dt * (r.dl < 1 ? 1.45 : 1) * (.34 + .95 * turn + .45 * inn * turn + .2 * Math.max(0, steer * r.drift) * turn)); if ((r.dl | 0) > a) { stat('livello' + (r.dl | 0)); r.dlT = .3; if (mine(r)) { snd('drift' + (r.dl | 0)); X.vib(10 + 5 * (r.dl | 0)); } }
   }
 
   /* ---------- cambio di percorso ---------- */
@@ -319,8 +322,10 @@ function makePlay(X) {
       if (r.drift && !r.air) { const e = steer * r.drift, on = clamp(A.k * r.drift * 60, 0, 1); q = r.drift * (lerp(3.2, -1.6, on) + (e > 0 ? e * lerp(2.5, 7.2, on) : e * 8.5)) * r.st.man; }
       else q = steer * LM * (vol ? 1.05 * r.st.air : r.air ? .74 * r.st.air : 1) - push;
       if (r.mag > 0 && r.magT && r.magT.path === p && !r.air) q += clamp(r.magT.x - r.x, -1, 1) * 5;
+      /* imbocco dei bivi: se sterzi verso una strada aperta e visibile la presa si allarga e il cuscino del bordo si toglie. I segreti restano da guadagnare */
+      let bocca = 0; if (r.human && p === main && !r.drift && !vol && as > .04) for (const k of p.kids) { if (k.kind === 'rail' || k.secret) continue; const d = wrap(k.s0 - r.s), sb = Math.sign(k.x0); if (d > 50 || d < -60 || !(steer * sb > .22) || !kidOpen(k, r) || d <= 0 && !near(k, r.s, n2)) continue; bocca = sb; q += sb * clamp(((d > 0 ? k.x0 : n2.x) - r.x) * sb * 1.3, 0, 7) * Math.min(1, as * 2); break; }
       /* cuscino: vicino al bordo la spinta verso fuori si spegne, a meno che non sterzi deciso apposta */
-      const soft = r.drift ? 1 : as > .04 && steer * side < .8 && r.ai.want == null ? 1 : 0; if (soft && !r.air && q * side > 0) q = side * Math.min(q * side, Math.max(0, room - (r.drift ? .5 : .15)) * (r.drift ? 3.4 : 4.5));
+      const soft = r.drift ? 1 : bocca && bocca === side ? 0 : as > .04 && steer * side < .8 && r.ai.want == null ? 1 : 0; if (soft && !r.air && q * side > 0) q = side * Math.min(q * side, Math.max(0, room - (r.drift ? .5 : .15)) * (r.drift ? 3.4 : 4.5));
       if (vol) { const rest = wrap(z.b - r.s), W = lerp(Math.min(limS(p, z.b + 4), lim), z.w ? Math.min(z.w / 2, Math.max(lim, 8)) : lim, smooth((rest - 25) / 110)) - 1; if (Math.abs(r.x) > W - 4) q -= side * clamp(Math.abs(r.x) - W + 4, 0, 6) * 3.2; }
       const lag = (vol ? LAG.volo : r.air ? 4.6 : wat ? fl_.lag * r.st.wat * r.st.wat : LAG[zk] || (r.drift ? 6.5 : Math.abs(q) < Math.abs(r.lv) || q * r.lv < 0 ? 20 : 9)) * r.st.man; r.lv += (q - r.lv) * (1 - Math.exp(-lag * dt));
       if (soft && !r.air && r.lv * side > 0) r.lv = side * Math.min(r.lv * side, Math.max(0, room) * 9 + .2);
@@ -546,7 +551,7 @@ function makePlay(X) {
   function think(r, dt, D) {
     const a = r.ai, c = r.c, p = r.path, M_ = MINDS[r.i % 8], me = X.me, gap = me ? r.prog - me.prog : 0; p.at(r.s, A); p.at(r.s + 22, B); c.je = false; c.sy = 0;
     const wave = 1 + Math.sin(X.time * .16 + r.i * 2.1 + P.seed % 7) * .026, lim = limS(p, r.s + 10), W = lim - .5; // giornate sì e no: la classifica si muove
-    a.k = r.human ? 1 : D.k * wave * (D.raw ? 1 : gap > 40 ? lerp(1, .91, clamp((gap - 40) / 140, 0, 1)) : gap < -40 ? lerp(1, 1.08, clamp((-gap - 40) / 180, 0, 1)) : 1) * (lead && lead !== r ? 1 + clamp((lead.prog - r.prog - 30) / 900, 0, .05) : .99);
+    a.k = r.human ? 1 : D.k * wave * (BOT_K[track.def.id] || 1) * (D.raw ? 1 : gap > 40 ? lerp(1, D.b < .4 ? .88 : .91, clamp((gap - 40) / 140, 0, 1)) : gap < -40 ? lerp(1, D.b < .4 ? 1.15 : 1.08, clamp((-gap - 40) / (D.b < .4 ? 110 : 180), 0, 1)) : 1) * (lead && lead !== r ? 1 + clamp((lead.prog - r.prog - 30) / 900, 0, .05) : .99);
     a.t -= dt; if (a.t <= 0) { a.t = 1.4 + Math.random() * 2.4; a.x = (Math.random() * 2 - 1) * M_[4]; }
     let tx = a.x * (p === main ? 1 : .35) + clamp(B.k * 200, -.5, .5) * W, press = false; a.want = null;
     if (r.glide) {

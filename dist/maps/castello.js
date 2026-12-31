@@ -248,7 +248,7 @@ MAP({
       const w = main.hwAt(S(12.7)) + 3.2, fr = G(); for (const [x, y, a, b] of [[-w, 9, 2.6, 21], [w, 9, 2.6, 21], [0, 18.6, w * 2 + 2.6, 2.8]]) fr.add(gB(a, b, 2), GOLD, { t: [x, y, 0], glow: .12 }).add(gB(a * (a < 5 ? .5 : 1), b * (b < 5 ? .4 : 1), 2.6), 0xb07a28, { t: [x, y, 0] }); for (let i = 0; i < 14; i++) fr.add(gS(.8, 8, 6), 0xffe08a, { t: [(i / 13 * 2 - 1) * w, 18.6, 1.2], glow: .35 }); for (const s of [-1, 1]) for (let i = 0; i < 8; i++) fr.add(gS(.8, 8, 6), 0xffe08a, { t: [s * w, 1.5 + i * 2.2, 1.2], glow: .35 }); C.one(fr, { m: C.frame(S(12.69), 0, 0), name: 'cornice' });
     });
     /* due file di armature che marciano incrociandosi */
-    { const at = (i, t, o) => { const f = i % 2 ? 1 : -1, W = 8.2, v = .16; o.s = S(11.0 + (i >> 1) * .5) + f * 3.2; const q = ((t * v + (i >> 1) * .31) % 1) * 2, k = q < 1 ? q : 2 - q; o.x = f * (k * 2 - 1) * W; o.ry = (q < 1 ? 1 : -1) * f * 1.571; }; if (L_) L_.actor(C, 'knight', { n: 6, far: 170, r: 1.5, tell: { k: 'shadow', c: 0x9ab0ff }, at }); else C.actor({ name: 'armatura', geo: lib('knight'), n: 6, r: 1.5, hgt: 4.6, hit: 'spin', at }); }
+    { const at = (i, t, o) => { const f = i % 2 ? 1 : -1, W = 6.4, v = .14; o.s = S(11.0 + (i >> 1) * .55) + f * 3.2; const q = ((t * v + (i >> 1) * .31) % 1) * 2, k = q < 1 ? q : 2 - q; o.x = f * (k * 2 - 1) * W; o.ry = (q < 1 ? 1 : -1) * f * 1.571; }; if (L_) L_.actor(C, 'knight', { n: 4, far: 170, r: 1.5, tell: { k: 'shadow', c: 0x9ab0ff }, at }); else C.actor({ name: 'armatura', geo: lib('knight'), n: 4, r: 1.5, hgt: 4.6, hit: 'spin', at }); }
     yield;
 
     /* ================= DENTRO IL QUADRO ================= */

@@ -2,8 +2,9 @@
 {
   const $ = i => document.getElementById(i), N = 8, PATHHW = (p, s) => p.hwAt ? p.hwAt(s) : p.hw; let LAPS = 3;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('scia.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('scia.' + k, JSON.stringify(v)); } catch { } } };
-  const DIFF = [{ n: 'Facile', k: .86, b: .25 }, { n: 'Normale', k: .925, b: .55 }, { n: 'Folle', k: .98, b: 1 }];
-  const sel = { rider: clamp(store.get('rider', 0) | 0, 0, 7), track: clamp(store.get('track', 0) | 0, 0, Math.max(0, TRACKS.length - 1)), diff: clamp(store.get('diff', 1) | 0, 0, 2), av: store.get('av', null), bd: store.get('bd', null), mode: 'solo', laps: 0 };
+  const DIFF = [{ n: 'Facile', k: .86, b: .25 }, { n: 'Normale', k: .937, b: .55 }, { n: 'Folle', k: .98, b: 1 }];
+  const sel = { rider: clamp(store.get('rider', 0) | 0, 0, 7), track: clamp(store.get('track', 0) | 0, 0, Math.max(0, TRACKS.length - 1)), diff: clamp(store.get('diff', store.get('seen', 0) ? 1 : 0) | 0, 0, 2), av: store.get('av', null), bd: store.get('bd', null), mode: 'solo', laps: 0 };
+  if (store.get('diff', null) === null) store.set('diff', sel.diff); // chi arriva per la prima volta parte in Facile
   /* aspetto di un rider: avatar + board se ci sono, altrimenti gli otto personaggi di partenza */
   const hasAv = () => typeof AVATAR !== 'undefined' && AVATAR.presets, hasBd = () => typeof BOARDS !== 'undefined' && BOARDS.length;
   const avOk = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : null, bdOk = v => hasBd() && BOARDS.some(b => b.id === v) ? v : null, preset = i => { if (!hasAv() || !AVATAR.presets.length) return null; const q = AVATAR.presets[i % AVATAR.presets.length]; return avOk(typeof q === 'string' ? q : q && (q.code || q.av || (AVATAR.encode ? AVATAR.encode(q.o || q) : null))); };
@@ -200,7 +201,15 @@
   const hud = { msg: $('msg') }, fmt = UI.fmt, lapT = { n: 0, t: 0, best: 0 }, hs = { me: null, riders: null, track: null, shots: null, laps: LAPS, time: 0, now: 0, live: false };
   let msgT = 0; const say = (t, c = '') => { if (c === 'big' && /^([123]|Via!|Ultimo giro!?|Vittoria!|Sul podio!|Arrivo!)$/.test(t)) UI.hud.say(t, c); else if (UI.feed) UI.feed(t.replace(/!$/, ''), c === 'big' ? '' : c); }, hudItem = () => UI.hud.items(me), mapInit = () => UI.hud.map(track), drawMap = () => UI.hud.drawMap(me, riders);
   function lapMark(t) { const d = t - lapT.t; if (d > 1 && (!lapT.best || d < lapT.best)) lapT.best = d; lapT.t = t; }
-  function drawHud(dt) { if (me.lap > lapT.n) { lapT.n = me.lap; if (me.lap < LAPS) lapMark(time); } hs.me = me; hs.riders = riders; hs.track = track; hs.laps = LAPS; hs.shots = play.shots; hs.drones = play.drones; hs.time = time; hs.now = now; hs.live = st === 'race'; UI.hud.frame(dt, hs); }
+  function drawHud(dt) { if (me.lap > lapT.n) { lapT.n = me.lap; if (me.lap < LAPS) lapMark(time); } hs.me = me; hs.riders = riders; hs.track = track; hs.laps = LAPS; hs.shots = play.shots; hs.drones = play.drones; hs.time = time; hs.now = now; hs.live = st === 'race'; UI.hud.frame(dt, hs); lezione(); }
+
+  /* le tre lezioni della prima gara, una volta sola e solo quando servono davvero: turbo sul dritto, derapata in curva, oggetto in mano */
+  let lez = store.get('lez', 0) | 0, lezT = 2.4; const LEZ = [['Turbo carico: toccalo sul dritto', 'bTurbo'], ['Curva: tieni Derapa e sterza, poi lascia', 'bDrift'], ['Hai un oggetto: toccalo per usarlo', 'bItem']];
+  function lezione() {
+    const r = me; if (lez === 7 || st !== 'race' || !r.human || window.__auto) return; if (r.dl >= 1 && !(lez & 2)) store.set('lez', lez |= 2); if (time < lezT) return; if (r.air || r.stun > 0 || r.path.kind === 'rail') return;
+    r.path.at(r.s + 26, F2); const k = Math.abs(F2.k), i = !(lez & 2) && k > .008 && r.mode === 'strada' ? 1 : !(lez & 4) && r.item ? 2 : !(lez & 1) && k < .005 && r.en >= 25 && r.boost <= 0 ? 0 : -1; if (i < 0) return;
+    store.set('lez', lez |= 1 << i); lezT = time + 5.5; UI.lesson(...LEZ[i], time + 3.8);
+  }
 
   /* ---------- schermate ---------- */
   const show = s => { document.body.dataset.s = s; };
@@ -209,7 +218,7 @@
   const paintMenu = () => UI.paint();
   function start(e, slots, mine) { if (net.on && !slots) return; if (st === 'pause') st = 'menu'; Snd.ctx && Snd.ctx.state === 'suspended' && Snd.ctx.resume(); if (slots) UI.leaveCup(); Snd.init(); if (isOn(sel.track)) return go(slots, mine); st = 'load'; show('race');
     return loadAsync(sel.track).then(ok => { if (!ok || st !== 'load') return false; go(slots, mine); return true; }, e => { console.error(e); if (st === 'load') menu(); return false; }); }
-  function go(slots, mine) { UI.accent(track.def); slots ? gridNet(slots, mine) : grid(false); time = track.now = 0; lookBack = false; hs.lag = 0; ghost(); cd = 3.6; cdN = 9; st = 'count'; lapT.n = lapT.t = lapT.best = 0; UI.hud.reset(me); cx = me.x; ch = 0; cz = kf = 0; camP.set(0, 0, 0); fov = 100; show('race'); UI.coach(!store.get('seen2', 0)); store.set('seen2', 1); store.set('seen', 1); Snd.music(UI.tune(track.def)); interact(0); drawHud(0); drawMap(); }
+  function go(slots, mine) { UI.accent(track.def); slots ? gridNet(slots, mine) : grid(false); time = track.now = 0; lookBack = false; hs.lag = 0; ghost(); lezT = 2.4; cd = 3.6; cdN = 9; st = 'count'; lapT.n = lapT.t = lapT.best = 0; UI.hud.reset(me); cx = me.x; ch = 0; cz = kf = 0; camP.set(0, 0, 0); fov = 100; show('race'); UI.coach(!store.get('seen2', 0)); store.set('seen2', 1); store.set('seen', 1); Snd.music(UI.tune(track.def)); interact(0); drawHud(0); drawMap(); }
   $('again').onclick = start; $('restart').onclick = start; $('nextT').onclick = () => net.on ? net.back() : UI.next(resO()); $('toMenu').onclick = $('quit').onclick = () => { if (net.on) net.quit(); else menu(); }; $('resume').onclick = () => pause(false); $('bPause').onclick = () => pause(true);
   for (const b of document.querySelectorAll('.snd')) b.onclick = () => { const o = Snd.toggle(); document.querySelectorAll('.snd').forEach(q => { q.textContent = o ? 'Audio: sì' : 'Audio: no'; q.setAttribute('aria-pressed', o); }); };
   /* foto ai rider per menu e classifica: un modello alla volta, solo mentre si è fermi nel menu */

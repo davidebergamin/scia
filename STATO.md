@@ -19,3 +19,5 @@ COSMO chiuso (min 46).
 05:35: online 5 giocatori ghiaccio OK (host uscito, classifica identica, 0 errori). Ora giri orizzontali, poi beta/scia.
 05:55: pacchetto definitivo; pubblico beta (repo v3b2) poi scia.
 05:45: v3 PUBBLICATA su scia (repo Artifacts v3b2, commit 80ad749, D1 scia). Prossimo: rifiniture v3.1 e rapporto.
+05:40: v3 verificata online su scia. In corso: agente 'giocatore critico' (misura da principiante e corregge). Poi rifare bundle, beta, scia (repo nuovo v3b3) come sopra.
+06:40: v3.1 (principianti, bivi, derapata, armature, attori vicini) pronta: beta/scia repo v3b3.
