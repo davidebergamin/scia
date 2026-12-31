@@ -164,8 +164,7 @@ float z=min(s*(.55+fract(iR.w*13.)*.9),-m.z*.034/projectionMatrix[1][1]);vec3 r=
   const LK = { ink: .85, inkFar: 95, inkW: 1.25, sat: 1.14, con: .2, lift: 0, bloom: .7, th: 1.12, split: 1, half: 0, paper: .25, rays: 1, flare: 1, ana: .25, wet: 0, cav: .75, rim: .6, vig: .22, cau: 0, drops: 0, ca: 1, wob: 0 }, LN = Object.keys(LK);
   const LOOKS = {
     baia: { sat: 1.18, rays: 1.3, weather: ['polvere', .5] }, miniera: { half: .4, bloom: .9, cav: 1, shadow: 0x2a1a50, weather: ['polvere', .6] }, castello: { half: .5, ana: .3, shadow: 0x1c1a5a, light: 0xffc890, weather: ['lucciole', .5] }, neon: { ana: .7, wet: .9, bloom: .95, half: .25, sat: 1.2, light: 0xff9ad8, shadow: 0x0a2a6a, rim: .8, weather: ['pioggia', .9] },
-    giungla: { cav: 1, rays: 1.4, sat: 1.18, shadow: 0x0c4a5a, light: 0xffe08a, weather: ['foglie', .7] }, lunapark: { ana: .5, bloom: .95, half: .45, weather: ['coriandoli', .35] }, ghiaccio: { ink: .75, con: .24, shadow: 0x2a4ab8, light: 0xfff0dc, weather: ['neve', .8] }, cosmo: { ana: .6, bloom: 1, half: .2, inkFar: 120, weather: ['stelline', .6] },
-    vulcano: { bloom: .55, th: 1.3, half: .4, shadow: 0x3a1038, light: 0xffd08a, weather: ['braci', .8] }, nuvola: { weather: ['petali', .4] }, vetro: { ana: .4, weather: ['spore', .5] }, iride: { ana: .5, bloom: .6, weather: ['stelline', .5] }
+    giungla: { cav: 1, rays: 1.4, sat: 1.18, shadow: 0x0c4a5a, light: 0xffe08a, weather: ['foglie', .7] }, lunapark: { ana: .5, bloom: .95, half: .45, weather: ['coriandoli', .35] }, ghiaccio: { ink: .75, con: .24, shadow: 0x2a4ab8, light: 0xfff0dc, weather: ['neve', .8] }, cosmo: { ana: .6, bloom: 1, half: .2, inkFar: 120, weather: ['stelline', .6] }
   };
   const L0 = { ...LK }, L = { ...LK }, Lz = { on: null }; const shC = new V3(), hiC = new V3(), shT = new V3(), hiT = new V3(), lookSrc = { d: null };
   const tint = (c, k, o) => { const m = (c.r + c.g + c.b) / 3; o.set(c.r - m, c.g - m, c.b - m); const l = o.length(); o.multiplyScalar(l > .001 ? k / Math.max(l, .25) : 0); };
@@ -293,7 +292,7 @@ c=mix(c,fl.rgb,fl.a);c+=(h1(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(clamp(c,
     corrente(p, o, c, k, b) { const r = o.r || 4; for (let i = 0; i < 5 * k; i++) { const a = rnd() * PI2; parts.emit(p.x + Math.cos(a) * r, p.y + rnd() * 5, p.z + Math.sin(a) * r, 0, 24 + rnd() * 12, 0, 0xe4fbff, .5, .5, 0, SH.scintilla); } },
     portale(p, o, c, k, b) { ring(p, o.rt, o.u, c, { r0: 7, r1: .5, life: .5, st: 5, th: .5, v: b }); cone(p, 24, [c, 0xffffff], SH.croce, 14, 8, 1, .7, 0, b); }
   };
-  const dustCol = r => { const z = r.zone && r.zone.k, i = def && def.id; return z === 'ice' || i === 'ghiaccio' ? 0xf4faff : z === 'mud' || i === 'giungla' ? 0xc9a070 : i === 'baia' ? 0xf6dfae : i === 'vulcano' || i === 'miniera' ? 0xb08a78 : i === 'neon' ? 0x9fd8ff : i === 'cosmo' || i === 'iride' ? 0xe6d8ff : 0xfff2dc; };
+  const dustCol = r => { const z = r.zone && r.zone.k, i = def && def.id; return z === 'ice' || i === 'ghiaccio' ? 0xf4faff : z === 'mud' || i === 'giungla' ? 0xc9a070 : i === 'baia' ? 0xf6dfae : i === 'miniera' ? 0xb08a78 : i === 'neon' ? 0x9fd8ff : i === 'cosmo' ? 0xe6d8ff : 0xfff2dc; };
   function spawn(kind, p, o = pO) { const f = SP[kind]; if (!f) return; const g = { col: o.col, vel: o.vel, k: o.k, r: o.r, rt: o.rt || sR, u: o.u || UPV, f: o.f || sF }; f(p, g, o.col == null ? 0xffffff : o.col, o.k || 1, o.vel || null); }
 
   /* ---------- fiamme e derapata disegnate: una striscia agganciata al board, uguale a ogni frequenza di fotogrammi ---------- */

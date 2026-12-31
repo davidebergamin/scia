@@ -60,7 +60,7 @@ function boardStats(bd) {
 }
 
 function makePlay(X) {
-  const BASE = 55, VB = 71, VMAX = 82, LIM = .55, CF = .086, GRAV = 27, LATV = 15.5, TAU = Math.PI * 2, A = newFrame(), B = newFrame(), hz = {}, nr = { s: 0, x: 0, y: 0 }, n2 = { s: 0, x: 0, y: 0 };
+  const BASE = 54.3, VB = 71, VMAX = 82, LIM = .55, CF = .086, GRAV = 27, LATV = 15.5, TAU = Math.PI * 2, A = newFrame(), B = newFrame(), hz = {}, nr = { s: 0, x: 0, y: 0 }, n2 = { s: 0, x: 0, y: 0 };
   const m4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), va = new V3(), vb = new V3(), vc = new V3(), vs = new V3(), cc = new THREE.Color(), qq = new THREE.Quaternion(), UP = new V3(0, 1, 0), ao = {};
   const P = { vBox: [], vMine: [], vShot: [], boxes: [], ents: [], shots: [], drones: [], haz: [], props: [], rings: [], lifts: [], spots: [], apex: [], acts: [], hits: [], ev: EVENTS[0], seed: 1, stats: {} };
   let track = null, main = null, L = 1, group = null, idN = 0, lead = null, ink = null, stormT = -99, mech = null;

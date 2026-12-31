@@ -8,3 +8,6 @@ v2.2 online (main).
 Dopo: anteprime foto/video, bundle, D1, deploy su scia-beta poi scia, rapporto.
 02:00 UTC nota: ACCOUNT fermato perché bloccato su permesso WebFetch, ripartito senza. Regola per tutti: niente WebFetch stanotte.
 D1 creati: scia = f5654bfd-57b4-4608-9332-b4b7d939b2a9 ; scia-beta = 6a7b8e0f-cdde-4fc4-9862-701dfd7bc789 (schema ancora da applicare).
+04:15 UTC: crediti finiti 02:25-03:20, ripresa 04:15. Consegnati passo 2: LUCE, MINIERA. Da chiudere: tutti gli altri (interrotti).
+04:25 UTC: inviata CHIUSURA.md a tutti gli interrotti. Poi: anteprime, bundle, beta, scia.
+04:50: tools/anteprime.py funziona (foto+clip). Rifare per tutte le 8 mappe quando gli autori hanno chiuso, poi bundle e beta.

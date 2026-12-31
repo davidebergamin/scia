@@ -8,7 +8,7 @@ flock /tmp/gl.lock timeout 200 python3 /home/claude/scia3/tools/mappa.py <id> /t
    viste: 3.5 | 3.5:x=4,h=2,t=8 | 3.5:rev=1 (indietro) | k0:f=.4 (figlio 0 al 40%) | free:x,y,z>x,y,z@u     -> /tmp/<nome>/foglio.png
 ```
 Guarda SEMPRE foglio.png in verticale e con `--land`. Usa check.js cento volte, il browser poche (è condiviso). `check.js` deve finire senza righe diverse da `info` (la mappa di prova sfora un po' il peso alla partenza, perché ha tutto in un giro solo: le vostre no).
-File: `public/maps/<id>.js`, contiene solo `MAP({...})`; `<script src="maps/<id>.js">` va in index.html dopo legacy.js, al commento `<!--MAPPE-->`. Una mappa con lo stesso id sostituisce la vecchia. `hidden:true` la toglie dall'elenco.
+File: `public/maps/<id>.js`, contiene solo `MAP({...})`; `<script src="maps/<id>.js">` va in index.html al commento `<!--MAPPE-->`. Una mappa con lo stesso id sostituisce la vecchia. `hidden:true` la toglie dall'elenco.
 
 ## 1. Definizione
 ```js
@@ -29,7 +29,7 @@ MAP({ id:'baia', name:'Baia Corallo', sub:'...', blurb:'...', level:1, laps:3,
   zones, kids, nets, shots, mech, events:[{u,id}], start:{arch:true,stands:true},
   build(C){ ... }  oppure  *build(C){ ...; yield; ... } })   // con yield fra i blocchi il caricamento non si blocca
 ```
-Fondi: `tiles moss asphalt glass slab basalt steel iride wood sand dirt cobble rails carpet snow`, oppure una funzione `(g,e,pal,rnd)` che disegna su canvas 512×1024 (g colore, e ciò che brilla). I tratti cambiano fondo con `surf`.
+Fondi: `tiles moss asphalt glass slab basalt steel arcobaleno wood sand dirt cobble rails carpet snow`, oppure una funzione `(g,e,pal,rnd)` che disegna su canvas 512×1024 (g colore, e ciò che brilla). I tratti cambiano fondo con `surf`.
 Curve: tornante vero = raggio ≥ 14 e ≥ mezza larghezza (restringi a 7-8). Metti i punti a distanza 25-60 m nelle curve strette, 80-120 nei rettilinei. `helix(cx,cz,r,giro0,giro1,y0,y1,n)` per le spirali: `...helix(...)`. Pendenza normale fino al 60%; oltre usa `drop`. Due tratti sovrapposti: almeno 8 m di dislivello (12 con sale).
 
 ## 2. Zone (a,b in u; b<a = passa dal traguardo)
@@ -92,7 +92,7 @@ La sala segue da sola larghezza e curve e lascia i varchi dove passano i figli. 
 ### Luce ed effetti (additivi: pochi e mirati)
 `C.glow([{p,r,c}],k)` aloni · `C.pool([{s,x,r,c}],k)` pozze di luce sul fondo · `C.beam([{p cima,h,r,c,rx,rz}],k)` fasci · `C.blob([[x,y,z,r]])` ombre a terra · `C.sign({size:[8,3],draw(g,w,h){},m|pos,ry})` insegne.
 ### Materiali: `mat:` accetta un nome, un oggetto o un Material
-Trame (coordinate mondo, solo oggetti FERMI): `stone brick wood plank rock sand grass snow metal roof plaster marble coral ice crystal`. Animati: `foliage` (vento), `creature` (parti animate), `flag float swim bob turn flame`. Oggetto: `{pat,anim,amp,win:['larg.,alt.','soglia','r,g,b','r,g,b','r,g,b'],m:{...}}` (win = finestre accese sui grattacieli, vedi legacy.js). Speciali: `C.flow(c1,c2,vel,alfa)` `C.holo(c)` `C.glass(c,k)` `C.lava()` `C.smat(frag,uniforms,opz)` (frag ha vU,vW,vN,vC,uT,ns(),haze(c,vW)).
+Trame (coordinate mondo, solo oggetti FERMI): `stone brick wood plank rock sand grass snow metal roof plaster marble coral ice crystal`. Animati: `foliage` (vento), `creature` (parti animate), `flag float swim bob turn flame`. Oggetto: `{pat,anim,amp,win:['larg.,alt.','soglia','r,g,b','r,g,b','r,g,b'],m:{...}}` (win = finestre accese sui grattacieli). Speciali: `C.flow(c1,c2,vel,alfa)` `C.holo(c)` `C.glass(c,k)` `C.lava()` `C.smat(frag,uniforms,opz)` (frag ha vU,vW,vN,vC,uT,ns(),haze(c,vW)).
 ### Forme: `C.lib(nome,{opzioni})` (in cache; colori sempre c, c2...)
 Piante: palm jungleTree tree pine fern bigLeaf bush grass flower mushroom cactus · Roccia: rock cliff island gems stalactite boulder · Edifici: column arch tower wall house hut stall lamp lantern torch chandelier banner window statue skyscraper mineFrame rib · Oggetti: crate barrel chest boat ship buoy umbrella minecart cloud balloon gate · Mare: coral{kind:0|1} seaweed starfish · Creature: fish whale jelly turtle crab bird bat monkey knight ghost spikeBall person.
 Le opzioni sono nelle firme in core.js (`grep -n "  palm(" public/core.js`).

@@ -6,7 +6,7 @@
    Non pubblica niente. Esce con errore se qualcosa non torna. */
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SRC = path.join(ROOT, 'public'), OUT = path.join(ROOT, 'dist'), arg = process.argv.slice(2), die = m => { console.error('ERRORE ' + m); process.exit(1); };
-const skip = rel => rel === 'maps/legacy.js' || rel.split('/').some(p => p.startsWith('.') || /^_(prova|lab)/.test(p)) || /\.(map|psd|py|md|log|orig|bak)$/.test(rel);
+const skip = rel => rel.split('/').some(p => p.startsWith('.') || /^_(prova|lab)/.test(p)) || /\.(map|psd|py|md|log|orig|bak)$/.test(rel);
 const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2', ico: 'image/x-icon', txt: 'text/plain; charset=utf-8' };
 const sha = b => crypto.createHash('sha256').update(b).digest('hex'), walk = (d, r = '') => fs.readdirSync(path.join(d, r), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d, path.posix.join(r, e.name)) : e.isFile() ? [path.posix.join(r, e.name)] : []);
 

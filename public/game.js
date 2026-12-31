@@ -139,10 +139,10 @@
   /* [distanza, altezza, quota dello sguardo, campo in più] per ambiente */
   const CP = { fov: 69, vel: 18, avanti: 9, curva: 1.1, piega: .85, strada: [6.1, 3.15, .7, 0], acqua: [6.5, 2.9, .8, 1], volo: [8.2, 3.7, .5, 5], tuffo: [8.4, 5, -.6, 11], interno: [5.5, 2.75, .8, 2] };
   const CL = { fov: 56, vel: 19, avanti: 11, curva: 2.1, piega: 1, strada: [5.5, 2.55, 1.15, 0], acqua: [5.9, 2.3, 1.2, 1], volo: [7.4, 3, .9, 5], tuffo: [7.8, 4.2, -.2, 12], interno: [5, 2.25, 1.15, 2] }; let wasBack = false;
-  /* il rider sta sempre in una finestra del quadro: 25-75% in larghezza, 49-61% (verticale) o 56-71% (orizzontale) in altezza dall'alto, così pulsanti e pollici non lo coprono */
+  /* il rider sta sempre in una finestra del quadro: 32-68% in larghezza, 49-61% (verticale) o 56-71% (orizzontale) in altezza dall'alto, così pulsanti e pollici non lo coprono */
   function inquadra(r, port) {
     for (let i = 0; i < 3; i++) {
-      cam.updateMatrixWorld(); v1.copy(r.w).addScaledVector(r.u, .75).applyMatrix4(cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); const T = Math.tan(cam.fov * Math.PI / 360), hx = Math.atan(T * cam.aspect * .46), ax = Math.atan2(v1.x, -v1.z), dx = ax > hx ? ax - hx : ax < -hx ? ax + hx : 0; if (dx) cam.rotateY(-dx); if (Math.abs(dx) > .4) continue;
+      cam.updateMatrixWorld(); v1.copy(r.w).addScaledVector(r.u, .75).applyMatrix4(cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); const T = Math.tan(cam.fov * Math.PI / 360), hx = Math.atan(T * cam.aspect * .35), ax = Math.atan2(v1.x, -v1.z), dx = ax > hx ? ax - hx : ax < -hx ? ax + hx : 0; if (dx) cam.rotateY(-dx); if (Math.abs(dx) > .4) continue;
       const lo = Math.atan(T * (port ? -.22 : -.42)), hi = Math.atan(T * (port ? .02 : -.12)), ay = Math.atan2(v1.y, Math.max(.3, -v1.z)), dy = ay > hi ? ay - hi : ay < lo ? ay - lo : 0; if (dy) cam.rotateX(dy); if (!dx && !dy) return;
     }
   }
@@ -166,10 +166,10 @@
       } else {
         p.at(r.s - cd2 - E.lurch, F); p.at(r.s + 9, F2); const bend = smooth((.985 - F.u.dot(F2.u)) / .12); lk = damp(lk, 4.5 + (V.avanti + spd * 3) * smooth((F.u.dot(F2.u) - .72) / .26), 7, dt); { const m = Math.max(6, .85 / Math.max(.001, Math.abs(F2.k))); if (lk > m) p.at(r.s + m, F2); else p.at(r.s + lk, F2); } // nei tornanti si guarda più vicino
         const top = in_ ? (in_.h || in_.H || 6.5) - .9 : 99; v1.copy(F.p).addScaledVector(F.r, lat).addScaledVector(F.u, Math.min(top, Math.max(.7, hgt + ch * .84 + E.dip - cz * .7))).add(r.off);
-        { const e = smooth((.72 - F.t.dot(r.f)) / .5); if (e > 0) { v2.copy(r.w).addScaledVector(r.f, -cd2).addScaledVector(r.u, hgt); v1.lerp(v2, e); } } // gomito strettissimo: la camera taglia dietro al rider
+        { const e = smooth((.985 - F.t.dot(r.f)) / .22); if (e > 0) { v2.copy(r.w).addScaledVector(r.f, -cd2).addScaledVector(r.u, hgt); v1.lerp(v2, e); } } // dossi, avvitamenti e gomiti: la camera si mette dietro al rider nel SUO riferimento, così la strada non lo copre
         v2.copy(F2.p).addScaledVector(F2.r, cx * .82 + r.th * 3 + kf * V.curva).addScaledVector(F2.u, Q[2] + ch * (r.glide ? .84 : .7) + cz + E.dip * .35).addScaledVector(r.off, .6);
         if (!camP.lengthSq() || wasBack) { camL.copy(v2); wasBack = false; } camP.copy(v1); camL.lerp(v2, 1 - Math.exp(-20 * dt)); if (camL.distanceToSquared(v2) > 60) camL.copy(v2);
-        cam.up.copy(F.u).lerp(F2.u, .35).addScaledVector(F.r, reduce ? cr * .4 : cr * V.piega).normalize(); cam.position.copy(camP); shake = Math.max(shake, FX.takeShake());
+        cam.up.copy(F.u).lerp(F2.u, .3).multiplyScalar(.45).addScaledVector(r.u, .75).addScaledVector(F.r, reduce ? cr * .4 : cr * V.piega).normalize(); cam.position.copy(camP); shake = Math.max(shake, FX.takeShake());
         if (!reduce) { const sk = window.__shake ?? 1; shT += dt * (24 + spd * 20); const a = (shake * shake * .2 + shake * .05) * sk, b = ((spd > .5 && !r.air ? (spd - .5) * .022 : 0) + bo * .008 + (r.dive ? .02 : 0)) * sk; cam.position.addScaledVector(F.r, (Math.sin(shT * 1.7) + Math.sin(shT * 2.9 + 1)) * a + Math.sin(shT * 2.3) * b * .6).addScaledVector(F.u, (Math.sin(shT * 2.1 + 2) + Math.sin(shT * 3.3)) * a + Math.sin(shT * 3.1) * b); } cam.lookAt(camL);
         fov = damp(fov, V.fov + Q[3] + (reduce ? spd * 6 : spd * V.vel) + (reduce ? 0 : bend * 5 + r.drift * r.drift * 1.5), 5, dt); FX.step(dt, r, st, now, spd, bend); cam.fov = fov + E.fov; inquadra(r, port);
       }

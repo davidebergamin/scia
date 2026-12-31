@@ -39,9 +39,10 @@
   const filo2 = (g, e) => { g.fillStyle = '#1f2f7a'; g.fillRect(0, 0, 512, 1024); for (const k of [g, e]) { k.fillStyle = k === g ? '#8ff0ff' : '#1f7a90'; for (const x of [0, 150, 338, 488]) k.fillRect(x, 0, 24, 1024); for (let y = 0; y < 1024; y += 128) k.fillRect(0, y, 512, 14); k.fillStyle = k === g ? '#ffe04a' : '#7a5a10'; for (const y of [256, 768]) { k.beginPath(); k.moveTo(186, y + 60); k.lineTo(256, y - 20); k.lineTo(326, y + 60); k.lineTo(256, y + 25); k.fill(); } } };
   const arena = (g, e, q, r) => { g.fillStyle = '#f0c070'; g.fillRect(0, 0, 512, 1024); for (let i = 0; i < 500; i++) { g.fillStyle = r() < .5 ? 'rgba(255,240,190,.5)' : 'rgba(200,130,60,.35)'; g.fillRect(r() * 512, r() * 1024, 6 + r() * 14, 3); } for (let y = 0; y < 1024; y += 128) for (const x of [0, 452]) { g.fillStyle = (y / 128) % 2 ? '#e0305a' : '#fff0d8'; g.fillRect(x, y, 60, 128); } };
   const scacchi = (g, e) => { for (let j = 0; j < 16; j++) for (let i = 0; i < 8; i++) { g.fillStyle = (i + j) % 2 ? '#efe6ff' : '#2c1a5a'; g.fillRect(i * 64, j * 64, 64, 64); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(i * 64 + 6, j * 64 + 6, 26, 8); } for (const k of [g, e]) { k.fillStyle = k === g ? '#6ff0ff' : '#1f8a9a'; k.fillRect(8, 0, 9, 1024); k.fillRect(495, 0, 9, 1024); } };
-  const legno = (g, e, q, r) => { // binario del trenino di legno
-    g.fillStyle = '#e9bd7c'; g.fillRect(0, 0, 512, 1024); g.lineWidth = 3; for (let i = 0; i < 46; i++) { const x = r() * 512; g.strokeStyle = r() < .5 ? 'rgba(170,110,50,.3)' : 'rgba(255,236,190,.4)'; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 14, 340, x - 14, 680, x, 1024); g.stroke(); }
-    for (const x of [104, 356]) { g.fillStyle = '#a8703a'; g.fillRect(x, 0, 52, 1024); g.fillStyle = '#c98f50'; g.fillRect(x + 10, 0, 42, 1024); } g.fillStyle = '#8a5a30'; g.fillRect(0, 0, 512, 7); g.fillRect(0, 512, 512, 7); g.fillStyle = '#ff5a5a'; g.fillRect(14, 0, 18, 1024); g.fillStyle = '#3f8aff'; g.fillRect(480, 0, 18, 1024);
+  const legno = (g, e) => { // pista giocattolo: plastica arancione viva, bordi bianchi, tratteggio blu
+    g.fillStyle = '#ff7420'; g.fillRect(0, 0, 512, 1024); g.fillStyle = '#ff8a38'; g.fillRect(150, 0, 212, 1024); g.fillStyle = 'rgba(150,40,0,.35)'; for (const y of [0, 512]) g.fillRect(0, y, 512, 8);
+    for (const x of [0, 464]) { g.fillStyle = '#fff8ea'; g.fillRect(x, 0, 48, 1024); } for (const x of [48, 454]) { g.fillStyle = '#2f6ae8'; g.fillRect(x, 0, 10, 1024); }
+    for (const y of [70, 326, 582, 838]) { g.fillStyle = '#fff8ea'; g.beginPath(); g.moveTo(206, y + 84); g.lineTo(256, y + 24); g.lineTo(306, y + 84); g.lineTo(306, y + 122); g.lineTo(256, y + 62); g.lineTo(206, y + 122); g.fill(); }
   };
   const tavolo = (g, e, q, r) => { // piano di gioco: blu notte pulito, tre corsie di frecce, bordi accesi
     g.fillStyle = '#26348f'; g.fillRect(0, 0, 512, 1024); g.fillStyle = '#2f3fa6'; g.fillRect(150, 0, 212, 1024); for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(r() * 512, r() * 1024, 4, 6); }
@@ -81,7 +82,7 @@
       { k: 'indoor', a: u.specchi, b: u.specchi1 + .3, h: 16, view: 230, m1: 60, hide: ['parco', 'ottovolante', 'binario', 'mezzanotte', 'tiro', 'ruota', 'flipper'] },
       { k: 'dim', a: u.gioco, b: u.gioco1 + .25, dim: 'giocattoli' },
       { k: 'lowgrav', a: u.gioco, b: u.gioco1 + .25, g: .6 },
-      { k: 'water', fluid: 'soda', a: u.riva + .35, b: u.soda1 + .35, amp: 1.05, y: 0, wide: 24, c: 0xe0589e, c2: 0x8f1f74, foam: 0xf0a0cc, look: { bloom: .45, th: 1.5, flare: 0 }, buoys: false },
+      { k: 'water', fluid: 'soda', a: u.riva + .35, b: u.soda1 + .35, amp: 1.05, y: 0, wide: 24, c: 0xe0589e, c2: 0x8f1f74, foam: 0xf0a0cc, mesh: false, look: { bloom: .45, th: 1.5, flare: 0 }, buoys: false },
       { k: 'glide', a: u.cannone + .25, b: u.atterra + .05, w: 44, top: 24, weather: null, look: { bloom: .6, th: 1.3 } }
     ],
     twists: [[u.vite0 + .1, u.vite1 - .3, 1]], loops: [[u.giro, 15]],
@@ -90,9 +91,9 @@
       /* 0 sotto il tendone della giostra, fra i cavalli */
       { kind: 'road', a: u.viale - .1, b: u.catena0 + .35, side: -1, sideOut: -1, hw: 4.5, e: 40, o: 36, via: [[27, 4, 200], [38, 4.2, 211], [56, 4.2, 211], [68, 4, 200]], road: 'wood', pads: [[.36, 0], [.66, 0]] },
       /* 1 sopra i libri */
-      { kind: 'high', ramp: 0, b: u.orso + .55, side: 1, sideOut: 1, hw: 4.5, road: 'lpLegno', pads: [[.1, 0], [.5, 0]], e: 50, o: 46 },
+      { kind: 'high', ramp: 0, b: u.orso + 2.1, side: 1, sideOut: 1, hw: 4.5, road: 'lpLegno', via: [[-254.5, 23, 316], [-253.5, 25, 300]], pads: [[.12, 0], [.45, 0], [.75, 0]], e: 46, o: 42 },
       /* 2 la rampa di filo del flipper */
-      { kind: 'high', ramp: 1, b: u.riva - .1, side: 1, sideOut: 1, hw: 4.5, road: 'lpFilo', pads: [[.1, 0], [.31, 0], [.52, 0], [.73, 0]], e: 38, o: 46 },
+      { kind: 'high', ramp: 1, b: u.riva - .1, side: 1, sideOut: 1, hw: 4.5, road: 'lpFilo', via: [[-203, 27, -68], [-195, 20, -108], [-187, 11, -150]], pads: [[.12, 0], [.32, 0], [.52, 0], [.72, 0]], e: 56, o: 46 },
       /* 3 binario di mezzanotte: solo all'ultimo giro */
       { kind: 'road', a: u.cima + .02, b: u.tuffo + 1.25, side: 1, sideOut: 1, hw: 4.5, e: 36, o: 40, via: [[134, 58, -38], [160, 47, -22]], road: 'lpBinario', pads: [[.32, 0], [.66, 0]], open: lap => lap >= 2 },
       /* 4 segreto: retro del tendone, dietro le casse dei premi */
@@ -103,7 +104,7 @@
     ],
     /* segreto: dalla cabina gialla al cavo delle luminarie */
     nets: [{ a: u.soda + .45, b: u.alto - .1, c: 0xffd23a, c2: 0xfff6d0, r: .22, lines: [{ secret: true, pts: [[u.soda + .45, 0, 12.2], [u.soda + .95, 0, 13], [u.ruota + 1.1, 4, 14], [u.soda1 + .3, 8, 17], [u.cannone, 10, 19], [u.bum, 5, 14], [u.alto - .1, 0, 10]] }] }],
-    surf: [[0, u.viale + .3, { road: 'lpViale' }], [u.viale + .3, u.catena0 + .5, { road: 'lpViale' }], [u.catena0 + .5, u.vite1 + .9, { road: 'lpBinario', trim: GO, trim2: MA, curb: { h: .5, n: 3, g: .5 } }], [u.vite1 + .9, u.gioco, { road: 'lpScacchi', trim: 0x40e0ff, trim2: 0xff4fc0, curb: { h: .45, n: 4, g: .9 } }], [u.gioco, u.gioco1 + .25, { road: 'lpLegno', trim: 0xe05a4a, trim2: 0xffe0a0, curb: { h: .6, n: 8, g: 0 } }], [u.gioco1 + .25, u.flip - .5, { road: 'wood', trim: MA, trim2: CR, curb: { h: .7, n: 4, g: .3 } }], [u.flip - .5, u.riva + .2, { road: 'lpTavolo', trim: 0x40e0ff, trim2: 0xff4f9a, curb: { h: 1.1, n: 5, g: .9 } }], [u.riva + .2, u.cannone + .3, { road: 'lpBinario', trim: GO, trim2: MA, curb: { h: .5, n: 3, g: .5 } }], [u.atterra, N - .001, { road: 'lpViale' }]],
+    surf: [[0, u.viale + .3, { road: 'lpViale' }], [u.viale + .3, u.catena0 + .5, { road: 'lpViale' }], [u.catena0 + .5, u.vite1 + .9, { road: 'lpBinario', trim: GO, trim2: MA, curb: { h: .5, n: 3, g: .5 } }], [u.vite1 + .9, u.gioco, { road: 'lpScacchi', trim: 0x40e0ff, trim2: 0xff4fc0, curb: { h: .45, n: 4, g: .9 } }], [u.gioco, u.gioco1 + .25, { road: 'lpLegno', trim: 0x2f6ae8, trim2: 0xffffff, curb: { h: .8, n: 6, g: .15 } }], [u.gioco1 + .25, u.flip - .5, { road: 'wood', trim: MA, trim2: CR, curb: { h: .7, n: 4, g: .3 } }], [u.flip - .5, u.riva + .2, { road: 'lpTavolo', trim: 0x40e0ff, trim2: 0xff4f9a, curb: { h: 1.1, n: 5, g: .9 } }], [u.riva + .2, u.cannone + .3, { road: 'lpBinario', trim: GO, trim2: MA, curb: { h: .5, n: 3, g: .5 } }], [u.atterra, N - .001, { road: 'lpViale' }]],
     flow: [[u.specchi, u.specchi1, .93], [u.fondo, u.giro, 1.1], [u.flip, u.flip1, 1.08]],
     pads: [[u.viale - .4, 0], [u.catena0 + .1, 0], [u.fondo + .7, 0], [u.vite1 + .7, 0], [u.gioco + 2.9, 0], [u.gioco1 - .1, 0], [u.soda1 + .8, 0], [N - 1, 0]],
     boxes: [.75, u.giostra, u.gobba, u.specchi1 - .4, u.libri + 1.4, u.domino + .5, u.tiro + .9, u.flip + 1.2, u.ruota + .7],
@@ -124,7 +125,7 @@
       const isola = (x, z) => { const dx = Math.max(0, Math.abs(x + 45) - 225), dz = Math.max(0, Math.abs(z - 105) - 305), d = Math.hypot(dx, dz) + 16 * (C.noise(x * .02, z * .02) - .5); return .4 - 24 * C.smooth((d - 38) / 46); };
       C.terrain({ x0: -390, z0: -350, x1: 290, z1: 490, cell: 10, min: -22, pat: 'grass', bank: .9, noShore: true, chunk: 90,
         h: (x, z) => { const a = isola(x, z), h = hill(x, z); return a > -10 ? a + h * C.smooth((a + 10) / 11) : a; },
-        col: (x, z, y, s, d) => { if (s > .8) return 0x5a3a7a; if (y < -1) return 0x8a6a9a; if (y > 4) return s > .5 ? 0x3a5a7a : 0x2f7a72; const k = C.noise(x * .03 + 7, z * .03); return d < 14 ? 0xa8709a : k > .62 ? 0x9a6a9a : k > .5 ? 0x3a8a78 : 0x2f7a70; } });
+        col: (x, z, y, s, d) => { if (s > .8) return 0x5a3a7a; if (y < -1) return 0x8a6a9a; if (z < -96 && Math.abs(x) < 95 && y > -1) return Math.abs(x) < 9 ? 0xffc27a : (Math.floor((x + 400) / 20) + Math.floor((z + 400) / 20)) % 2 ? 0xb8588a : 0xd98a8a; if (y > 4) return s > .5 ? 0x3a5a7a : 0x2f7a72; const k = C.noise(x * .03 + 7, z * .03); return d < 14 ? 0xa8709a : k > .62 ? 0x9a6a9a : k > .5 ? 0x3a8a78 : 0x2f7a70; } });
       yield;
       /* ---- pezzi ricorrenti ---- */
       /* filo di lampadine: largo 1, da scalare sulla strada */
@@ -308,6 +309,7 @@
         const s = S(u.riva + .72), NC = 16, R = 50, w = TAU * .012, fw = ENV.ferrisWheel({ r: 25, cabs: NC }), Y = 58; C.one(fw.geo, { m: C.frame(s, 0, Y - 60, { sc: 2 }), mat: fw.mat, name: 'ruota panoramica', far: 1e4, pass: 1 });
         const fc = ENV.ferrisCabin({ c: 0xffffff }).geo.clone().translate(0, 3.45, 0); C.actor({ name: 'cabina', geo: fc, n: NC, r: 3, hgt: 6, vy: 17, hit: 'launch', sound: 'bigair', far: 1e4, tell: false, c: i => i % 4 === 0 ? 0xffc81a : [0xff6a9a, 0x5ad0ff, 0xb48aff][i % 4 - 1], onHit(r, i) { if (i % 4 === 0) { r.vy = 27; r.lv *= .3; } }, at(i, t, o) { const a = i / NC * TAU + t * w; o.s = s; o.x = Math.cos(a) * R; o.h = Y + Math.sin(a) * R - 5.9; o.sc = 1.7; } });
       });
+      C.section('soda', u.riva + .35, u.soda1 + .35, 420, () => { const m = C.water({ a: u.riva + .35, b: u.soda1 + .35, amp: 1.05, w: 24, c: 0xe0589e, c2: 0x8f1f74, foam: 0xf0a0cc, fluid: 'soda' }), F0 = m.material.fragmentShader; m.material.fragmentShader = F0.replace(/min\(1\.,bub\(P,\.6,1\.6\)\+[^;]*?\*\.7\)\*fd\*\.8/, 'min(1.,bub(P,.26,1.2))*fd*.42'); LP.soda = m.material.fragmentShader !== F0; });
       C.section('vasca', u.riva - .2, u.cannone + .1, 300, () => {
         const D = [[u.soda + .35, 8, .5], [u.ruota + .2, -9, .7], [u.ruota + .85, 8, .6], [u.soda1 - .35, -8, .5]]; vivo('duck', { n: 4, sound: 'bounce', at(i, t, o) { const q = D[i]; o.s = S(q[0]) + Math.cos(t * q[2]) * 5; o.x = q[1] + Math.sin(t * q[2]) * 5; o.h = main.ground(o.s, o.x, t) - .5; o.ry = t * q[2] + PI / 2; o.sc = 1; LIFE.cycle(o, t, 5, .8, .8, i / 4); } });
         /* bordo piscina a righe, ciambelle, fette di limone, bicchieri che versano */
@@ -354,11 +356,14 @@
       C.section('parco', 0, N - .01, 1e9, () => {
         const pt = { a: 0, b: N - .01, rad: 10, h: 16, gap: 24, min: 1, max: 30, slope: .5, y: null }; const spots = (n, r, gap, h = 16) => { const o = []; let k = 0; while (o.length < n && k++ < n * 30) { const x = -255 + rnd() * 470, z = -170 + rnd() * 560, y = C.H(x, z); if (y == null || y < .1 || y > 24 || C.slope(x, z) > .45 || !C.free(x, z, r, y - 1, y + h) || o.some(q => (q.x - x) ** 2 + (q.z - z) ** 2 < gap * gap) || [[-74, 60, 26], [-4, 288, 14], [52, 24, 26], [-128, 86, 17], [126, 232, 16], [49, 120, 34], [48, 188, 36]].some(e => Math.hypot(x - e[0], z - e[1]) < e[2] + r)) continue; o.push({ x, z, y }); } return o; };
         const b0 = (c, c2) => { const g = G().add(gB(6, 1.4, 3), c, { t: [0, .7, 0] }).add(gB(6, 5, .4), VI, { t: [0, 2.5, -1.4] }); for (let i = 0; i < 5; i++) g.add(gB(1.3, .16, 4.6), i % 2 ? CR : c, { t: [-2.6 + i * 1.3, 5.1, .3], r: [.24, 0, 0], glow: .25 }); for (let i = 0; i < 5; i++) bulb(g, -2.4 + i * 1.2, 5.6, 2, 0xffe08a, .28); return g.add(gS(1.3, 7, 5), c2, { t: [0, 7, 0], glow: .35 }); };
-        const A = spots(8, 13, 46); [ENV.circusTent({ v: 0, lod: 1 }), ENV.circusTent({ v: 2, lod: 1 })].forEach((g, i) => uno(C.inst(g.geo, A.filter((_, j) => j % 2 === i).map(q => C.q(q.x, q.y - .1, q.z, .8 + rnd() * .35, rnd() * 6)), { mat: 'creature', name: 'tende', far: 700, cell: 2000 })));
+        const A = spots(8, 13, 46);
+        /* campo della festa sotto l'ultimo volo: tendoni, lampioni e pubblico ai lati della linea di atterraggio */
+        const giu = (x, z, R, h) => { const y = C.H(x, z); return y != null && y > -.6 && C.free(x, z, R, y - 1, y + h) ? { x, z, y } : null; }, FE = [], FL = [], FP = []; for (const e of [-1, 1]) { for (const [x, z] of [[33, -212], [40, -168], [36, -126], [72, -190], [76, -140]]) { const q = giu(e * x, z, 12, 14); if (q) FE.push(q); } for (let z = -224; z < -100; z += 14) { const q = giu(e * 19, z, .8, 9); if (q) FL.push(q); } for (let i = 0; i < 34; i++) { const q = giu(e * (13 + (i % 3) * 1.7), -222 + i * 3.5, .6, 3); if (q) FP.push(q); } }
+        A.push(...FE); [ENV.circusTent({ v: 0, lod: 1 }), ENV.circusTent({ v: 2, lod: 1 })].forEach((g, i) => uno(C.inst(g.geo, A.filter((_, j) => j % 2 === i).map(q => C.q(q.x, q.y - .1, q.z, .8 + rnd() * .35, rnd() * 6)), { mat: 'creature', name: 'tende', far: 700, cell: 2000 })));
         const E = spots(34, 3.6, 15, 9); uno(C.inst(b0(MA, GO), E.filter((_, j) => j % 3).map(q => C.q(q.x, q.y, q.z, 1, rnd() * 6)), { name: 'bancarelle', far: 420, cell: 2000 })); 
         const al = alb, Tt = spots(70, 2.6, 9, 9); uno(C.inst(al, Tt.map(q => C.q(q.x, q.y, q.z, .8 + rnd() * .7, rnd() * 6)), { mat: 'foliage', name: 'alberi', far: 420, cell: 900 }));
-        const Lp = spots(80, .8, 11, 11); uno(C.inst(palo, Lp.map(q => C.q(q.x, q.y, q.z, .9, rnd() * 6)), { name: 'pali', far: 420, cell: 900 })); uno(C.glow([...Lp.map(q => ({ p: [q.x, q.y + 9, q.z], r: 5, c: 0xffb860 }))], .5));
-        folla(spots(70, .7, 4, 3).map(q => C.q(q.x, q.y, q.z, 1.05, rnd() * 6)), 'folla');
+        const Lp = spots(80, .8, 11, 11); uno(C.inst(palo, Lp.concat(FL).map(q => C.q(q.x, q.y, q.z, .9, rnd() * 6)), { name: 'pali', far: 420, cell: 900 })); uno(C.glow([...Lp.concat(FL).map(q => ({ p: [q.x, q.y + 9, q.z], r: 5, c: 0xffb860 }))], .5));
+        folla(spots(56, .7, 4, 3).concat(FP).map(q => C.q(q.x, q.y, q.z, 1.05, rnd() * 6)), 'folla');
       });
     }
   });
