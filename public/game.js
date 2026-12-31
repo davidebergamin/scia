@@ -186,7 +186,7 @@
   }
   /* ultima sicurezza: se la tabella dice che fra il rider e la camera c'è qualcosa di grosso, la camera si avvicina al rider fin davanti a quell'oggetto */
   let vic = 40; function accosta(r, P, dt, avanti) {
-    const d0 = track.libero && track.libero(r.path, r.s, LB) ? avanti ? LB.a : LB.b : 40; vic = d0 < vic ? d0 : lerp(vic, d0, dt > 0 ? 1 - Math.exp(-3 * dt) : 1); v1.copy(r.w).addScaledVector(r.u, .9); v2.subVectors(P, v1); const d = v2.length(), m = Math.max(1.9, vic); if (d > m) P.copy(v1).addScaledVector(v2, m / d);
+    const d0 = track.libero && track.libero(r.path, r.s, LB) ? avanti ? LB.a : LB.b : 40; vic = d0 < vic ? d0 : lerp(vic, d0, dt > 0 ? 1 - Math.exp(-3 * dt) : 1); v1.copy(r.w).addScaledVector(r.u, .9); v2.subVectors(P, v1); const d = v2.length(), m = Math.max(3.7, vic); if (d > m) P.copy(v1).addScaledVector(v2, m / d);
   }
   /* piano vicino: largo all'aperto (profondità più precisa lontano), corto in galleria, sulle strade figlie e accanto alle pareti, dove taglierebbe gli oggetti */
   const vicino = (p, s) => { const ok = p === track.main && !lookBack && track.libero && track.libero(p, s, LB) && Math.min(LB.t0, LB.t1) > 12 && Math.min(LB.l0, LB.r0) > PATHHW(p, s) + 1; cam.near = ok ? .6 : .35; };
