@@ -77,6 +77,9 @@ Le linee devono iniziare un po' PRIMA della zona e finire un po' dopo, a h≈.6-
 - `C.section(nome,ua,ub,near,()=>{...})` gruppo visibile solo entro `near` metri dal tratto (predef. 220). TUTTA la scenografia va in sezioni, tranne terreno e sfondi lontani.
 - `C.H(x,z)`, `C.slope(x,z)`, `C.free(x,z,r,y0,y1)`, `C.fbm(x,z,freq)`, `C.ridge(...)` (creste), `C.noise(x,z)`, `C.rnd()`.
 
+### Liquidi
+Zona `water` con `fluid:'acqua'|'magma'|'birra'|'cioccolata'|'melma'|'soda'`: superficie, bolle, schiuma e scia cambiano da sole; `c, c2, foam` per ritoccare. Anche `C.water({fluid})`, `C.fall(lista,{fluid})` e, per tutto il mare, `def.fluid`. Magma: aggiungi nella zona `tint:0xff9a50, hemi:0xc05a30` e qualche `C.glow`.
+
 ### Terreno, acqua, interni
 ```js
 C.terrain({x0,z0,x1,z1, cell:9, h:(x,z)=>y, col:(x,z,y,pendenza,distStrada)=>0xhex, pat:'grass'|'sand'|'rock'|'snow', min:-24 (scarta i pezzi tutti sotto), bank:.9 (ripidità dello scavo), depth, fill:.6 (rialza fino alla strada), margin})
@@ -135,6 +138,6 @@ C.onUpdate((now,dt,cam,time,focus)=>{})      // time = tempo di gara. Niente all
 - Reti: `track.nets[i].rails` (Path kind 'rail', con `.net`; sono anche in main.kids). `track.nextRail(rail,s,dir,max)`->{rail,s,dx,dy}|null (dir −1/1/0); `track.railNear(sPista,x,h,max)`->idem, per l'aggancio dalla strada; `rail.mainS(s)`, `rail.railS(ms)`, `rail.lxAt(ms)`, `rail.hAt(ms)`. L'oggetto restituito è riusato.
 - Figli: `kid.open(lap,time)` sempre definita; `kid.secret`; `kid.cover={s,type,t}`; `kid.hwAt(s)`; i bordi aperti stanno in `path.edge` (prima `open`).
 - `track.actors`, `track.actorState(a,i,t)`->o già riempito (riusato). Dopo un urto `a.bump[i]=track.now`.
-- `world.wake(i,x,y,z)` scie sull'acqua (i 0..7, y sul pelo). `path.flowAt(s)`. `track.mech`, `track.laps`, `track.events=[{s,id}]`.
+- `world.wake(i,x,y,z,forza)` scie a V sull'acqua (i 0..7, y sul pelo). `path.flowAt(s)`. `track.mech`, `track.laps`, `track.events=[{s,id}]`.
 - `scene.fog` è gestita dal motore: per l'inchiostro `world.fogMul` (1 = normale). `world.flash` 0..1 nel passaggio di un portale, `world.dim` nome del mondo, `world.onCover=kid=>{}`.
 - `buildWorldAsync(track,p=>{})`->Promise<world>; `buildWorld(track)` sincrona. `MAPS[id]` tutte le definizioni, `TRACKS` quelle in elenco.

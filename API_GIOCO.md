@@ -30,3 +30,12 @@ Slot: {o,ri,nm,av,bd}; `Net.setLook(av,bd)`; `Net.room.players[i]` ha av, bd. Gi
 - Vetri delle scorciatoie eliminati: `glass` nelle mappe viene ignorato.
 - Sfida settimanale: sel.mode==='week' con sel.week e sel.mod (purezza, lunare, nebbia, folle, acrobata, vento).
 - resO(): anche `tricks`, `dist`. Account.result lo chiama solo la UI, dentro UI.results, a gara online ancora attiva.
+## Profondità di guida (consegna 3) — nessun pulsante in più
+- **Flow** `r.flow` 0..1 (solo giocatori umani, non passa in rete): guidare pulito lo riempie, muri e colpi lo svuotano. Dà fino a +3,5% di punta e un filo d'aria; sopra .3 la musica è piena (Snd.level 1, sotto 0), sopra .6 scintille, a .8 'In flow'. `play.stats.flow`.
+- **Linea perfetta**: `play.apex` = apici delle curve della pista, calcolati dalla curvatura. Passarci nella metà interna (x oltre il 50% verso l'interno), sopra 44 m/s e senza aver toccato bordi nell'ultimo secondo = turbo .5 s, suono che sale con la serie (`r.lineN`). Gli apici si vedono a terra (cerchietto oro) solo con flow > .35. MAPPE: curve con apice libero da ostacoli premiano meglio; mai un attore fermo sull'apice.
+- **Sfiorata**: passare a meno di 2 m da un attore, o accanto a un rivale andando 5 m/s più forte, dà aria e flow (sopra 46 m/s).
+- **Rialzo**: dopo un colpo, Salto quando si sente 'tick' (ultimi .3 s dello stordimento, più .16 s di tolleranza) = si riparte a 44 m/s con turbo. Premere prima annulla la possibilità.
+- **Atterraggio in discesa**: un salto vero che atterra su pendenza oltre il 10% dà turbo .45-.75 s. MAPPE: mettete una discesa dove si atterra dalle rampe.
+- **Sterzo**: tornare indietro col pollice frena in anticipo la deriva; gli ultimi gradi di sterzo si aprono tenendo premuto. Scala con `__assist` (0 = spento).
+## Trick
+Salto in aria: tocco, tieni premuto o doppio tocco, più lo stick. In volo tocco = One foot, tieni = Christ air. Dall'onda tieni = Aerial. Sull'acqua da soli: Cutback (virata piena da un lato all'altro entro .7 s), Floater (cresta bassa). Sul rail lo stick sceglie: giù Darkslide, su Nose manual, di lato slide, fermo 50-50/Nosegrind.

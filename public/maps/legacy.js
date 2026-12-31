@@ -181,7 +181,7 @@ Object.assign(SCENES, {
     props: [['kicker', 1.35, -5], ['kicker', 6.1, 4], ['ledge', 10.6, 4, 26], ['box', 12.1, -5, 14], ['kicker', 15.9, 5]]
   },
   {
-    id: 'giungla', name: 'Mille Cascate', sub: 'Rovine, funghi giganti e acqua ovunque', level: 'Facile', blurb: 'Salti fra le cascate e un acquedotto a mezzaluna',
+    id: 'giungla_v2', hidden: true, name: 'Mille Cascate', sub: 'Rovine, funghi giganti e acqua ovunque', level: 'Facile', blurb: 'Salti fra le cascate e un acquedotto a mezzaluna',
     pal: { top: 0x1878d8, mid: 0x6fd0f5, hor: 0xe8fbe0, sun: 0xfffbe0, fog: 0xbdf0e0, road: '#d8b98a', road2: '#c29f6d', line: '#fff3c9', alt: '#8a4fd0', alt2: '#7038b5', trim: 0x3fae4a, trim2: 0xf6d36b, body: 0x6b5a45, sea1: 0x8ff5e6, sea2: 0x12a3b4, planet1: 0xffffff, planet2: 0xcfefff, ring: 0xffffff, light: 0xfff4cf, hemi: 0xbfeaff, ground: 0x5f8f4a, rim: 0xd8ffb0 },
     sunDir: [.5, .55, .6], sea: 'water', seaY: -34, scene: 'jungle', road: 'moss', sky: { cloud: 1.2, stars: 0, ridge: 1, ridgeC: 0x4fae9a }, planets: [], air: { n: 150, col: 0xfff6a8, size: .2, v: [1.5, -1, 1] },
     music: { bpm: 152, root: 43, prog: [0, 3, 5, 3], minor: false },
@@ -214,7 +214,7 @@ Object.assign(SCENES, {
     props: [['kicker', 3, 5], ['ledge', 5.3, 0, 24], ['kicker', 11.2, -4], ['ledge', 13.3, 0, 26], ['box', 15.6, -4, 14]]
   },
   {
-    id: 'castello', name: 'Rocca del Drago', sub: 'Un castello al chiaro di luna', level: 'Medio', blurb: 'Ponte levatoio, sala del trono e il drago di pietra',
+    id: 'castello_v2', hidden: true, name: 'Rocca del Drago', sub: 'Un castello al chiaro di luna', level: 'Medio', blurb: 'Ponte levatoio, sala del trono e il drago di pietra',
     pal: { top: 0x0c1440, mid: 0x3b4a94, hor: 0xf2a58c, sun: 0xfff0d0, fog: 0x7078b4, road: '#8d8fa6', road2: '#767992', line: '#e8c25a', alt: '#a8324a', alt2: '#8a2039', trim: 0x8b90b0, trim2: 0xc3c6dc, body: 0x4a4c68, sea1: 0x5a74b8, sea2: 0x141b48, planet1: 0xfff3d8, planet2: 0xd8d0c8, ring: 0xffffff, light: 0xcfd8ff, hemi: 0x8f9cf0, ground: 0x7a5a70, rim: 0xffb98a },
     sunDir: [-.5, .42, .75], sea: 'water', seaY: -30, keep: [100, 340, 46], scene: 'castle', road: 'slab', sky: { cloud: .8, stars: .8, ridge: 1, ridgeC: 0x2f3a78 }, planets: [{ d: [-.5, .42, .75], r: 150, moon: 1 }], air: { n: 150, col: 0xffc070, size: .16, v: [1, 2.2, .5], add: 1 },
     music: { bpm: 156, root: 38, prog: [0, 5, 6, 4], minor: true },

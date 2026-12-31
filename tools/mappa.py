@@ -22,7 +22,9 @@ with sync_playwright() as p:
         if not vs and '--check' not in fl: vs=['%.2f'%(i*n/12+.2) for i in range(12)]
         ims=[]
         for i,v in enumerate(vs):
-            if v.startswith('shot'): js='LAB.shot(%s)'%v[4:]
+            if v.startswith('js:'): js=v[3:]
+            elif v.startswith('wake'): js='LAB.wake(%s)'%v[4:]
+            elif v.startswith('shot'): js='LAB.shot(%s)'%v[4:]
             elif v.startswith('free:'):
                 q,u=(v[5:].split('@')+['0'])[:2]; c,d=q.split('>'); js='LAB.free([%s],[%s],%s)'%(c,d,u)
             else:

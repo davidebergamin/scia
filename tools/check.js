@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm'), P = '/home/claude/scia3/public/', 
 const g2d = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() { } }) : k === 'measureText' ? () => ({ width: 10 }) : () => { }, set: (t, k, v) => (t[k] = v, true) });
 global.window = global; global.self = global; global.document = { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => g2d }), createElementNS: () => ({ style: {} }) };
 const cx = f => vm.runInThisContext(fs.readFileSync(P + f, 'utf8'), { filename: f }); console.warn = () => { }; { const m = { exports: {} }; new Function('module', 'exports', fs.readFileSync(P + 'three.min.js', 'utf8'))(m, m.exports); global.THREE = m.exports; }
-cx('core.js'); cx('maps/' + (fs.existsSync(P + 'maps/' + id + '.js') ? id : 'legacy') + '.js');
+cx('core.js'); for (const f of ['assets_env.js', 'assets_life.js']) if (fs.existsSync(P + f)) cx(f); cx('maps/' + (fs.existsSync(P + 'maps/' + id + '.js') ? id : 'legacy') + '.js');
 const t0 = Date.now(), tr = vm.runInThisContext('buildTrack(MAPS[' + JSON.stringify(id) + '])'); global.TR = tr; const t1 = Date.now(); const w = vm.runInThisContext('buildWorld(TR)'); global.WO = w; console.log('pista', t1 - t0, 'ms, mondo', Date.now() - t1, 'ms,', Math.round(tr.len), 'm');
 for (const q of vm.runInThisContext('CHECK(TR,WO)')) console.log(q.k.padEnd(10), 'u=' + String(q.u).padEnd(6), q.t);
 if (process.argv[3]) { // dettaglio del peso in un punto: node tools/check.js <id> <u>

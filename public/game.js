@@ -2,7 +2,7 @@
 {
   const $ = i => document.getElementById(i), N = 8, PATHHW = (p, s) => p.hwAt ? p.hwAt(s) : p.hw; let LAPS = 3;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('scia.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('scia.' + k, JSON.stringify(v)); } catch { } } };
-  const DIFF = [{ n: 'Facile', k: .84, b: .25 }, { n: 'Normale', k: .885, b: .55 }, { n: 'Folle', k: .94, b: 1 }];
+  const DIFF = [{ n: 'Facile', k: .84, b: .25 }, { n: 'Normale', k: .895, b: .55 }, { n: 'Folle', k: .94, b: 1 }];
   const sel = { rider: clamp(store.get('rider', 0) | 0, 0, 7), track: clamp(store.get('track', 0) | 0, 0, Math.max(0, TRACKS.length - 1)), diff: clamp(store.get('diff', 1) | 0, 0, 2), av: store.get('av', null), bd: store.get('bd', null), mode: 'solo', laps: 0 };
   /* aspetto di un rider: avatar + board se ci sono, altrimenti gli otto personaggi di partenza */
   const hasAv = () => typeof AVATAR !== 'undefined' && AVATAR.presets, hasBd = () => typeof BOARDS !== 'undefined' && BOARDS.length;
@@ -49,7 +49,7 @@
   /* regole di gioco: vedi play.js */
   const play = makePlay({
     get riders() { return riders; }, get me() { return me; }, get time() { return time; }, get now() { return now; }, get st() { return st; }, get shake() { return shake; }, set shake(v) { shake = v; }, get flash() { return flash; }, set flash(v) { flash = v; },
-    dt: .016, fx, net, scene, cam, get mod() { return !net.on && sel.mode === 'week' && sel.week ? sel.mod || '' : ''; }, get mode() { return net.on ? 'online' : sel.mode; }, say: (t, c) => say(t, c), vib: n => vib(n), hudItem: () => hudItem(), onLap: r => onLap(r), switchTo: (...a) => switchTo(...a), mainS: r => mainS(r), resetCam() { camP.set(0, 0, 0); }
+    dt: .016, fx, net, scene, cam, get mod() { return !net.on && sel.mode === 'week' && sel.week ? sel.mod || '' : ''; }, get laps() { return LAPS; }, get mode() { return net.on ? 'online' : sel.mode; }, say: (t, c) => say(t, c), vib: n => vib(n), hudItem: () => hudItem(), onLap: r => onLap(r), switchTo: (...a) => switchTo(...a), mainS: r => mainS(r), resetCam() { camP.set(0, 0, 0); }
   });
   boxL = play.vBox; mineL = play.vMine; shotL = play.vShot;
   function mkRider(d, i, human) {

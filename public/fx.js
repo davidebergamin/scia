@@ -94,7 +94,7 @@ const FX = (() => {
 void main(){c=iC;ad=iB.x;vec2 p=position.xy;float sd=iK.z,md=iK.w;q=cell(iK.y,p);vec4 m=viewMatrix*vec4(iP,1.);if(iK.x<=0.||m.z>-.7){gl_Position=vec4(2.,2.,2.,1.);return;}float s=iK.x*.6;
 if(md>.5&&md<1.5){vec3 r=mat3(viewMatrix)*(iV-cv);vec2 d=r.xy-m.xy*r.z/m.z;float sp=length(d);float len=min(sp*iB.y,3.);vec2 ax=sp>.01?d/sp:vec2(1.,0.);m.xy+=ax*p.x*(s+len*.5)+vec2(-ax.y,ax.x)*p.y*s*iB.z;}
 else{float a=md>1.5&&md<2.5?(sd-3.14)*.16:sd+t*(1.5+sd*.6)*(sd>3.14?1.:-1.);vec2 l=vec2(p.x,p.y*iB.z);if(md>2.5)l.y*=.2+.8*abs(sin(t*7.+sd*3.));float cs=cos(a),sn=sin(a);m.xy+=vec2(l.x*cs-l.y*sn,l.x*sn+l.y*cs)*s;}
-c.a*=smoothstep(1.2,3.6+s*1.2,-m.z);gl_Position=projectionMatrix*m;}`,
+c.a*=smoothstep(1.2,3.6+s*1.2+max(0.,s-2.)*2.2,-m.z);gl_Position=projectionMatrix*m;}`,
     fragmentShader: `uniform sampler2D at;varying vec4 c;varying vec2 q;varying float ad;void main(){${GA}}`
   });
 
@@ -172,7 +172,7 @@ float z=s*(.55+fract(iR.w*13.)*.9);vec3 r=mat3(viewMatrix)*rv;vec2 d=r.xy-m.xy*r
     let m = 'strada', Z = null; if (r) { const p = r.path, on = p && p.zoneAt && p.zones && p.zones.length, u = on ? p.zoneAt(r.s, 'under') : null; Z = r.dim || u || r.zone || null; m = u ? 'under' : r.mode === 'acqua' ? 'acqua' : r.mode === 'volo' || r.mode === 'tuffo' ? 'volo' : r.dim ? 'dim' : 'strada'; if (r.dim !== inDim && E.me === r) { if (r.dim !== null || inDim) api.portal(null, r.dim && r.dim.dimDef && r.dim.dimDef.portal); inDim = r.dim; } }
     mode = modeMan || m; under = damp(under, mode === 'under' ? 1 : 0, 3, dt);
     if (Z !== zl) { zl = Z; const o = def && def.look || null, base = def && LOOKS[def.id] || null, dl = Z && (Z.look || Z.dimDef && Z.dimDef.look) || null; const T = Object.assign({}, base, gradeOf(def), o, dl); setLook(T, false); if (!wx.man) setWx(Z && Z.weather !== undefined ? Z.weather : dl && dl.weather !== undefined ? dl.weather : Z && Z.k === 'under' ? ['bolle', .6] : Z && Z.k === 'indoor' ? null : T.weather); }
-    for (const k of LN) L[k] = damp(L[k], L0[k], 2.5, dt); shC.lerp(shT, 1 - Math.exp(-2.5 * dt)); hiC.lerp(hiT, 1 - Math.exp(-2.5 * dt)); drops = Math.max(0, drops - dt * .55); if (!pkMan) pk = Math.max(0, pk - dt * 1.35);
+    for (const k of LN) L[k] = damp(L[k], L0[k], 2.5, dt); shC.lerp(shT, 1 - Math.exp(-2.5 * dt)); hiC.lerp(hiT, 1 - Math.exp(-2.5 * dt)); drops = Math.max(0, drops - dt * .8); if (!pkMan) pk = Math.max(0, pk - dt * 1.35);
   }
   const gradeOf = d => { const g = d && d.grade; if (!g) return null; const o = {}; if (g.sat != null) o.sat = g.sat; if (g.con != null) o.con = g.con; if (g.bloom != null) o.bloom = g.bloom; if (g.th != null) o.th = g.th; return o; };
 
@@ -180,7 +180,7 @@ float z=s*(.55+fract(iR.w*13.)*.9);vec3 r=mat3(viewMatrix)*rv;vec2 d=r.xy-m.xy*r
   const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const pcam = new THREE.Camera(), pscn = new THREE.Scene(), pq = new THREE.Mesh(tri); pq.frustumCulled = false; pscn.add(pq);
   const VS = 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', pm = (f, un, vs) => new THREE.ShaderMaterial({ vertexShader: vs || VS, fragmentShader: f, uniforms: un, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
-  const mBright = pm('varying vec2 u;uniform sampler2D t;uniform vec2 p;uniform float th;vec3 g(vec2 o){vec3 c=min(texture2D(t,u+o*p).rgb,vec3(6.));float m=max(c.r,max(c.g,c.b)),n=min(c.r,min(c.g,c.b));float s=(m-n)/max(m,.001);float k=max(0.,m-th)+max(0.,m-.8)*s*.35;return c*min(k,2.)/max(m,.001);}void main(){gl_FragColor=vec4((g(vec2(-1.,-1.))+g(vec2(1.,-1.))+g(vec2(-1.,1.))+g(vec2(1.,1.)))*.25,1.);}', { t: U(null), p: U(new THREE.Vector2()), th: U(1.08) });
+  const mBright = pm('varying vec2 u;uniform sampler2D t;uniform vec2 p;uniform float th;vec3 g(vec2 o){vec3 c=min(texture2D(t,u+o*p).rgb,vec3(6.));float m=max(c.r,max(c.g,c.b)),n=min(c.r,min(c.g,c.b));float s=(m-n)/max(m,.001);float k=max(0.,m-th)+max(0.,m-.8)*s*.35;return m>0.&&m<9.?c*min(k,2.)/m:vec3(0.);}void main(){gl_FragColor=vec4((g(vec2(-1.,-1.))+g(vec2(1.,-1.))+g(vec2(-1.,1.))+g(vec2(1.,1.)))*.25,1.);}', { t: U(null), p: U(new THREE.Vector2()), th: U(1.08) });
   const mDown = pm('varying vec2 u;uniform sampler2D t;uniform vec2 p;void main(){gl_FragColor=vec4(texture2D(t,u).rgb*.36+(texture2D(t,u+p*vec2(-1.5,-1.5)).rgb+texture2D(t,u+p*vec2(1.5,-1.5)).rgb+texture2D(t,u+p*vec2(-1.5,1.5)).rgb+texture2D(t,u+p*vec2(1.5,1.5)).rgb)*.16,1.);}', { t: U(null), p: U(new THREE.Vector2()) });
   /* risalita: somma i livelli, raggi verso il sole (ciò che è chiaro attorno al sole, bucato dalle sagome) e strisce anamorfiche; a 1/8 costa nulla */
   const mUp = pm('varying vec2 u;uniform sampler2D t,l;uniform vec2 p;uniform vec3 s;uniform float an,ry;void main(){vec3 c=texture2D(t,u).rgb*.7;for(int i=0;i<4;i++){float a=float(i)*1.5708+.785;c+=texture2D(l,u+vec2(cos(a),sin(a))*p*1.4).rgb*.3;}if(s.z*ry>.01){vec2 d=(s.xy-u)*.12;float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 r=vec3(0.);for(int i=0;i<7;i++)r+=texture2D(t,u+d*(float(i)+j)).rgb*(1.-float(i)*.1);c+=r*.11*s.z*ry*smoothstep(1.1,.2,length(s.xy-u));}if(an>.01){vec3 r=vec3(0.);for(int i=1;i<5;i++){float f=float(i);vec2 o=vec2(p.x*(f*2.6-.6),0.);r+=(texture2D(l,u+o).rgb+texture2D(l,u-o).rgb)*(1.1-f*.23);}c+=r*r*vec3(.7,.95,1.4)*an*.35;}gl_FragColor=vec4(c,1.);}', { t: U(null), l: U(null), p: U(new THREE.Vector2()), s: U(new V3()), an: U(0), ry: U(1) });
@@ -193,10 +193,10 @@ float iz(vec2 p){return (1.-texture2D(dp,p).r*nf.y)*nf.x;}
 void main(){vec2 q=u,d=u-vp,e=d*vec2(as,1.);float r=length(e*vec2(as<1.?1.45:.8,1.))/.5;vec3 c,wash=vec3(0.);float blr=0.,lens=0.;
 if(pt.a>.004){vec2 k=(u-.5)*vec2(as,1.);float l=length(k),a=pt.a*pt.a*(3.-2.*pt.a);float an=a*2.6*exp(-l*2.2);k=mat2(cos(an),-sin(an),sin(an),cos(an))*k*(1.-a*.45*exp(-l*1.5));k+=normalize(k+1e-4)*sin(l*26.-tm*16.)*.018*a;q=k/vec2(as,1.)+.5;float s=atan(k.y,k.x);float w=sin(s*5.+l*13.-tm*9.)*.5+.5;blr=a*smoothstep(.12+.5*(1.-a),.9,l+w*.16);}
 if(un>.01)q+=vec2(sin(u.y*19.+tm*2.1),cos(u.x*15.+tm*1.7))*.0021*un*smoothstep(.12,.6,r);
-if(dr>.01){for(int i=0;i<2;i++){float f=float(i);vec2 g=u*vec2(as,1.)*(4.5+f*3.5)+f*7.3;vec2 id=floor(g);float h=h1(id+f);if(h>1.-dr*.42){vec2 o=vec2(h1(id+3.1),h1(id+5.7))*.5+.25;o.y-=(1.-dr)*.25;vec2 k=fract(g)-o;k.y*=.8;float R=.10+.15*fract(h*91.),l=length(k);float m=smoothstep(R,R*.82,l)*smoothstep(.25,.75,r);q-=k*m*.16;lens=max(lens,smoothstep(R*.5,.0,length(k-vec2(-.3,.35)*R))*m+smoothstep(R*.72,R*.98,l)*m*.35);}}}
+if(dr>.01){for(int i=0;i<2;i++){float f=float(i);vec2 g=u*vec2(as,1.)*(7.+f*6.)+f*7.3;vec2 id=floor(g);float h=h1(id+f);if(h>1.-dr*.26){vec2 o=vec2(h1(id+3.1),h1(id+5.7))*.5+.25;o.y-=(1.-dr)*.25;vec2 k=fract(g)-o;k.y*=.8;float R=.10+.15*fract(h*91.),l=length(k);float m=smoothstep(R,R*.82,l)*smoothstep(.25,.75,r);q-=k*m*.13;lens=max(lens,smoothstep(R*.5,.0,length(k-vec2(-.3,.35)*R))*m+smoothstep(R*.72,R*.98,l)*m*.16);}}}
 #ifdef BLUR
 vec2 rk=(q-rd.xy)*vec2(as,1.);float rr=length(rk*vec2(1.,.72));
-if(hz>.01){float w=hz*smoothstep(.1,.02,length((rk+vec2(0.,.12))*vec2(1.,.8)));q+=vec2(sin(q.y*95.-tm*31.),cos(q.x*80.+tm*27.))*.0012*w;}
+if(hz>.01){float w=hz*smoothstep(.1,.02,length((rk+vec2(0.,.12))*vec2(1.,.8)));q+=vec2(sin(q.y*95.-tm*31.),cos(q.x*80.+tm*27.))*.0008*w;}
 float m=smoothstep(.62,1.6,r)*smoothstep(.14,.32,rr);
 if(m*bl>.002){vec2 s=d*m*bl;float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));c=vec3(0.);vec2 x=d*m*ca;
 for(int i=0;i<6;i++){float f=(float(i)+j)/6.;vec3 k=texture2D(t,q-s*f+x*(f-.5)).rgb;c+=min(k,vec3(3.))*vec3(1.5*f+.25,1.,1.75-1.5*f);}c/=6.;}
@@ -209,7 +209,7 @@ float inkA=0.,far=1.;
 vec2 qd=(floor(q/px)+.5)*px;float z0=iz(qd),Z=1./max(z0,1e-5);far=smoothstep(ik.y,ik.y*.25,Z);
 if(far>.0){float ms=texture2D(t,q).a;float tk=ik.z*mix(.75,1.25,smoothstep(40.,6.,Z));vec2 o=px*max(1.,floor(tk+.5));
 float a=iz(qd+vec2(o.x,0.)),b1=iz(qd-vec2(o.x,0.)),c1=iz(qd+vec2(0.,o.y)),d1=iz(qd-vec2(0.,o.y));vec2 lp=(vec2(a+b1,c1+d1)-2.*z0)*Z;
-float si=max(-lp.x,-lp.y),so=max(lp.x,lp.y);inkA=max(smoothstep(.05,.14,si),smoothstep(.12,.4,so)*.45);inkA=max(inkA,smoothstep(.007,.018,si)*.5*smoothstep(45.,15.,Z));inkA*=smoothstep(1.5,.95,max(c.r,max(c.g,c.b)))*ik.x*far*ms*sharp*(1.-smoothstep(.3,.7,abs(blr)));
+float si=max(-lp.x,-lp.y),so=max(lp.x,lp.y);inkA=max(smoothstep(.05,.14,si),smoothstep(.12,.4,so)*.25);inkA=max(inkA,smoothstep(.007,.018,si)*.5*smoothstep(45.,15.,Z));inkA*=smoothstep(1.5,.95,max(c.r,max(c.g,c.b)))*ik.x*far*ms*sharp*(1.-smoothstep(.3,.7,abs(blr)));
 #ifdef CAV
 vec2 R=px*floor(ik.z*clamp(46./Z,1.6,5.)+.5);float g1=iz(qd+R),g2=iz(qd-R),g3=iz(qd+vec2(R.x,-R.y)),g4=iz(qd-vec2(R.x,-R.y));vec2 cv=(vec2(g1+g2,g3+g4)-2.*z0)*Z;cv*=step(abs(cv),vec2(.22));float k=clamp((cv.x+cv.y)*30.,-1.,1.)*ik.w*far*ms*sharp;c*=1.-max(k,0.)*.5;c+=c*max(-k,0.)*.38;
 if(sd.z>.01){float n=iz(q+sd.xy*px*ik.z*3.2*clamp(16./Z,.55,1.5));float ri=smoothstep(.12,.45,1.-n*Z)*far*ms*sharp;c+=sc*ri*sd.z*(.16+c*.75);}
@@ -386,7 +386,7 @@ a=min(a,1.)*c.a;if(a<.01)discard;gl_FragColor=vec4(k*1.2,a);${OUT}}` }), 4.5, ne
       hz = damp(hz, st === 'race' && r && !calm ? (r.boost > 0 ? 1 : spd * .2) : 0, 6, dt); if (FU.fl.value.w > 0) FU.fl.value.w = Math.max(0, FU.fl.value.w - dt * 3);
       const race = st === 'race' && r, s = race ? Math.pow(clamp((r.v - 34) / 43, 0, 1.17), 1.3) : 0, b = race && r.boost > 0 ? 1 : 0;
       if (race && (wx.k === 'pioggia') && wx.a > .3 && mode !== 'volo' && under < .3) for (let i = 0; i < 2; i++) if (rnd() < dt * 45) { r.path.at(r.s + 9 + rnd() * 40, F); const h = (r.path.hwAt ? r.path.hwAt(r.s) : 8), x = (rnd() * 2 - 1) * h; v.copy(F.p).addScaledVector(F.r, x).addScaledVector(F.u, .15 + Math.max(0, r.path.ground(r.s + 20, x) || 0)); parts.emit(v.x, v.y + .15, v.z, 0, 0, 0, 0xcfeaff, .2, .14, 0, SH.corona); }
-      FU.bl.value = damp(FU.bl.value, calm ? 0 : (s * .11 + b * .04 + tun * s * .03) * (FU.as.value > 1 ? .72 : 1), 6, dt); FU.ca.value = damp(FU.ca.value, calm ? 0 : (s * .009 + b * .008) * L.ca, 6, dt); FU.vg.value = damp(FU.vg.value, L.vig + s * .14 + tun * .12, 6, dt); FU.hz.value = hz; FU.tm.value = t % 60; FU.sp.value = damp(FU.sp.value, calm ? 0 : b * .85, b ? 9 : 5, dt);
+      FU.bl.value = damp(FU.bl.value, calm ? 0 : (s * .11 + b * .04 + tun * s * .03) * (FU.as.value > 1 ? .58 : 1), 6, dt); FU.ca.value = damp(FU.ca.value, calm ? 0 : (s * .009 + b * .008) * L.ca, 6, dt); FU.vg.value = damp(FU.vg.value, L.vig + s * .14 + tun * .12, 6, dt); FU.hz.value = hz; FU.tm.value = t % 60; FU.sp.value = damp(FU.sp.value, calm ? 0 : b * .85, b ? 9 : 5, dt);
       FU.sat.value = L.sat; FU.con.value = L.con; FU.lf.value = L.lift; FU.bk.value = L.bloom; mBright.uniforms.th.value = L.th; mUp.uniforms.an.value = L.ana; mUp.uniforms.ry.value = L.rays; FU.sh.value.copy(shC); FU.hi.value.copy(hiC); FU.wt.value = L.wet; FU.cu.value = Math.max(L.cau, under * 1.2); FU.un.value = calm ? 0 : Math.max(under, L.wob); FU.dr.value = Math.max(drops, wx.k === 'pioggia' ? L.drops * wx.a : 0); FU.pt.value.w = pk;
     },
     drop() { if (q <= 0) return false; q--; alloc(); return true; },
