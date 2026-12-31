@@ -301,11 +301,11 @@ const NEWT = {
   cutback: keys([0, { hy: .3, cp: .8, Ff: -.4, Fy: .1, Fa: .4, Rf: .7, Ry: -.3, Ra: 0 }], [.3, { hy: .3, hf: -.16, cp: .1, cw: 1.7, kw: 1.6, Ff: -.1, Fy: .8, Fa: .7, Rf: .1, Ry: .1, Ra: -.75, bp: .22, cR: -.4 }], [.68, { hy: .34, hf: .18, cp: .7, cw: -.2, kw: -.6, Ff: -.75, Fy: .55, Fa: .1, Rf: .78, Ry: -.25, Ra: .1, bp: -.05, cR: -.5 }], [1, {}]),
   aerial: keys([0, X(wind, { cw: 1.4 })], [.22, X(indy, { hy: .38, br: .3, by: .14, Ff: -.5, Fy: .95, Fa: .3 })], [.72, X(indy, { hy: .38, br: .45, by: .18, Ff: -.5, Fy: 1.05, Fa: .3 })], [.88, open], [1, {}]),
   floater: keys([0, { hy: .32, cp: .8 }], [.24, { hy: .72, ha: -.12, cp: .05, bw: 1.25, bp: .1, Ff: -.62, Fy: .86, Fa: .2, Rf: .62, Ry: .86, Ra: -.1, cF: -.4, cR: -.4 }], [.72, { hy: .68, ha: -.1, cp: .1, cr: .15, bw: 1.4, bp: .06, Ff: -.66, Fy: .8, Fa: .2, Rf: .66, Ry: .92, Ra: -.1, cF: -.4, cR: -.4 }], [.86, { hy: .32, cp: .9, Ff: -.5, Fy: .1, Fa: .4, Rf: .5, Ry: .1, Ra: -.4 }], [1, {}]) }; Object.assign(TRK, NEWT);
-const GRD = {
-  '50-50': keys([0, { hy: .56, cp: .4, Ff: .05, Fy: .5, Fa: .64, Rf: .05, Ry: .55, Ra: -.64 }]),
-  nosegrind: keys([0, { hy: .54, ha: .24, bp: -.34, by: .1, cp: .45, cr: .15, hr: .2, Ff: .3, Fy: .22, Fa: .5, Rf: -.15, Ry: .85, Ra: -.6 }]),
-  boardslide: keys([0, { hy: .5, hf: -.12, bw: 1.45, hw: .2, cw: -.35, cp: .4, kw: 0, Ff: .3, Fy: .42, Fa: .6, Rf: -.3, Ry: .6, Ra: -.5 }]),
-  tailslide: keys([0, { hy: .5, ha: -.2, bw: 1.0, bp: .3, by: .08, hw: .5, cw: 0, cp: .5, cr: -.2, Ff: .1, Fy: .66, Fa: .66, Rf: -.2, Ry: .3, Ra: -.6 }]),
+const GRD = { // basso sulle ginocchia, braccia larghe a cercare l'equilibrio: da dietro si legge subito
+  '50-50': keys([0, { hy: .38, hf: -.05, hp: .5, hw: .95, cp: .6, cw: .8, Ff: -.68, Fy: .5, Fa: .3, Rf: .7, Ry: .72, Ra: -.2, cF: -.35, cR: -.35 }]),
+  nosegrind: keys([0, { hy: .42, ha: .22, hp: .4, bp: -.32, by: .1, cp: .5, cw: .9, cr: .14, hr: .15, Ff: -.6, Fy: .18, Fa: .42, Rf: .66, Ry: 1.02, Ra: -.2, cF: -.2, cR: -.4 }]),
+  boardslide: keys([0, { hy: .37, hf: -.12, bw: 1.5, hw: .25, cw: .1, cp: .5, kw: .1, Ff: -.7, Fy: .66, Fa: .25, Rf: .72, Ry: .5, Ra: -.15, cF: -.35, cR: -.35 }]),
+  tailslide: keys([0, { hy: .4, ha: -.2, bw: 1.05, bp: .3, by: .08, hw: .5, cw: .3, cp: .45, cr: -.18, Ff: -.62, Fy: 1.0, Fa: .3, Rf: .72, Ry: .2, Ra: -.3, cF: -.4, cR: -.2 }]),
   darkslide: { t: [0], c: NEWT.darkslide.c, v: [NEWT.darkslide.v[3]], w: [NEWT.darkslide.w[3]] }, nosemanual: { t: [0], c: NEWT.nosemanual.c, v: [NEWT.nosemanual.v[2]], w: [NEWT.nosemanual.w[2]] } };
 /* impennate leggibili: presa di velocità, colpi, oggetti, volo, surf, sguardo indietro, emote */
 const pz = o => keys([0, o]);
@@ -430,7 +430,7 @@ class RiderMesh {
     if (s.wg > .02 && !TR) { const w = sst(.15, .9, s.wg), f = clamp((o.vy || 0) * .045, -1, 1); applyKeys(GLIDE, 0, g, w); g[I.hp] -= f * .4 * w; g[I.cp] -= f * .55 * w; g[I.hy] += f * .1 * w; g[I.kp] -= f * .2 * w; g[I.Fy] += (m * L * .22 + f * .05) * w; g[I.Ry] += (-m * L * .22 + f * .05) * w; g[I.kr] -= L * .1 * w; }
     if (idle) { const look = Math.sin(t * .43) * Math.sin(t * .23 + 1); g[I.kw] += sst(.25, .7, Math.abs(look)) * Math.sign(look) * .55 * (E ? 0 : 1); if (!menu) { g[I.hy] = .7 + br * .012; g[I.hp] = .15; g[I.cp] = .22 + br * .02; } }
     if (menu) { const M = MENU[sty]; applyKeys(M, M.t.length > 1 ? t * .9 % 1 : 0, g); g[I.hy] += br * .01; g[I.cp] += br * .03; g[I.kr] += Math.sin(t * .8) * .05; g[I.kw] += .5; g[I.hr] += Math.sin(t * .95) * .05; g[I.cr] -= Math.sin(t * .95 - .5) * .05; }
-    if (o.grind) { const G = GRD[o.grind.id] || GRD['50-50'], k = Math.sin(t * 7.1) * .07 + Math.sin(t * 4.3) * .06; applyKeys(G, 0, g); g[I.cr] += k; g[I.hf] += k * .4; g[I.Fy] += k * 1.8; g[I.Ry] -= k * 1.8; }
+    if (o.grind) { const G = GRD[o.grind.id] || GRD['50-50'], k = Math.sin(t * 5.3) * .1 + Math.sin(t * 2.9) * .09; applyKeys(G, 0, g); g[I.cr] += k; g[I.hf] += k * .4; g[I.Fy] += k * 1.8; g[I.Ry] -= k * 1.8; }
     if (s.push < .85 && !TR && !o.air) applyKeys(DRV.push, s.push / .85, g); if (TR) applyKeys(TRK[tid], tt, g); if (s.uk && !hitting) applyKeys(s.uk[1], s.use / s.uk[0], g, TR ? .5 : 1); if (s.bk > .02 && !hitting && !TR) applyKeys(BACK, 0, g, s.bk); if (hitting) applyKeys(DRV[hk], s.hitT / 1.05, g);
     if (E && !hitting) { applyKeys(E[1], s.et / E[0] % 1, g); if (menu) g[I.kw] += .3; } else if (win && !hitting) applyKeys(WIN[sty][1], t / WIN[sty][0] % 1, g);
     /* ---- molle ---- */
@@ -462,6 +462,7 @@ class RiderMesh {
       else if (hk === 'bounce') { Q.multiply(q1.setFromAxisAngle(_ax.set(1, 0, 0), Math.sin(Math.PI * Math.min(1, h * 1.5)) * .75)); Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), s.hr * Math.sin(h * 11) * (1 - h) * .5)); hop = P * .4; }
       else if (hk === 'launch') { Q.multiply(q1.setFromAxisAngle(_ax.set(1, 0, s.hr * .45).normalize(), sst(.05, .85, h) * PI2)); hop = P * .9; }
       else R.position.x = 0; }
+    if (o.grind && !TR && !hitting) { const e = Math.sin(t * 2.9) * .13 + Math.sin(t * 5.3) * .05 - L * .22; Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), e)); } // in bilico sul rail
     if (ad > .01) Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), -dr * .2)); if (menu) Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), Math.sin(t * .95) * .025));
     if (s.wa > .01 && !TR) Q.multiply(q1.setFromAxisAngle(_ax.set(1, 0, .4).normalize(), Math.sin(t * 2.7) * .06 * s.wa)); if (s.wa > .01 && !TR && !o.air) Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), -L * .2 * s.wa));
     if (win && sty === 'nova' || en === 'dance') Q.multiply(q1.setFromAxisAngle(_ax.set(0, 1, 0), sst(.62, .98, (en ? s.et / 6.4 : t / 3.6) % 1) * PI2));

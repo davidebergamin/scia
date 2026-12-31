@@ -94,7 +94,7 @@
     if (path !== M && s > path.len) { s = path.s1 + s - path.len; x += path.x1; h += path.y1; path = M; } if (path === M && s >= M.len) s -= M.len;
     if (r.path !== path) g.switchTo(r, path, s, x, h); let d = s - r.s; if (path === M) d -= Math.round(d / M.len) * M.len;
     if (Math.abs(d) > 30) r.s = s; else r.s += n.v * Math.cos(n.th) * dt + d * (1 - Math.exp(-7 * dt)); if (path === M) r.s = ((r.s % M.len) + M.len) % M.len; else r.s = g.clamp(r.s, 0, path.len);
-    if (n.fl & 256) h = Math.max(.6, h + n.vy * age); else if (n.fl & 1) h = Math.max(n.fl & 16 ? -16 : 0, h + n.vy * age - r.gv * .5 * age * age); else if (path.kind !== 'rail' && n.fl & 512 && path.ground) h = path.ground(s, x, g.time); // sull'acqua conta l'onda, uguale per tutti
+    if (n.fl & 256) h = Math.max(.6, h + n.vy * age); else if (n.fl & 1) h = Math.max(n.fl & 16 ? -16 : 0, h + n.vy * age - r.gv * .5 * age * age); else if (path.kind !== 'rail' && n.fl & 512 && path.ground) h = path.ground(s, x, g.wc); // sull'acqua conta l'onda, uguale per tutti
     r.x = g.damp(r.x, x, 12, dt); r.h = g.damp(r.h, h, 16, dt); r.v = n.v; r.th = g.damp(r.th, n.th, 12, dt); r.vy = n.vy; r.lap = n.lap; r.prog = n.prog + n.v * age; r.drift = n.dr; r.air = !!(n.fl & 1); r.fall = !!(n.fl & 16); if (n.fl & 2) r.stun = Math.max(r.stun, .2); r.shield = n.fl & 4 ? .3 : 0; if (n.fl & 8) r.boost = .15; r.inv = n.fl & 32 ? .5 : 0; if (n.fin > 0) r.fin = n.fin; if (n.fin > 0 && r.lap < g.laps) r.lap = g.laps; G.unpackX(r, n, dt);
   };
   /* nomi sopra la testa */

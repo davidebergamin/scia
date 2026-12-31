@@ -84,7 +84,7 @@ const UI = (() => {
     function say(t, c = '') {
       t = String(t); if (c === 'big' && /^[123]$/.test(t)) return lights(+t); if (t === 'Via!') return lights(0);
       if (/^Ultimo giro/i.test(t)) { const b = el('fin'); b.className = ''; void b.offsetWidth; b.className = 'on'; clear('fin', 1500); if (typeof Snd !== 'undefined' && Snd.level) { Snd.level(2); Snd.play('final'); } return; }
-      if (/^(Vittoria|Sul podio|Arrivo|Tempo!)/.test(t)) { clearTimeout(tMsg); const m = el('msg'); m.textContent = t; m.className = ''; void m.offsetWidth; m.className = 'on'; tMsg = clear('msg', 1500); return; }
+      if (/^(Vittoria|Sul podio|Arrivo|Tempo!)/.test(t)) { clearTimeout(tMsg); const m = el('msg'); m.textContent = t; m.className = ''; void m.offsetWidth; m.className = 'on'; tMsg = clear('msg', 2000); return; }
       feed(t, { big: 'good', good: 'good', bad: 'bad', tip: 'tip', item: 'item', trick: 'trick' }[c]);
     }
     /* zona corrente: icona accanto alla velocità, suono, suggerimento della quota la prima volta */

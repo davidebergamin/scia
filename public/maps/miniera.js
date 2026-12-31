@@ -38,12 +38,12 @@
     sky: { cloud: .9, stars: .5, ridge: 1, ridgeC: 0x8a3a58 }, air: { n: 60, col: 0xffd9a0, size: .12, v: [1.2, .25, .4] },
     look: { half: .3, bloom: .75, th: 1.2, cav: .9, shadow: 0x2a1a50, weather: ['polvere', .5] },
     pts: P, road: 'dirt',
-    width: [[0, 13], [u.piazza, 16], [u.ciglio, 10], [u.gomito, 10], [u.ponte, 8], [u.bocca, 8], [u.argano, 12], [u.orlo, 13], [u.fondo, 13], [u.sala, 14], [u.gal, 8.5], [u.torn, 9], [u.torn2, 8.5], [u.gal2, 8], [u.assi - .4, 9], [u.assi + .2, 13], [u.assi + .7, 12], [u.nodo, 9], [u.nodo2, 10], [u.cuore, 11], [u.sp1, 12], [u.sp2, 11], [u.sp3, 13], [u.riva, 16], [u.lago, 17], [u.lago2 - .6, 20], [u.lago2, 19], [u.lago2 + 1.4, 17], [u.fiume, 13], [u.secco, 11], [u.fond, 14], [u.fond2, 12], [u.geyser, 12], [u.pista, 13], [N - .01, 13]],
+    fermo: [[31.9, 33.2], [42.8, 46]], width: [[0, 13], [u.piazza, 16], [u.ciglio, 10], [u.gomito, 10], [u.ponte, 8], [u.bocca, 8], [u.argano, 12], [u.orlo, 13], [u.fondo, 13], [u.sala, 14], [u.gal, 8.5], [u.torn, 9], [u.torn2, 8.5], [u.gal2, 8], [u.assi - .4, 9], [u.assi + .2, 13], [u.assi + .7, 12], [u.nodo, 9], [u.nodo2, 10], [u.cuore, 11], [u.sp1, 12], [u.sp2, 11], [u.sp3, 13], [u.riva, 16], [u.lago, 17], [u.lago2 - .6, 20], [u.lago2, 19], [u.lago2 + 1.4, 17], [u.fiume, 13], [u.secco, 11], [u.fond, 14], [u.fond2, 12], [u.geyser, 12], [u.pista, 13], [N - .01, 13]],
     surf: [[u.ponte, u.bocca, { road: 'wood', curb: { h: .5, n: 4, g: 0 }, trim: 0x8a5a34, trim2: 0x5a3824 }], [u.sala + .2, u.nodo, { road: 'rails', trim: 0xffb02e, trim2: 0x3a2a30 }], [u.nodo2, u.riva + .3, { road: 'mn_ossidiana', trim: 0x5fe8ff, trim2: 0x2a2040 }], [u.secco - .6, u.geyser, { road: 'steel', trim: 0xff7a2e, trim2: 0x2a2028 }]],
     flow: [[u.gal, u.gal2, .94], [u.cuore, u.riva, 1.08]],
     zones: [
       { k: 'drop', a: u.orlo - .04, b: u.fondo + .15, w: 26, top: 14, rings: [[u.orlo + .45, 0, 7, 4.6], [u.orlo + 1, -3, 7, 4.4], [u.orlo + 1.5, 3, 7, 4.4]] },
-      { k: 'railnet', a: u.nodo + .2, b: u.nodo2 - .3, w: 36 },
+      { k: 'railnet', a: u.nodo + .2, b: u.nodo2 - .3, w: 56 },
       { k: 'water', fluid: 'magma', a: u.lago - .35, b: u.secco - .45, amp: 1.15, y: -113, ease: 40, mesh: false, buoys: false, c: 0xff8a1a, c2: 0xa82a08 },
       { k: 'glide', a: u.geyser - .08, b: N - .55, w: 30, top: 20, rings: [[u.geyser + .75, 0, 8, 4.8], [u.fuori + .05, 0, 8, 4.8], [u.fuori + .8, 0, 9, 4.6], [u.cima + .6, -6, 9, 4.4], [u.cima + 1.5, 5, 12, 4.4], [u.cima + 2.5, -4, 8, 4.4], [u.cima + 3.6, 5, 9, 4.4], [u.cima + 5.1, 3, 7, 4.4]] },
       { k: 'indoor', a: u.argano - .75, b: u.fuori - .72, fog: 0x140f22, near: 20, far: 250, light: .75, tint: 0xffc890, hemi: 0xb098d8, ground: 0xc89488, hemiI: 1.8, view: 270, hide: ['fuori'], air: .5 },
@@ -54,10 +54,11 @@
       { k: 'atmo', a: u.secco - .4, b: u.geyser, fog: 0x34181c, near: 24, far: 240, light: .8, tint: 0xffb070, hemi: 0xd8a090, ground: 0xd07a50, hemiI: 1.7, sky: 0, hk: 0, view: 260, m0: -1, m1: -1, hide: ['fuori'], air: .8 },
     ],
     nets: [{ a: u.nodo + .2, b: u.nodo2 - .3, c: 0xffb84a, c2: 0x5fd8ff, r: .3, lines: [
-      { pts: [[u.nodo + .15, -4.5, .6], [u.nodo + .9, -9, 2], [u.nodo + 1.7, -4, 4], [u.nodo + 2.5, -10, 2], [u.nodo + 3.2, -5, 3], [u.nodo2 - .1, -4, .7]] },
-      { pts: [[u.nodo + .15, 0, .6], [u.nodo + 1, 1, 3], [u.nodo + 1.8, 5, 1], [u.nodo + 2.6, 0, 4], [u.nodo + 3.2, 2, 5], [u.nodo2 - .1, 0, .7]] },
-      { pts: [[u.nodo + .15, 4.5, .6], [u.nodo + .8, 10, 4], [u.nodo + 1.6, 13, 6], [u.nodo + 2.4, 8, 7], [u.nodo + 3.2, 10, 4], [u.nodo2 - .1, 4.5, .7]] },
-      { secret: true, pts: [[u.nodo + 1.45, 6, 10], [u.nodo + 1.9, 1, 10.5], [u.nodo + 2.6, 3, 11], [u.nodo + 3.2, 0, 9], [u.nodo2 - .1, 2, 1.2]] }] }],
+      /* 1 giù nel cunicolo · 2 montagne russe · 3 su, avvitata fra i cristalli · 4 segreto in alto */
+      { fr: [[-.02, -4.5, .6], [.4, -21, -8], [.62, -23, -11], [1, -4, .7]], gal: ['rocce', .3, .74, 9] },
+      { fr: [[-.02, 0, .6], [.27, 0, 11], [.52, 2, -4], [.77, 0, 10], [1, 0, .7]] },
+      { fr: [[-.02, 4.5, .6], [.34, 19, 9], [.68, 22, 12], [1, 4.5, .7]], vite: [.32, .72, 2, 3.8], gal: ['cristalli', .34, .7, 11] },
+      { secret: true, fr: [[.38, 28, 16], [.56, 33, 21], [.76, 20, 15], [1, 9, 1.4]] }] }],
     ramps: [{ u: u.sp1 - .75, x: 6, hw: 4 }],
     kids: [
       /* 0 galleria espressa: aperta quando lo scambio è verde (sempre, all'ultimo giro) */

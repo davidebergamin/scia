@@ -52,14 +52,14 @@
     look: { cav: 1, rays: 1.7, sat: 1.14, shadow: 0x0c3e66, light: 0xffecc0, half: .1, weather: ['foglie', .8] },
     sunDir: [-.5, .5, .5], sunI: 2.4, hemiI: 1.6, sea: null, fogNear: 90, fogFar: 1000, fogH: .4, fogY: 24, road: 'dirt', sky: { cloud: .8, ridge: 1, ridgeC: 0x4f9a86 }, air: { n: 90, col: 0xfff2b0, size: .13, v: [.6, .25, .4], add: 1 },
     pts: P,
-    width: [[0, 14], [U('via2'), 12], [U('rad1'), 9.5], [U('rad3'), 9], [U('rad6'), 9], [U('spi'), 7.6], [U('spiF'), 7.6], [U('vil', .1), 14], [U('vil3'), 16], [U('orlo'), 11], [U('velo'), 10], [U('sp2'), 11], [U('sp5'), 14], [U('velo2'), 10], [U('riva'), 11], [U('f2'), 14], [U('f4'), 13], [U('labbro'), 11], [U('v3'), 15], [U('atr'), 13], [U('t1'), 13], [U('t2'), 12], [U('t3'), 12], [U('t4'), 11], [U('t6'), 11], [U('c2'), 11], [U('c4'), 9], [U('c6'), 8.5], [U('c8'), 11], [N, 14]],
+    fermo: [[29.8, 31]], width: [[0, 14], [U('via2'), 12], [U('rad1'), 9.5], [U('rad3'), 9], [U('rad6'), 9], [U('spi'), 7.6], [U('spiF'), 7.6], [U('vil', .1), 14], [U('vil3'), 16], [U('orlo'), 11], [U('velo'), 10], [U('sp2'), 11], [U('sp5'), 14], [U('velo2'), 10], [U('riva'), 11], [U('f2'), 14], [U('f4'), 13], [U('labbro'), 11], [U('v3'), 15], [U('atr'), 13], [U('t1'), 13], [U('t2'), 12], [U('t3'), 12], [U('t4'), 11], [U('t6'), 11], [U('c2'), 11], [U('c4'), 9], [U('c6'), 8.5], [U('c8'), 11], [N, 14]],
     surf: [[U('spi', -.4), U('orlo', .4), 'wood'], [U('lia3', .2), U('velo2', .2), { road: 'gjNotte', trim: 0x4affd8, trim2: 0xff8af0, curb: { h: .45, n: 5, g: .9 } }], [U('v3', -.5), U('c1'), { road: 'gjLastre', trim: 0xc8764a, trim2: 0x4affc0, curb: { h: .8, n: 4, g: .25 } }], [U('c1'), U('c9'), { road: 'gjLastre', trim: 0xffb52e, trim2: 0xe8e0c0, curb: { h: .8, n: 4, g: .05 } }]],
     flow: [[U('spi'), U('spiF'), .86], [U('c5'), U('c7'), .92]],
     zones: [
       { k: 'atmo', a: U('c8', .3), b: U('spi', 1), fog: 0x7fc4bc, near: 26, far: 330, light: 1, tint: 0xfff4d8, hemi: 0x9adcd0, hk: .9 },
       { k: 'atmo', a: U('spi', 1), b: U('orlo', .2), fog: 0xa6dcd8, near: 50, far: 460, hk: .5 },
       { k: 'atmo', a: U('t6', -.4), b: U('c8', .3), fog: 0xa4d6d0, near: 34, far: 380, tint: 0xfff2da, hemi: 0xace0e0, hk: 0 },
-      { k: 'railnet', a: U('orlo', .25), b: U('lia3', .45), w: 40, fog: 0x98d8d0, near: 40, far: 420, hk: .8 },
+      { k: 'railnet', a: U('orlo', .25), b: U('lia3', .45), w: 64, fog: 0x98d8d0, near: 40, far: 420, hk: .8 },
       { k: 'dim', a: U('velo'), b: U('velo2'), dim: 'spiriti' },
       { k: 'lowgrav', a: U('velo', .1), b: U('velo2', -.2), g: .55 },
       { k: 'water', a: U('riva', -.4), b: U('labbro', .03), slope: true, mesh: false, amp: 1.15, flow: 9, wide: 5, fluid: 'acqua', buoys: false, fog: 0x96d8dc, near: 40, far: 520, hk: .3 },
@@ -67,11 +67,12 @@
       { k: 'indoor', a: U('atr', .28), b: U('t6', -.5), h: 25, fog: 0x16302c, near: 24, far: 260, light: .5, tint: 0xffc070, hemi: 0x7ad0b0, ground: 0x6a5a3a, sky: 0, view: 230, hide: ['tempio'], m0: 40, m1: 60 }
     ],
     nets: [{ a: U('orlo', .25), b: U('lia3', .45), c: 0x9aff6a, c2: 0x2f8a3a, r: .34, lines: [
-      { pts: [[U('orlo', .1), -6, .6], [U('lia', -.1), -9, 3], [U('lia', .7), -4, 7], [U('lia2', .5), -9, 3], [U('lia3', .47), -5, .8]] },
-      { pts: [[U('orlo', .1), 0, .6], [U('lia'), 0, 1], [U('lia2', -.2), 4, 3], [U('lia2', .6), 0, 6], [U('lia3', .47), 0, .8]] },
-      { pts: [[U('orlo', .1), 6, .6], [U('lia'), 10, 5], [U('lia2'), 12, 9], [U('lia2', .7), 7, 4], [U('lia3', .47), 5, .8]] },
-      /* 4: la liana che porta alle chiome, si prende solo saltando da quella di sinistra */
-      { secret: true, pts: [[U('lia', .3), -13, 10], [U('lia2', -.2), -17, 13], [U('lia2', .5), -15, 13], [U('lia3', .47), -4, 3]] }] }],
+      /* 1 sale fra le chiome · 2 si avvita sul vuoto · 3 scende fra le rocce · 4 la liana segreta, si prende saltando dalla 1 */
+      { fr: [[-.05, -6, .6], [.4, -25, 13], [.62, -27, 19], [1.01, -5, .8]], gal: ['fronde', .3, .7, 9] },
+      { fr: [[-.05, 0, .6], [.2, 1, 3], [.75, 3, 4], [1.01, 0, .8]], vite: [.24, .72, 2, 4.2] },
+      { fr: [[-.05, 6, .6], [.38, 23, -8], [.62, 28, -11], [1.01, 5, .8]], gal: ['rocce', .28, .74, 9] },
+      { secret: true, fr: [[.36, -33, 18], [.55, -40, 26], [.74, -30, 20], [1.01, -9, 2.4]], vite: [.3, .7, 1, 4] }
+      ] }],
     kids: [
       /* 0 il tronco caduto */
       { kind: 'road', a: U('via2', .68), b: U('rad5', -.3), side: -1, sideOut: -1, hw: 5, via: sh([[-4, 36, 216], [0, 37, 266]]), e: 34, o: 34, road: 'wood' },
