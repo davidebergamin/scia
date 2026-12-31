@@ -18,3 +18,4 @@ COSMO chiuso (min 46).
 05:27: tutto chiuso. Collaudo finale coordinatore, poi beta e scia.
 05:35: online 5 giocatori ghiaccio OK (host uscito, classifica identica, 0 errori). Ora giri orizzontali, poi beta/scia.
 05:55: pacchetto definitivo; pubblico beta (repo v3b2) poi scia.
+05:45: v3 PUBBLICATA su scia (repo Artifacts v3b2, commit 80ad749, D1 scia). Prossimo: rifiniture v3.1 e rapporto.
