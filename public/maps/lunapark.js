@@ -116,7 +116,7 @@
     sunDir: [-.35, .55, .6], sunI: 1.9, hemiI: 1.9, sea: 'water', seaY: -16, wave: .5, fogNear: 190, fogFar: 1500, fogH: .2, fogY: -12,
     sky: { cloud: .35, stars: 1.4, ridge: 0 }, air: { n: 110, col: 0xffe0a0, size: .13, v: [.5, .5, .3], add: true },
     pts: P, road: 'cobble', start: { arch: false, stands: false },
-    width: [[0, 13], [u.viale, 14], [u.giostra, 15], [u.catena0, 11], [u.catena, 8.5], [u.cima, 9], [u.gobba, 11], [u.fondo, 10], [u.giro, 9], [u.vite0, 8.5], [u.vite1, 9], [u.specchi, 8.5], [u.specchi1, 8.5], [u.gioco, 12], [u.libri, 13], [u.orso, 11], [u.domino, 9], [u.gioco1, 11], [u.tiro, 13], [u.tiro1, 15], [u.flip, 21], [u.flip1 - .4, 22], [u.riva, 15], [u.soda, 17], [u.ruota, 19], [u.delta, 16], [u.isole, 17], [u.isole1, 17], [u.rapide, 12], [u.lift, 9], [u.top, 9.5], [u.botte, 11], [u.slide1, 11], [u.splash, 13], [u.soda1, 12], [u.cannone - .6, 9], [u.cannone, 8], [u.atterra, 14], [N - .01, 13]],
+    fermo: [[1.3, 2.5], [45.2, 50]], width: [[0, 13], [u.viale, 14], [u.giostra, 15], [u.catena0, 11], [u.catena, 8.5], [u.cima, 9], [u.gobba, 11], [u.fondo, 10], [u.giro, 9], [u.vite0, 8.5], [u.vite1, 9], [u.specchi, 8.5], [u.specchi1, 8.5], [u.gioco, 12], [u.libri, 13], [u.orso, 11], [u.domino, 9], [u.gioco1, 11], [u.tiro, 13], [u.tiro1, 15], [u.flip, 21], [u.flip1 - .4, 22], [u.riva, 15], [u.soda, 17], [u.ruota, 19], [u.delta, 16], [u.isole, 17], [u.isole1, 17], [u.rapide, 12], [u.lift, 9], [u.top, 9.5], [u.botte, 11], [u.slide1, 11], [u.splash, 13], [u.soda1, 12], [u.cannone - .6, 9], [u.cannone, 8], [u.atterra, 14], [N - .01, 13]],
     zones: [
       { k: 'conveyor', a: u.catena - .15, b: u.cima - .4, flow: 11 },
       { k: 'indoor', a: u.specchi, b: u.specchi1 + .3, h: 16, view: 230, m1: 60, hide: ['parco', 'ottovolante', 'binario', 'mezzanotte', 'tiro', 'ruota', 'flipper'] },
@@ -143,7 +143,7 @@
       { kind: 'road', a: 1.02, b: u.catena + .3, side: -1, sideOut: -1, secret: true, cover: 'painting', coverOut: false, coverC: 0x3a2aa0, coverC2: 0xff7a9a, hw: 4, e: 36, o: 34, via: [[27, 3.4, 128], [48, 3.6, 139], [70, 4.6, 144]], road: 'lpArena', zones: [{ k: 'mud', a: .1, b: .9 }] },
       /* 5 segreto: lo specchio sbagliato, si scende sotto la casa */
       { kind: 'road', a: u.specchi + .3, b: u.specchi1 + .2, side: -1, sideOut: 1, secret: true, cover: 'wall', hw: 4.5, e: 34, o: 34, via: [[54, 5.5, 404], [28, -2.6, 403], [-4, -3.4, 399], [-32, -3, 394], [-60, 3.4, 389]], road: 'lpScacchi', pads: [[.3, 0], [.47, 0], [.64, 0], [.8, 0]], atmo: { fog: 0x083a5a, near: 16, far: 190, light: .5, tint: 0x9ff0ff, hemi: 0x6ad0ff, sky: 0, hk: 0 } },
-      { kind: 'rail', a: u.cima + .25, b: u.tuffo + .1, side: -1, lift: 1.8 }
+      { kind: 'rail', a: u.cima + .25, b: u.tuffo + .1, side: -1, lift: 6, vite: [.3, .7, 3, 3.6] }
     ],
     /* segreto: dalla cabina gialla al cavo delle luminarie */
     nets: [{ a: u.soda + .45, b: u.top - .1, c: 0xffd23a, c2: 0xfff6d0, r: .22, lines: [{ secret: true, pts: [[u.soda + .45, 0, 12.2], [u.soda + .95, 0, 13], [u.ruota + .9, 5, 14], [u.delta + .7, -6, 15], [u.isole + .8, 7, 16], [u.isole1 + .6, 5, 16], [u.lift + .1, 8, 17], [u.lift1 + .2, 8, 14], [u.top - .1, 5, .8]] }] }],
@@ -160,7 +160,7 @@
       const uno = ms => { if (!ms || ms.length < 2) return ms; const n = ms.reduce((a, m) => a + m.count, 0), q = new C.THREE.InstancedMesh(ms[0].geometry, ms[0].material, n), M = new C.THREE.Matrix4(), K = new C.THREE.Color(1, 1, 1); let j = 0; for (const m of ms) { for (let i = 0; i < m.count; i++, j++) { m.getMatrixAt(i, M); q.setMatrixAt(j, M); if (ms.some(e => e.instanceColor)) { if (m.instanceColor) m.getColorAt(i, K); else K.set(0xffffff); q.setColorAt(j, K); } } m.parent.remove(m); } q.name = ms[0].name; q.renderOrder = ms[0].renderOrder; q.userData = { ...ms[0].userData }; q.computeBoundingSphere(); C.add(q); return [q]; };
       /* i segreti si aprono a tempo, senza sbarra: per il tendone si accende la luce sul palo, nello specchio sorge la luna */
       main.kids[4].open = (l, t) => t % 9 < 4.2; main.kids[5].open = (l, t) => t % 8 < 4.4; main.kids.find(k => k.net).open = (l, t) => (t + 1.5) % 20.8333 < 4.4;
-      const vicino = m => { if (m.userData.vic) return m; m.userData.vic = 1; const a = m.onBeforeCompile, k = m.customProgramCacheKey.call(m); m.onBeforeCompile = s => { a.call(m, s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{float cd=length(vW-cameraPosition);if(cd<8.&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))>smoothstep(3.,8.,cd))discard;}\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => k + 'vic'; return m; };
+      const vicino = m => { if (m.userData.vic) return m; m.userData.vic = 1; const a = m.onBeforeCompile, k = m.customProgramCacheKey.call(m); m.onBeforeCompile = s => { a.call(m, s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{float cd=length(vW-cameraPosition);if(cd<4.6)discard;}\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => k + 'vic'; return m; };
       vicino(C.mat('creature')); const vivo = (n, o) => { const a = LIFE.actor(C, n, o); vicino(a.mesh.material); return a; }, lt = (n, o) => ENV[n]({ lod: 1, ...o });
       const kids = main.kids, sp = (s, x, h) => C.pos(s, x, h);
       /* ---- terra: isola piatta, collina sotto la stanza dei giochi e il flipper ---- */

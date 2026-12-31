@@ -66,14 +66,14 @@
     /* 4 varco nel tunnel */
     { kind: 'road', a: U('t1', .35), b: U('t4', .1), side: -1, sideOut: -1, hw: 4, via: [[824 + DX, -20.5, -18]], e: 46, o: 40, secret: true, cover: 'ivy', coverC: 0x5fd08a, coverC2: 0x146a5a, pads: [[.36, 0], [.62, 0]], atmo: { fog: 0x2a9ac8, near: 24, far: 220, light: 1.25, hemi: 0xb8f0ff, hemiI: 1.9, sky: 0, hk: 0, cau: .3 } },
     /* 5 stelo d'arcobaleno nel giardino */
-    { kind: 'rail', a: U('par2', .1), b: U('par4', .3), side: 1, lift: 4 }
+    { kind: 'rail', a: U('par2', .1), b: U('par4', .3), side: 1, lift: 8, fuori: 12, vite: [.38, .64, 1, 4] }
   ];
   MAP({
     id: 'baia', name: 'Baia Corallo', sub: 'La marea decide la strada', blurb: 'Un\'onda gigante, un galeone, un tunnel di corallo e due voli sopra le isole', level: 1, laps: 3,
     music: { bpm: 132, root: 43, prog: [0, 5, 3, 7], minor: false, style: 'caraibi' },
     pal: { top: 0x1272d8, mid: 0x6fd0f8, hor: 0xffeccb, sun: 0xfff2c0, fog: 0xc2ecf4, road: '#e8c890', road2: '#d8b47a', line: '#ffffff', trim: 0xff5a4a, trim2: 0xfff6e6, body: 0x8a5e44, sea1: 0x62f4dc, sea2: 0x0a82c0, light: 0xfff0cc, hemi: 0xb8e6ff, ground: 0xcaa070, rim: 0xfff0c0 },
     sunDir: [.55, .52, .4], sea: 'water', seaY: 0, wave: 1, road: 'sand', sky: { cloud: 1.1 }, air: { n: 80, col: 0xffffff, size: .12, v: [1.5, .3, .6] },
-    pts, width: [[0, 11], [U('scesa'), 11], [U('sp1'), 17], [U('sp2'), 20], [U('sp3'), 20], [U('riva'), 16], [U('m1'), 15], [U('m2'), 14], [U('m5'), 13], [U('nave0', -.3), 10], [U('nave0'), 7.4], [U('nave2', .1), 7.4], [U('tuffo'), 11], [U('t2'), 9.5], [U('t4'), 11], [U('t6'), 9], [U('t7'), 8], [U('porta'), 6.4], [U('spi'), 6.2], [U('spiF'), 6.2], [U('balzo'), 6.5], [U('volo1'), 10], [U('port1'), 11], [U('par1'), 11], [U('par3'), 13], [U('par4'), 9], [U('par6'), 13], [U('port2'), 11], [U('att'), 13], [N, 11]],
+    pts, fermo: [[3.2, 6.5], [65.3, 67]], width: [[0, 11], [U('scesa'), 11], [U('sp1'), 17], [U('sp2'), 20], [U('sp3'), 20], [U('riva'), 16], [U('m1'), 15], [U('m2'), 14], [U('m5'), 13], [U('nave0', -.3), 10], [U('nave0'), 7.4], [U('nave2', .1), 7.4], [U('tuffo'), 11], [U('t2'), 9.5], [U('t4'), 11], [U('t6'), 9], [U('t7'), 8], [U('porta'), 6.4], [U('spi'), 6.2], [U('spiF'), 6.2], [U('balzo'), 6.5], [U('volo1'), 10], [U('port1'), 11], [U('par1'), 11], [U('par3'), 13], [U('par4'), 9], [U('par6'), 13], [U('port2'), 11], [U('att'), 13], [N, 11]],
     surf: [[U('att', -.2), U('scesa', .35), 'wood'], [U('nave0'), U('nave2', .2), 'wood'], [U('tuffo', .2), U('t7'), { road: 'slab', trim: 0x46f0dc, trim2: 0xfff0d8 }], [U('t7'), U('balzo', .4), 'cobble'], [U('port1'), U('port2', .2), { road: 'moss', trim: 0xffd76a, trim2: 0xfff4ff, curb: { h: .5, n: 5, g: .5 } }]],
     pipe: [[ONDA[0], ONDA[1], { side: 1, h: OH }]],
     flow: [[U('spi'), U('spiF'), .84], [U('t1'), U('t4'), 1.1]],

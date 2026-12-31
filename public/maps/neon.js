@@ -1,12 +1,12 @@
 (() => {
 /* Metropoli Zero: un giro in verticale dentro una città che non ha un piano terra.
    Ritmo: 172 bpm (drum & bass). La battuta uno parte al "Via!", cioè al tempo di gara 0: i ponti si calcolano da lì. */
-const BAR = 2 * 240 / 172, OFF = 0, CI = 0x29f0ff, MA = 0xff3d9a, AM = 0xffb03a, RO = 0xff4a3a;
+const BAR = 3 * 240 / 172 * .72, OFF = 0, CI = 0x29f0ff, MA = 0xff3d9a, AM = 0xffb03a, RO = 0xff4a3a;
 /* Numerazione: la mappa è scritta con gli indici della prima stesura. nu() li porta sulla spline di oggi, dove ci sono
    i 13 punti del canale (dopo il 29) e i 9 del volo (dopo il 50). Un indice >= 100 è già nuovo (131.5 = punto 31,5). */
 const CA_ = 13, FL_ = 9, nu = u => u >= 100 ? u - 100 : u < 29.25 ? u : u < 50.75 ? u + CA_ : u + CA_ + FL_;
 const rinumera = d => { const p1 = q => [nu(q[0]), ...q.slice(1)], p2 = q => [nu(q[0]), nu(q[1]), ...q.slice(2)]; for (const k of ['width', 'pads', 'shots', 'gaps']) d[k] = d[k].map(p1); for (const k of ['surf', 'flow']) d[k] = d[k].map(p2); d.boxes = d.boxes.map(nu); for (const q of d.ramps) q.u = nu(q.u);
-  for (const l of [d.zones, d.kids, d.nets]) for (const q of l) { q.a = nu(q.a); q.b = nu(q.b); if (q.rings) q.rings = q.rings.map(p1); if (q.ups) q.ups = q.ups.map(p1); if (q.lines) for (const n of q.lines) n.pts = n.pts.map(p1); } return d; };
+  for (const l of [d.zones, d.kids, d.nets]) for (const q of l) { q.a = nu(q.a); q.b = nu(q.b); if (q.rings) q.rings = q.rings.map(p1); if (q.ups) q.ups = q.ups.map(p1); if (q.lines) for (const n of q.lines) if (n.pts) n.pts = n.pts.map(p1); } return d; };
 /* fase dei ponti in cambi di lato: uno ogni 2 battute (2,79 s), uno ogni battuta all'ultimo giro. Tl = istante in cui comincia
    l'ultimo giro: da lì la musica corre del 7% (con 0,12 s già in coda), e i ponti con lei */
 const beatK = (t, Tl) => { if (Tl == null || t < Tl) return (t + OFF) / BAR; const T = Tl + .12; return ((Math.min(t, T) + OFF) / BAR + Math.max(0, t - T) * 1.07 / BAR) * 2; };
@@ -85,7 +85,7 @@ MAP(rinumera({
   sunDir: [-.35, .28, .85], sunI: 1.7, hemiI: 1.5, sea: 'grid', seaY: -70, fogNear: 110, fogFar: 950, fogH: .9, fogY: -4,
   road: 'asphalt', gloss: .5,
   pts: [[0, 200, 0], [0, 200, 55], [0, 198, 92], [0, 178, 108], [0, 120, 114], [0, 60, 120], [0, 22, 138], [0, 9, 175], [0, 7, 235], [20, 3, 298], [78, -5, 336], [143, -13, 324], [190, -16, 275], [205, -16, 205], [205, -16, 120], [203, -16, 45], [188, -15, -20], [212, -12, -80], [232, -6, -135], [214, 1, -190], [165, 5, -216], [122, 5, -200], [112, 5, -150], [82, 6, -118], [48, 6, -145], [36, 8, -196], [-6, 10, -228], [-75, 15, -238], [-145, 21, -224], [-212, 20, -256], [-296, 13, -274], [-382, 12, -262], [-440, 12, -216], [-462, 12, -142], [-446, 12, -68], [-392, 12, -20], [-334, 12, -38], [-308, 12, -98], [-306, 12, -160], [-297, 12, -190], [-272, 12, -203], [-247, 13.5, -190], [-238, 16.5, -160], [-235, 25, -118], [-238, 30, -62], [-238, 48, -26], [-238, 84, -18], [-238, 118, -10], [-238, 136, 26], [-236, 139, 80], [-259, 142, 135], [-314, 146, 158], [-369, 150, 135], [-392, 153, 80], [-369, 156, 25], [-314, 158, 2], [-240, 160, -2], [-180, 161, -28], [-153, 163, -90], [-140, 167, -180], [-128, 171, -290], [-100, 175, -362], [-50, 179, -392], [10, 184, -402], [82, 187, -418], [156, 190, -452], [194, 194, -520], [174, 199, -594], [102, 204, -640], [24, 209, -616], [-12, 214, -552], [-8, 217, -462], [-2, 209, -372], [0, 195, -285], [0, 196, -170], [0, 200, -80]],
-  width: [[0, 14], [1.6, 13], [7, 15], [8.6, 15], [9.7, 11], [11.5, 10], [12.8, 12.5], [15.4, 12.5], [16.6, 9.5], [18.6, 9], [19.7, 8], [20.7, 6], [25.3, 5.8], [26, 8.5], [29.2, 10], [130, 13], [132, 11], [133, 15], [135, 12], [136, 10], [137.4, 15], [139, 12], [141.2, 10], [30.8, 8.5], [36, 11], [37, 13], [41.6, 13], [43.4, 11], [44.9, 7.6], [47.3, 7.6], [48.6, 10], [51, 11], [53, 14]],
+  fermo: [[51.2, 53.1]], width: [[0, 14], [1.6, 13], [7, 15], [8.6, 15], [9.7, 11], [11.5, 10], [12.8, 12.5], [15.4, 12.5], [16.6, 9.5], [18.6, 9], [19.7, 8], [20.7, 6], [25.3, 5.8], [26, 8.5], [29.2, 10], [130, 13], [132, 11], [133, 15], [135, 12], [136, 10], [137.4, 15], [139, 12], [141.2, 10], [30.8, 8.5], [36, 11], [37, 13], [41.6, 13], [43.4, 11], [44.9, 7.6], [47.3, 7.6], [48.6, 10], [51, 11], [53, 14]],
   surf: [[50.4, 1.75, { road: 'nz_tetto', curb: { h: .55, n: 6, g: .7 }, trim: 0xffb82e, trim2: 0x3a3f5a }], [1.75, 6.95, { road: 'nz_facciata', curb: { h: .4, n: 9, g: 1 }, trim: CI, trim2: 0x2a6ac0 }], [9.95, 17.4, { road: 'nz_metro', curb: { h: .5, n: 6, g: .5 }, trim: 0xff7a2a, trim2: 0xe8ece8 }], [17.4, 19.5, { road: 'asphalt', trim: AM, trim2: 0xff5a3a }], [19.5, 26.5, { road: 'nz_mercato', curb: { h: .5, n: 3, g: .35 }, trim: 0xff5a3a, trim2: 0xffc060 }], [28.8, 129.4, 'steel'], [141.2, 31.4, 'steel'], [35.4, 44.95, { road: 'nz_auto', curb: { h: .8, n: 5, g: .6 }, trim: 0xff8a2a, trim2: 0x4a4e6a }], [44.95, 47.9, 'steel'], [47.9, 50.4, { road: 'nz_giardino', curb: { h: .5, n: 5, g: .5 }, trim: 0x8affc8, trim2: 0xff9ac8 }]],
   flow: [[21.6, 25, .93], [2.5, 6.5, 1.1]],
   zones: [
@@ -100,7 +100,7 @@ MAP(rinumera({
     { k: 'atmo', a: 35.6, b: 44.2, fog: 0x3a2358, tint: 0xffc890, hemi: 0x9a84d8, ground: 0xa0563a },
     { k: 'atmo', a: 44.2, b: 47.9, fog: 0x24185a, tint: 0xd8c8ff, hemi: 0x8a80ff, ground: 0x7a2a90 },
     { k: 'atmo', a: 47.9, b: 51, fog: 0x1c4458, tint: 0xffd8ec, hemi: 0x8ad8d0, ground: 0x4a8a78 },
-    { k: 'railnet', a: 26.6, b: 28.9, w: 34 },
+    { k: 'railnet', a: 26.6, b: 28.9, w: 56 },
     { k: 'drop', a: 31.3, b: 35.5, w: 17, top: 9 },
     { k: 'water', a: 129.35, b: 141.3, fluid: 'acqua', amp: 1.15, slope: true, flow: 4, wide: 5, c: 0x2f6ad0, c2: 0x0d1252, foam: 0xa8d8ff, buoys: false },
     /* il volo: giù dal giardino, sopra e sotto le passerelle, fra taxi e insegne, scavalco dei ciliegi e atterraggio sul tetto della Torre Zero */
@@ -117,9 +117,10 @@ MAP(rinumera({
     { kind: 'road', a: 19.75, b: 26.45, side: 1, sideOut: 1, hw: 4, secret: true, cover: 'planks', coverH: 4, coverOut: false, road: 'nz_mercato', e: 40, o: 40, via: [[92, 5, -243], [50, 7, -246]] }
   ],
   nets: [{ a: 26.6, b: 28.9, c: 0xffe14d, c2: 0xff7a2a, r: .26, lines: [
-    { pts: [[26.5, 0, .6], [27.1, 1, 2], [27.8, -2, 1.5], [28.4, 2, 3], [28.95, 0, .8]] },
-    { pts: [[26.5, -5.5, .6], [27, -10, 5], [27.7, -11, 7.5], [28.4, -5, 5], [28.95, -5, .8]] },
-    { pts: [[26.5, 5.5, .6], [27, 9, -2], [27.6, 7, -4], [28.3, 10, 0], [28.95, 5, .8]] }] }],
+    /* 1 slalom fra i palazzi · 2 su fino ai tetti · 3 tuffo nel tunnel di luce */
+    { fr: [[-.04, 0, .6], [.3, -11, 6], [.66, 11, 9], [1.02, 0, .8]], vite: [.36, .64, 1, 4] },
+    { fr: [[-.04, -5.5, .6], [.42, -25, 17], [.64, -23, 21], [1.02, -5, .8]] },
+    { fr: [[-.04, 5.5, .6], [.38, 21, -9], [.64, 23, -12], [1.02, 5, .8]], gal: ['luce', .22, .8, 7] }] }],
   pads: [[.6, 0], [7.4, 0]], boxes: [1.2, 8, 12.5, 18.2, 22.3, 131.6, 136.5, 30.3, 38, 49.5],
   shots: [[2.55, 24, 10, 0, -52, 74], [22.2, 1, 6, 6, 4, 70], [45.15, 5, 7, 4, -14, 70], [13.15, -2, 3.6, 170, 3, 72]],
   mech: MECH, *build(C0) { MECH.bind(C0.track);

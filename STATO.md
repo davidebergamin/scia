@@ -32,3 +32,4 @@ COSMO chiuso (min 46).
 12:20 UTC: SOLIDITA' motore chiusa. Due agenti mappe: CHIAREZZA (neon miniera cosmo ghiaccio), SOLIDO2 (lunapark castello baia giungla). Alla fine: node tools/spazio.js obbligatorio.
 12:36 UTC: MENU chiuso (tap.js a touchend, ecc). Restano AVATAR, CHIAREZZA, SOLIDO2.
 AVATAR e CHIAREZZA chiusi; resta SOLIDO2.
+31/12 v3.1.2, comprende il ramo v311 (da un'altra chat, partendo da 506e19b): posizioni online coerenti (classifica() unica, tempi su orologio comune), CF/urti contro il guidato, orologio del mondo wc() a 0,72, rail: vite()/fuori/gal/fr, HUD velocità in alto, mare/valanga, icona nuova. CHI LAVORA SULLA v3.2: unire main PRIMA di pubblicare, altrimenti queste correzioni spariscono.
