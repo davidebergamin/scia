@@ -31,3 +31,4 @@ COSMO chiuso (min 46).
 11:35 UTC: agente CHIAREZZA su maps/. In corso anche avatar, QA menu, solidità.
 12:20 UTC: SOLIDITA' motore chiusa. Due agenti mappe: CHIAREZZA (neon miniera cosmo ghiaccio), SOLIDO2 (lunapark castello baia giungla). Alla fine: node tools/spazio.js obbligatorio.
 12:36 UTC: MENU chiuso (tap.js a touchend, ecc). Restano AVATAR, CHIAREZZA, SOLIDO2.
+AVATAR e CHIAREZZA chiusi; resta SOLIDO2.

@@ -56,23 +56,33 @@
   Object.assign(ROADS, { lpViale: viale, lpBinario: binario, lpScacchi: scacchi, lpLegno: legno, lpTavolo: tavolo, lpFilo: filo2, lpArena: arena });
   /* apre i muri dove passa una strada figlia: toglie solo i triangoli (e le copie) che cadono nel volume in cui si guida */
   const varco = (C, re, o = {}) => {
-    const T = C.THREE, root = C.section('varchi', 0, .01, () => { }).parent, CE = 7, H = new Map(), lo = o.lo || .16, hi = o.hi || 5.4, mar = o.mar == null ? .35 : o.mar, key = (x, z) => Math.floor(x / CE) * 73856 + Math.floor(z / CE), d = new T.Vector3();
-    for (const p of o.main ? [C.main, ...C.main.kids] : C.main.kids) { if (p.kind === 'rail' || o.k && !o.k.includes(C.main.kids.indexOf(p))) continue; for (let i = 0; i < p.N; i++) { const s = i * p.ds; if (p.zoneAt(s, 'glide') || p.zoneAt(s, 'drop')) continue; const w = p.hwAt(s) + mar, q = [p, i, w], P = p.P[i], n = Math.ceil((w + 2) / CE), a = Math.floor(P.x / CE), b = Math.floor(P.z / CE); for (let x = -n; x <= n; x++) for (let z = -n; z <= n; z++) { const k = (a + x) * 73856 + b + z; let l = H.get(k); if (!l) H.set(k, l = []); l.push(q); } } }
-    const dentro = v => { const l = H.get(key(v.x, v.z)); if (l) for (const [p, i, w] of l) { d.subVectors(v, p.P[i]); if (Math.abs(d.dot(p.T[i])) > p.ds * .75) continue; const h = d.dot(p.U[i]); if (h > lo && h < hi && Math.abs(d.dot(p.R[i])) < w) return true; } return false; };
+    const T = C.THREE, root = C.section('varchi', 0, .01, () => { }).parent, CE = 7, H = new Map(), lo = o.lo || .16, hi = o.hi || 5.4, mar = o.mar == null ? .35 : o.mar;
+    for (const p of o.main ? [C.main, ...C.main.kids] : C.main.kids) { if (p.kind === 'rail') continue; const st = Math.max(1, Math.round(2 / p.ds)); for (let i = 0; i < p.N; i += st) { const s = i * p.ds; if (p.zoneAt(s, 'glide') || p.zoneAt(s, 'drop')) continue; const w = p.hwAt(s) + mar, P = p.P[i], t = p.T[i], r = p.R[i], u = p.U[i], q = [P.x, P.y, P.z, t.x, t.y, t.z, r.x, r.y, r.z, u.x, u.y, u.z, w, st * p.ds * .6], e = w + 1; for (let x = Math.floor((P.x - e) / CE); x <= Math.floor((P.x + e) / CE); x++) for (let z = Math.floor((P.z - e) / CE); z <= Math.floor((P.z + e) / CE); z++) { const k = x * 73856 + z; let l = H.get(k); if (!l) { H.set(k, l = []); l.a = 1e9; l.b = -1e9; } l.push(q); l.a = Math.min(l.a, P.y - 5); l.b = Math.max(l.b, P.y + hi + 5); } } }
+    const dentro = (x, y, z) => { const l = H.get(Math.floor(x / CE) * 73856 + Math.floor(z / CE)); if (!l || y < l.a || y > l.b) return false; for (let i = 0; i < l.length; i++) { const q = l[i], a = x - q[0], b = y - q[1], c = z - q[2]; if (Math.abs(a * q[3] + b * q[4] + c * q[5]) > q[13]) continue; const h = a * q[9] + b * q[10] + c * q[11]; if (h > lo && h < hi && Math.abs(a * q[6] + b * q[7] + c * q[8]) < q[12]) return true; } return false; };
+    /* false = il triangolo sta tutto fuori dal volume */
+    const min = Math.min, max = Math.max, tocca3 = (W, a, b, c) => {
+      const x0 = Math.floor(min(W[a], W[b], W[c]) / CE), x1 = Math.floor(max(W[a], W[b], W[c]) / CE), z0 = Math.floor(min(W[a + 2], W[b + 2], W[c + 2]) / CE), z1 = Math.floor(max(W[a + 2], W[b + 2], W[c + 2]) / CE), y0 = min(W[a + 1], W[b + 1], W[c + 1]), y1 = max(W[a + 1], W[b + 1], W[c + 1]);
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const l = H.get(x * 73856 + z); if (!l || y1 < l.a || y0 > l.b) continue; for (let i = 0; i < l.length; i++) { const q = l[i]; let f = 63; for (const v of [a, b, c]) { const X = W[v] - q[0], Y = W[v + 1] - q[1], Z = W[v + 2] - q[2], t = X * q[3] + Y * q[4] + Z * q[5], r = X * q[6] + Y * q[7] + Z * q[8], h = X * q[9] + Y * q[10] + Z * q[11]; f &= (r > q[12] ? 1 : 0) | (r < -q[12] ? 2 : 0) | (h < lo ? 4 : 0) | (h > hi ? 8 : 0) | (t > q[13] ? 16 : 0) | (t < -q[13] ? 32 : 0); if (!f) return true; } } } return false; };
+    const Z = [], spezza = (W, a, b, c) => { if (!tocca3(W, a, b, c)) return false; const d = (p, q) => (W[p] - W[q]) ** 2 + (W[p + 1] - W[q + 1]) ** 2 + (W[p + 2] - W[q + 2]) ** 2, e = d(a, b), f = d(b, c), h = d(c, a), m = max(e, f, h); if (m < 1) return true; const [x, y, z] = m === e ? [a, b, c] : m === f ? [b, c, a] : [c, a, b], n = W.length; W.push((W[x] + W[y]) / 2, (W[x + 1] + W[y + 1]) / 2, (W[x + 2] + W[y + 2]) / 2); return spezza(W, x, n, z) || spezza(W, n, y, z); };
     root.updateMatrixWorld(true); const M = new T.Matrix4(), I = new T.Matrix4(), v = new T.Vector3();
     root.traverse(m => {
-      if (!m.isMesh || !re.test(m.name) || m.userData.lod || m.userData.actor || m.userData.dyn) return; const g = m.geometry, A = g.attributes, pos = A.position;
-      if (m.isInstancedMesh) { for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, I); M.multiplyMatrices(m.matrixWorld, I); let x = false; for (let j = 0; j < pos.count && !x; j++) x = dentro(v.fromBufferAttribute(pos, j).applyMatrix4(M)); if (!x) continue; const e = --m.count; if (i < e) { m.getMatrixAt(e, I); m.setMatrixAt(i, I); if (m.instanceColor) for (let c = 0; c < 3; c++) m.instanceColor.array[i * 3 + c] = m.instanceColor.array[e * 3 + c]; } i--; } return; }
-      const ix = g.index ? g.index.array : Array.from({ length: pos.count }, (_, i) => i), nm = Object.keys(A), out = {}, ni = []; for (const k of nm) out[k] = Array.from(A[k].array); let n = pos.count, tocca = 0; const w = i => { const q = out.position; return v.set(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]).applyMatrix4(m.matrixWorld).clone(); };
-      const mez = (a, b) => { for (const k of nm) { const z = A[k].itemSize, q = out[k]; for (let c = 0; c < z; c++) q.push((q[a * z + c] + q[b * z + c]) / 2); } return n++; }, cen = new T.Vector3();
-      const vicino = (a, b, c, r) => { cen.copy(a).add(b).add(c).multiplyScalar(1 / 3); const x = Math.ceil(r / CE); for (let i = -x; i <= x; i++) for (let j = -x; j <= x; j++) if (H.has((Math.floor(cen.x / CE) + i) * 73856 + Math.floor(cen.z / CE) + j)) return true; return false; };
-      const va = (a, b, c, l) => { const A1 = w(a), B1 = w(b), C1 = w(c), e = [A1.distanceTo(B1), B1.distanceTo(C1), C1.distanceTo(A1)], mx = Math.max(...e); if (!vicino(A1, B1, C1, mx)) { l.push(a, b, c); return 0; } if (mx < 1.3) { cen.copy(A1).add(B1).add(C1).multiplyScalar(1 / 3); if (dentro(cen) || dentro(A1) || dentro(B1) || dentro(C1)) return 1; l.push(a, b, c); return 0; } const j = e.indexOf(mx), [x, y, z] = j === 0 ? [a, b, c] : j === 1 ? [b, c, a] : [c, a, b], h = mez(x, y); return va(x, h, z, l) + va(h, y, z, l); };
-      for (let i = 0; i < ix.length; i += 3) { const n0 = n, l = []; if (va(ix[i], ix[i + 1], ix[i + 2], l)) { tocca++; ni.push(...l); } else { for (const k of nm) out[k].length = n0 * A[k].itemSize; n = n0; ni.push(ix[i], ix[i + 1], ix[i + 2]); } }
-      if (!tocca) return; const q = new T.BufferGeometry(); for (const k of nm) q.setAttribute(k, new T.BufferAttribute(new A[k].array.constructor(out[k]), A[k].itemSize, A[k].normalized)); q.setIndex(ni); q.computeBoundingSphere(); m.geometry = q;
+      if (!m.isMesh || !re.test(m.name) || m.userData.lod || m.userData.actor || m.userData.dyn) return; const g = m.geometry, A = g.attributes, pos = A.position; if (!g.boundingSphere) g.computeBoundingSphere();
+      if (m.isInstancedMesh) { for (let i = 0; i < m.count; i++) {
+        m.getMatrixAt(i, I); M.multiplyMatrices(m.matrixWorld, I); v.copy(g.boundingSphere.center).applyMatrix4(M); const ry = g.boundingSphere.radius * M.getMaxScaleOnAxis(), r = Math.ceil(ry / CE), ax = Math.floor(v.x / CE), az = Math.floor(v.z / CE); let x = false; for (let p = -r; p <= r && !x; p++) for (let q = -r; q <= r; q++) { const l = H.get((ax + p) * 73856 + az + q); if (l && v.y + ry > l.a && v.y - ry < l.b) { x = true; break; } } if (!x) continue;
+        x = false; for (let j = 0; j < pos.count && !x; j++) { v.fromBufferAttribute(pos, j).applyMatrix4(M); v.toArray(Z, j * 3); x = dentro(v.x, v.y, v.z); } if (!x) { Z.length = pos.count * 3; const gi = g.index, m0 = (gi ? gi.count : pos.count), G = j => (gi ? gi.getX(j) : j) * 3; for (let j = 0; j < m0 && !x; j += 3) x = spezza(Z, G(j), G(j + 1), G(j + 2)); } if (!x) continue;
+        const e = --m.count; if (i < e) { m.getMatrixAt(e, I); m.setMatrixAt(i, I); if (m.instanceColor) for (let c = 0; c < 3; c++) m.instanceColor.array[i * 3 + c] = m.instanceColor.array[e * 3 + c]; } i--; } return; }
+      const ix = g.index ? g.index.array : Array.from({ length: pos.count }, (_, i) => i), W = new Array(pos.count * 3); for (let i = 0; i < pos.count; i++) v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).toArray(W, i * 3);
+      const nm = Object.keys(A), ex = {}, ni = [], n0 = pos.count; for (const k of nm) ex[k] = []; let n = n0, tolti = 0;
+      const val = (k, i, c) => i < n0 ? A[k].array[i * A[k].itemSize + c] : ex[k][(i - n0) * A[k].itemSize + c], mez = (a, b) => { for (const k of nm) for (let c = 0; c < A[k].itemSize; c++) ex[k].push((val(k, a, c) + val(k, b, c)) / 2); for (let c = 0; c < 3; c++) W.push((W[a * 3 + c] + W[b * 3 + c]) / 2); return n++; }, D = (a, b) => (W[a * 3] - W[b * 3]) ** 2 + (W[a * 3 + 1] - W[b * 3 + 1]) ** 2 + (W[a * 3 + 2] - W[b * 3 + 2]) ** 2;
+      const va = (a, b, c) => { if (!tocca3(W, a * 3, b * 3, c * 3)) { ni.push(a, b, c); return; } const e = D(a, b), f = D(b, c), h = D(c, a), mx = max(e, f, h); if (mx < 1.7) { tolti++; return; } const [x, y, z] = mx === e ? [a, b, c] : mx === f ? [b, c, a] : [c, a, b], q = mez(x, y); va(x, q, z); va(q, y, z); };
+      for (let i = 0; i < ix.length; i += 3) va(ix[i], ix[i + 1], ix[i + 2]);
+      if (!tolti) return; const q = new T.BufferGeometry(); for (const k of nm) { const a = new A[k].array.constructor(n * A[k].itemSize); a.set(A[k].array); a.set(ex[k], n0 * A[k].itemSize); q.setAttribute(k, new T.BufferAttribute(a, A[k].itemSize, A[k].normalized)); } q.setIndex(ni); q.computeBoundingSphere(); m.geometry = q;
     });
   };
+  /* i portali restano leggibili: via l'alone additivo che sbianca lo schermo */
+  const spegniAloni = C => { let k = 0; C.onUpdate(() => { if (k) return; k = 1; const L = []; C.world.group.traverse(m => { if (m.name === 'velo' && m.parent) { const c = m.parent.children, n = c[c.indexOf(m) + 1]; if (n && n.name === 'aloni') L.push(n); } }); for (const n of L) n.parent.remove(n); }); };
   /* scia di frecce sospese che unisce gli anelli del volo: dice sempre dove andare */
-  const guida = (C, l, st, c, name) => { const g = new C.Geo(); for (const s of [-1, 1]) g.add(C.gB(.55, .22, 2.3), c, { t: [s * .75, 0, 0], r: [0, s * .72, 0], glow: 1.3 }); const o = []; for (let i = 0; i < l.length - 1; i++) { const [a, x, h] = l[i], [b, x2, h2] = l[i + 1], n = Math.max(1, Math.round((b - a) / st)); for (let j = 1; j < n; j++) { const k = j / n, q = k * k * (3 - 2 * k); o.push({ m: C.frame(a + (b - a) * k, x + (x2 - x) * q, h + (h2 - h) * q, { rx: .55, sc: 1.15 }) }); } } return C.inst(g, o, { name, pass: 1, far: 260, cell: 900 }); };
+  const guida = (C, l, st, c, name) => { const g = new C.Geo(); for (const s of [-1, 1]) g.add(C.gB(.55, .22, 2.3), c, { t: [s * .75, 0, 0], r: [0, s * .72, 0], glow: 1.3 }); const o = []; for (let i = 0; i < l.length - 1; i++) { const [a, x, h] = l[i], [b, x2, h2] = l[i + 1], n = Math.max(1, Math.round((b - a) / st)); for (let j = 1; j < n; j++) { const k = j / n, q = k * k * (3 - 2 * k); o.push({ m: C.frame(a + (b - a) * k, x + (x2 - x) * q, h + (h2 - h) * q, { rx: .55, sc: .72 }) }); } } return C.inst(g, o, { name, pass: 1, far: 260, cell: 900 }); };
   /* ---- meccanica: flipper con punteggio, tre bersagli, palette, cannone, cabina gialla ---- */
   const LP = { H: [], s: {}, me: { pt: 0, m: 0, t: -9 }, T: [], F: [], tr: null };
   const TGT = [[u.flip + .95, -16], [u.flip + 1.6, 16], [u.flip + 2.3, -16]], PAL = [[u.flip1 - .62, -1], [u.flip1 - .62, 1], [u.flip1 + .12, -1], [u.flip1 + .12, 1]], PER = 2.6;
@@ -110,7 +120,7 @@
     zones: [
       { k: 'conveyor', a: u.catena - .15, b: u.cima - .4, flow: 11 },
       { k: 'indoor', a: u.specchi, b: u.specchi1 + .3, h: 16, view: 230, m1: 60, hide: ['parco', 'ottovolante', 'binario', 'mezzanotte', 'tiro', 'ruota', 'flipper'] },
-      { k: 'dim', a: u.gioco, b: u.gioco1 + .25, dim: 'giocattoli' },
+      { k: 'dim', a: u.gioco, b: u.gioco1 + .25, dim: 'giocattoli', look: { bloom: .5, th: 1.4, flare: 0 } },
       { k: 'lowgrav', a: u.gioco, b: u.gioco1 + .25, g: .6 },
       { k: 'water', fluid: 'soda', a: u.riva + .35, b: u.soda1 + .05, amp: 1.05, slope: true, wide: 24, c: 0xe0589e, c2: 0x8f1f74, foam: 0xf0a0cc, mesh: false, look: { bloom: .45, th: 1.5, flare: 0 }, buoys: false },
       { k: 'atmo', a: u.lift, b: u.soda1, sky: 1, view: 1e6, m0: -1, m1: -1, hide: ['stormo', 'volo da pilotare', 'dirigibile', 'mare acceso', 'luna', 'torri', 'girandola'] },
@@ -219,7 +229,7 @@
       const cerchi = (a, b, st, h = 1) => { const o = []; for (let s = S(a); s < S(b); s += st) if (!kids.some(k => k.join && (s > k.s0 - 6 && s < k.s0 + 48 || s > k.s1 - 48 && s < k.s1 + 6))) o.push({ m: C.frame(s, 0, 0, { sc: [main.hwAt(s) + 3, 11 * h, 1] }) }); return o; };
       C.section('ottovolante', u.catena0, u.vite1 + 1, 700, () => { C.inst(XM, [...pili(u.catena0 + .5, u.fondo + .3, 19), ...pili(u.vite0 - .4, u.vite1 + 1, 21)], { name: 'tralicci', cell: 260, far: 760 }); });
       C.section('binario', u.catena0, u.vite1 + 1, 330, () => {
-        C.inst(cerchio, [...cerchi(u.catena, u.cima - .1, 25), ...cerchi(u.tuffo - .6, u.fondo + .4, 27), ...cerchi(u.vite0 + .1, u.vite1 - .3, 15)], { name: 'cerchi', cell: 300 });
+        C.inst(cerchio, [...cerchi(u.catena, u.cima - .1, 25), ...cerchi(u.tuffo - .6, u.fondo + .4, 27), ...cerchi(u.vite0 + .1, u.vite1 - .3, 15)], { name: 'cerchi', cell: 300, pass: 1 });
         const fr = G().add(star(1, .45, .3), GO, { glow: .7 }).add(gT(1.35, .12, 5, 18), 0xffffff, { glow: 1 }).build();
         C.inst(fr, pc(u.cima + .4, u.tuffo + .3, 13, 5.5, { side: -1, h: 3.4, rad: .5, sc: 1.3 }), { name: 'stelle', cell: 300 });
         const cr = G(); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; cr.add(gB(2.7, .7, 1.1), i % 2 ? CR : MA, { t: [Math.sin(a) * 17.6, 15 - Math.cos(a) * 17.6, 0], r: [0, 0, a] }); bulb(cr, Math.sin(a) * 18.4, 15 - Math.cos(a) * 18.4, 0, i % 2 ? 0xffe49a : 0x8af0ff, .4, 1.6); } for (const s of [-1, 1]) for (const z of [-1, 1]) cr.add(sweep([[s * 26, -7, z * 9], [s * 19, 15, z * 2], [s * 8, 32.4, 0]], .6, 6), VI);
@@ -383,7 +393,7 @@
         fascia(rR, rE + 8, 9, h => [[-h - 3.4, -3.5, 0x7a3a9a], [h + 3.4, -3.5, 0x7a3a9a]], 'sponde', 0, gS2);
         const pl = []; for (let e = rR + 16; e < rE - 40; e += 21) { main.at(e, FF); const y1 = FF.p.y - 3.8, w = main.hwAt(e) + 1, ry = Math.atan2(-FF.t.x, -FF.t.z); for (let y = y1; y > -17; y -= 8) pl.push(C.q(FF.p.x, y - 8, FF.p.z, [w * (1 + (y1 - y) * .006), 1, 1.6], ry)); } uno(C.inst(XM, pl, { name: 'tralicci del canale', cell: 2000, far: 700 }));
         const lp = G().add(gC(.18, .22, 5, 6), CR, { t: [0, 2.5, 0] }).add(gT(.9, .2, 5, 10, PI), MA, { t: [0, 5, .9], r: [0, PI / 2, 0] }).add(gS(.55, 8, 6), 0xffffff, { t: [0, 4.7, 1.8], glow: 1.7 }); uno(C.inst(lp, C.along(u.rapide - .4, u.splash, 13, { x: 2.8, h: 2.1, face: 'road', rad: 0 }).map(q => ({ m: q.m })), { name: 'bastoncini', cell: 2000, far: 300, pass: 1 }));
-        C.inst(cerchio, [...[0, 1, 2, 3, 4].map(i => S(u.lift + .1) + i * 24), ...[0, 1, 2].map(i => S(u.slide - .1) + i * 26)].map(e => ({ m: C.frame(e, 0, 0, { sc: [main.hwAt(e) + 3.4, 11, 1] }) })), { name: 'cerchi', cell: 2000 });
+        C.inst(cerchio, [...[0, 1, 2, 3, 4].map(i => S(u.lift + .1) + i * 24), ...[0, 1, 2].map(i => S(u.slide - .1) + i * 26)].map(e => ({ m: C.frame(e, 0, 0, { sc: [main.hwAt(e) + 3.4, 11, 1] }) })), { name: 'cerchi', cell: 2000, pass: 1 });
       });
       /* tronchi con equipaggio: vanno nel tuo verso, più piano */
       C.section('tronchi', u.isole1, u.tubo, 300, () => {
@@ -432,7 +442,7 @@
         C.inst(di, [C.q(0, -1, -232, 1, 0), C.q(0, -.5, -200, .62, 1)], { name: 'bersaglio', pass: 1, cell: 900, far: 500 });
         const ba = lib('balloon', { r: 4.4, c: MA, c2: CR }), b2 = lib('balloon', { r: 4.4, c: 0x8a4ae0, c2: GO }), LB = C.scatter({ n: 30, a: u.bum, b: u.atterra - .4, r: [8, 54], rad: 6, h: 13, y: (x, z, y) => y - 24 + rnd() * 40, gap: 28 }); for (const [g, k] of [[ba, 0], [b2, 1]]) uno(C.inst(g, LB.filter((_, i) => i % 2 === k), { mat: 'bob', name: 'mongolfiere' }));
         /* ostacoli veri del volo: mongolfiere nella corsia, sbarre di luci da passare sopra o sotto, torri da aggirare, dirigibile, stormo */
-        guida(C, [[S(u.cannone + .5), 0, 9], ...main.rings.map(r => [r.s, r.x, r.h])], 13, 0xffe04a, 'frecce del volo');
+        C.section('frecce', u.cannone, u.atterra, 60, () => guida(C, [[S(u.cannone + .5), 0, 9], ...main.rings.map(r => [r.s, r.x, r.h])], 13, 0xffe04a, 'frecce del volo'));
         const nul = G().add(gB(.01, .01, .01), VI);
         C.section('volo da pilotare', u.bum, u.sopra + .6, 300, () => {
           const MB = [[u.bum + .7, 9, 5], [u.bum + 1.35, -4, 11], [u.alto + .2, -7, 6], [u.luna + .4, 9, 9], [u.gira - .65, -7, 14], [u.sopra - .05, 7, 9]], gm = lib('balloon', { r: 4.2, c: GO, c2: MA });
@@ -473,6 +483,7 @@
         const Lp = spots(80, .8, 11, 11); uno(C.inst(palo, Lp.concat(FL).map(q => C.q(q.x, q.y, q.z, .9, rnd() * 6)), { name: 'pali', far: 420, cell: 900 })); uno(C.glow([...Lp.concat(FL).map(q => ({ p: [q.x, q.y + 9, q.z], r: 5, c: 0xffb860 }))], .5));
         folla(spots(56, .7, 4, 3).concat(FP).map(q => C.q(q.x, q.y, q.z, 1.05, rnd() * 6)), 'folla');
       });
+      spegniAloni(C);
       varco(C, /^(sala|tendone|facciata|indizio)/);
     }
   });
