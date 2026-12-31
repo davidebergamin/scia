@@ -19,25 +19,25 @@ const three=()=>{const a=TRACKS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){cons
 const votes=(R,c)=>c.opts.map(i=>R.players.filter(p=>X.of(p.peer).v===i).length);
 
 function stageList(R){
-  const L=UI.look();if(!R)return[{id:'me',me:true,av:L.av,bd:L.bd,ri:__g.sel.rider}];
-  return R.players.map(p=>{const x=X.of(p.peer),av=okAv(p.me?L.av:x.av||p.av),bd=p.me?L.bd:okBd(x.bd||p.bd);return{id:p.peer,me:p.me,name:p.name||'Rider',av,bd,ri:int(p.rider,0,7,0),ready:!!x.rd,sub:[p.host&&'Host',x.rd&&'Pronto'].filter(Boolean).join(', ')}});
+  const L=UI.look();if(!R)return[{id:'me',me:true,av:L.av,bd:L.bd}];
+  return R.players.map(p=>{const x=X.of(p.peer),av=okAv(p.me?L.av:x.av||p.av),bd=p.me?L.bd:okBd(x.bd||p.bd);return{id:p.peer,me:p.me,name:p.name||'Rider',av,bd,ready:!!x.rd,sub:[p.host&&'Host',x.rd&&'Pronto'].filter(Boolean).join(', ')}});
 }
 /* spazio libero per il palco: sopra il pannello in verticale, a sinistra in orizzontale */
 function rect(){const b=document.querySelector('#lobby .box').getBoundingClientRect();return innerHeight>innerWidth?{x:0,y:14,w:innerWidth,h:Math.max(150,b.top-22)}:{x:0,y:20,w:Math.max(200,b.left),h:innerHeight-46}}
 
 function render(){
   const N=net();if(!N)return;const R=N.room,err=N.error||'',here=document.body.dataset.s==='lobby';
-  $('lbOut').hidden=!!R;$('lbIn').hidden=!R;text('lbErr',err);$('lbErr').hidden=!err;
+  if($('lbIn').hidden===!!R&&here&&window.Tap)Tap.changed(260);$('lbOut').hidden=!!R;$('lbIn').hidden=!R;text('lbErr',err);$('lbErr').hidden=!err;
   if(R)inRoom(R);else outside(N);
   if(here){Stage.open({id:'lobby',rect,tags:$('lobby')});Stage.set(stageList(R))}
   if(R)for(const p of R.players){const e=X.of(p.peer).em;if(!Array.isArray(e))continue;const[n,k]=e;if(emN[p.peer]!==undefined&&emN[p.peer]!==n&&Stage.EM[k]&&here)Stage.emote(p.peer,k);emN[p.peer]=n}
 }
 function outside(N){
   const st=N.status,ready=st==='ready';
-  const msg=ready?'':st==='unavailable'?"Il server non risponde. Controlla la connessione e riapri il gioco.":'Mi collego…';
-  text('lbMsg',msg);$('lbMsg').hidden=!msg;$('lbForm').hidden=!ready;
+  const msg=ready?'':st==='unavailable'?"Il server non risponde. Controlla la connessione e riapri il gioco.":'Mi collego…';const busy=!!N.busy;
+  text('lbMsg',msg||(busy?'Entro nella stanza…':''));$('lbMsg').hidden=!msg&&!busy;for(const i of['lbNew','lbJoin'])$(i).disabled=busy;$('lbRooms').inert=busy;$('lbForm').hidden=!ready;
   const nick=$('nick');if(document.activeElement!==nick&&nick.value!==(N.name||''))nick.value=N.name||'';
-  if(wasRoom){wasRoom='';emN={};__g.sel.laps=0}
+  if(wasRoom){wasRoom='';emN={};__g.sel.laps=0;__g.sel.diff=Math.min(2,Math.max(0,__g.store.get('diff',1)|0))} /* giri e bot della stanza non restano nelle gare da solo */
   if(!ready)return;
   const rooms=(N.rooms()||[]).map(r=>[r.code,r.host,r.n,r.track]);
   fill('lbRooms',rooms,()=>rooms.length?rooms.map(([code,host,n,track])=>{
@@ -49,11 +49,11 @@ function inRoom(R){
   const c=rules(R),host=R.isHost,mine=X.mine,go=$('lbStart'),others=R.players.filter(p=>!p.me),rd=others.filter(p=>X.of(p.peer).rd).length;
   if(wasRoom!==R.code){wasRoom=R.code;emN={};shown=-1}
   text('lbCode',R.code);__g.sel.laps=c.laps;if(c.bot)__g.sel.diff=c.bot-1;
-  $('lbEm').inert=$('lbLook').disabled=R.racing;
+  $('lbEm').hidden=!others.length;$('lbEm').inert=$('lbLook').disabled=R.racing;
   /* mappe: le sceglie l'host, oppure si vota fra tre */
   const list=c.vote?c.opts:host?TRACKS.map((_,i)=>i):[R.track],vt=c.vote?votes(R,c):[],T=$('lbTracks');T.classList.toggle('vo',c.vote);
   fill('lbTracks',[c.vote,list,vt,c.vote?mine.v:R.track,R.racing],()=>list.map((i,j)=>{
-    const on=c.vote?mine.v===i:i===R.track,b=el('button',null,on?'on':'');b.append(UI.shot(TRACKS[i],1,{ol:true}),el('span',trackName(i),'nm'));if(c.vote&&vt[j])b.append(el('em',vt[j]));
+    const on=c.vote?mine.v===i:i===R.track,b=el('button',null,on?'on':'');b.append(UI.shot(TRACKS[i],1),el('span',trackName(i),'nm'));if(c.vote&&vt[j])b.append(el('em',vt[j]));
     b.type='button';b.dataset.i=i;b.disabled=R.racing||(!host&&!c.vote);b.setAttribute('aria-pressed',String(on));if(vt[j])b.setAttribute('aria-label',`${trackName(i)}, voti ${vt[j]}`);return b;
   }));
   if(!c.vote&&host&&shown!==R.track){shown=R.track;const q=T.children[R.track];if(q)T.scrollLeft=q.offsetLeft-T.offsetLeft-60}
@@ -61,7 +61,7 @@ function inRoom(R){
   fill('lbOpt',[c.vote,c.laps,c.bot,host],()=>[['vote','Mappa',c.vote?'Si vota':host?'Scelgo io':"Sceglie l'host"],['laps','Giri',c.laps||'Standard'],['bot','Bot',BOT[c.bot]]].map(([k,a,b])=>{const e=el('button',null,'sec');e.type='button';e.dataset.k=k;e.append(el('small',a),document.createTextNode(b));return e}));
   go.disabled=R.racing;go.classList.toggle('rd',!host&&!!mine.rd);
   text('lbStart',host?'Via!':mine.rd?'Pronto':'Sono pronto');go.setAttribute('aria-pressed',String(!!mine.rd));
-  text('lbWait',R.racing?'Gara in corso, entri alla prossima':!others.length?'Invita gli amici con il link, oppure parti contro i bot':host?rd===others.length?'Tutti pronti':`Pronti ${rd} su ${others.length}`:c.vote&&mine.v==null?'Vota una mappa':"Appena l'host parte, si corre");
+  text('lbWait',R.racing?'Gara in corso, entri alla prossima':!others.length?'Invita gli amici o parti contro i bot':host?rd===others.length?'Tutti pronti':`Pronti ${rd} su ${others.length}`:c.vote&&mine.v==null?'Vota una mappa':"Appena l'host parte, si corre");
 }
 const on=(id,fn)=>$(id).addEventListener('click',e=>{const N=net();if(N){fn(N,e);render()}});
 const saveName=N=>{const n=$('nick').value.trim().slice(0,12);N.setName(n);if(n&&window.Account&&Account.save&&n!==Account.user.name){const q=Account.save({name:n});q&&q.catch&&q.catch(()=>{})}};

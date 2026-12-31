@@ -2,6 +2,8 @@
 {
   const $ = i => document.getElementById(i), N = 8, PATHHW = (p, s) => p.hwAt ? p.hwAt(s) : p.hw; let LAPS = 3;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('scia.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('scia.' + k, JSON.stringify(v)); } catch { } } };
+  /* le piste della v3.2 sono più lunghe: record e fantasmi delle versioni vecchie si mettono da parte, non si confrontano */
+  try { if ((store.get('piste', 1) | 0) < 2) { for (const k of Object.keys(localStorage)) if (/^scia\.(best|fant)\./.test(k)) { localStorage.setItem(k.replace('scia.', 'scia.v1.'), localStorage.getItem(k)); localStorage.removeItem(k); } store.set('piste', 2); } } catch { }
   const DIFF = [{ n: 'Facile', k: .86, b: .25 }, { n: 'Normale', k: .937, b: .55 }, { n: 'Folle', k: .98, b: 1 }];
   const sel = { rider: clamp(store.get('rider', 0) | 0, 0, 7), track: clamp(store.get('track', 0) | 0, 0, Math.max(0, TRACKS.length - 1)), diff: clamp(store.get('diff', store.get('seen', 0) ? 1 : 0) | 0, 0, 2), av: store.get('av', null), bd: store.get('bd', null), mode: 'solo', laps: 0 };
   if (store.get('diff', null) === null) store.set('diff', sel.diff); // chi arriva per la prima volta parte in Facile
@@ -9,7 +11,9 @@
   const hasAv = () => typeof AVATAR !== 'undefined' && AVATAR.presets, hasBd = () => typeof BOARDS !== 'undefined' && BOARDS.length;
   const avOk = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : null, bdOk = v => hasBd() && BOARDS.some(b => b.id === v) ? v : null, preset = i => { if (!hasAv() || !AVATAR.presets.length) return null; const q = AVATAR.presets[i % AVATAR.presets.length]; return avOk(typeof q === 'string' ? q : q && (q.code || q.av || (AVATAR.encode ? AVATAR.encode(q.o || q) : null))); };
   function lookOf(ri, av, bd) { const B = RIDERS[ri % RIDERS.length] || RIDERS[0], a = avOk(av) || preset(ri), b = bdOk(bd) || (hasBd() ? BOARDS[ri % BOARDS.length].id : null), T = b && BOARDS.find(q => q.id === b); return Object.assign({}, B, { av: a, bd: b, glow: T && T.c ? T.c[3] : B.glow }); }
-  const mine = () => lookOf(sel.rider, sel.av, sel.bd);
+  /* persone vere: contano solo codice avatar e tavola, niente nome, posa o colori degli otto look storici (quelli restano ai bot). Senza codice valido: un personaggio a caso, uguale per tutti a parità di seme */
+  function lookMe(av, bd, seed) { const a = avOk(av) || AVATAR.random(seed || 'scia'), b = bdOk(bd) || BOARDS[0].id; return riderDef({ id: 'io', name: '', av: a, bd: b }); }
+  const mine = () => lookMe(sel.av, sel.bd, 'io');
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   /* aggancio online: net.js riempie questi campi. r.rem = rider guidato da un altro telefono */
@@ -19,8 +23,8 @@
   const canvas = $('c'), touch = matchMedia('(pointer:coarse)').matches;
   let dpr = Math.min(devicePixelRatio || 1, touch ? 1.75 : 2), dprMax = dpr;
   const ren = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .3, 2600);
-  const resize = () => { const w = innerWidth, h = innerHeight; ren.setPixelRatio(dpr); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); FX.resize(w, h, dpr); };
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .6, 2600); // near ampio: la profondità a 24 bit resta sotto il millimetro fino a 100 m. Il cielo è a 1900
+  const resize = () => { const w = innerWidth, h = innerHeight; ren.setPixelRatio(window.__stage && typeof Stage !== 'undefined' ? Stage.dpr() : dpr); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); FX.resize(w, h, dpr); };
   FX.init({ ren, scene, cam }); addEventListener('resize', resize); resize();
 
   /* ---------- effetti: particelle, scie, ombre, oggetti ---------- */
@@ -44,6 +48,8 @@
   scene.add(cam);
 
   /* ---------- stato ---------- */
+  /* tabella dello spazio libero (tools/spazio.js): facoltativa, si carica da sola */
+  { const q = document.createElement('script'); q.src = 'maps/spazio.js'; q.async = true; q.onload = () => { if (track && world && !track.libero) track.libero = leggiSpazio(track); }; document.head.append(q); }
   let track, world, riders = [], me, st = 'menu', time = 0, now = 0, cd = 0, cdN = 9, boxL = [], orbL = [], mineL = [], shotL = [], shake = 0, flash = 0, orbit = 0, results = null, tipQ = [], place = 1;
   const F = newFrame(), F2 = newFrame(), F3 = newFrame(), mat = new THREE.Matrix4(), v1 = new V3(), v2 = new V3(), q1 = new THREE.Quaternion(), camP = new V3(), camL = new V3(), camU = new V3(0, 1, 0), O0 = new THREE.Matrix4().makeScale(0, 0, 0);
 
@@ -71,7 +77,7 @@
   }
   let booted = false;
   function install(i, t, w) {
-    track = t; world = w; track.now = 0; LAPS = track.laps || TRACKS[i].laps || 3; scene.add(world.group); const p = TRACKS[i].pal; scene.fog = new THREE.Fog(p.fog, 170, 1250); ren.setClearColor(p.mid); FX.setTrack(TRACKS[i]);
+    track = t; world = w; track.now = 0; track.libero = leggiSpazio(track); LAPS = track.laps || TRACKS[i].laps || 3; scene.add(world.group); const p = TRACKS[i].pal; scene.fog = new THREE.Fog(p.fog, 170, 1250); ren.setClearColor(p.mid); FX.setTrack(TRACKS[i]);
     play.load(track, scene);
     orbL = []; const L = track.main.len, no = s => { const z = track.main.zoneAt ? track.main.zoneAt(s) : null; return track.main.hole(s) || z && /glide|drop|railnet/.test(z.k); }; for (let a = 60; a < L - 60 && orbL.length < 200; a += Math.max(92, L / 40)) { const W = PATHHW(track.main, a) - 2, x = Math.sin(a * .7) * W * .7; for (let j = 0; j < 5; j++) if (!no(a + j * 6)) orbL.push({ path: track.main, s: a + j * 6, x: clamp(x + j * Math.cos(a) * 1.2, -W, W), t: 0 }); }
     for (const k of track.main.kids) if (k.kind !== 'rail') for (let j = 0; j < 9 && orbL.length < 258; j++) orbL.push({ path: k, s: k.len * (.25 + j * .06), x: Math.sin(j) * Math.min(2.4, k.hw - 1), t: 0 });
@@ -79,14 +85,14 @@
   }
   const gx = (i, s) => (i % 2 ? 1 : -1) * Math.min(3.6, PATHHW(track.main, s) * .42);
   function grid(preview) {
-    if (!world) return;    clearRace(); LAPS = !preview && sel.laps || track.laps || track.def.laps || 3; const solo = sel.mode === 'time' && !preview, order = [...RIDERS.keys()].filter(i => i !== sel.rider); order.splice(5, 0, sel.rider); const from = Math.random() * 97 | 0;
-    order.forEach((ri, i) => { const h = ri === sel.rider; if ((solo || preview) && !h) return; const r = mkRider(h ? mine() : lookOf(ri, null, hasBd() ? BOARDS[(from + i * 3) % BOARDS.length].id : null), solo || preview ? 0 : i, h); r.s = track.len - 8 - r.i * 5.5; r.lap = -1; r.x = solo ? 0 : gx(i, r.s); scene.add(r.mesh.root); riders.push(r); if (h) me = r; });
+    if (!world) return;    clearRace(); LAPS = !preview && sel.laps || track.laps || track.def.laps || 3; const solo = sel.mode === 'time' && !preview, order = [...RIDERS.keys()]; order.splice(Math.random() * order.length | 0, 1); order.splice(5, 0, -1); const from = Math.random() * 97 | 0;
+    order.forEach((ri, i) => { const h = ri < 0; if ((solo || preview) && !h) return; const r = mkRider(h ? mine() : lookOf(ri, null, hasBd() ? BOARDS[(from + i * 3) % BOARDS.length].id : null), solo || preview ? 0 : i, h); r.s = track.len - 8 - r.i * 5.5; r.lap = -1; r.x = solo ? 0 : gx(i, r.s); scene.add(r.mesh.root); riders.push(r); if (h) me = r; });
     if (preview) { me.s = track.len - 22; me.x = 0; }
     play.reset(preview ? 1 : Math.random() * 4294967295);  orbL.forEach(b => b.t = 0); for (const r of riders) place3D(r, .016);
   }
 
   function gridNet(slots, my) {
-    clearRace(); LAPS = clamp(net.laps | 0, 0, 9) || track.laps || track.def.laps || 3; slots.forEach((q, i) => { const r = mkRider(lookOf(q.ri, q.av, q.bd), i, i === my); r.nm = q.nm; r.own = q.o; r.s = track.len - 8 - i * 5.5; r.lap = -1; r.x = gx(i, r.s); r.prog = r.lap * track.len + r.s; scene.add(r.mesh.root); riders.push(r); if (i === my) me = r; });
+    clearRace(); LAPS = clamp(net.laps | 0, 0, 9) || track.laps || track.def.laps || 3; slots.forEach((q, i) => { const r = mkRider(q.o ? lookMe(q.av, q.bd, q.o) : lookOf(q.ri, q.av, q.bd), i, i === my); r.nm = q.nm; r.own = q.o; r.s = track.len - 8 - i * 5.5; r.lap = -1; r.x = gx(i, r.s); r.prog = r.lap * track.len + r.s; scene.add(r.mesh.root); riders.push(r); if (i === my) me = r; });
     play.reset(net.seed); orbL.forEach(b => b.t = 0); for (const r of riders) place3D(r, .016);
   }
 
@@ -149,31 +155,43 @@
       const lo = Math.atan(T * (port ? -.22 : -.42)), hi = Math.atan(T * (port ? .02 : -.12)), ay = Math.atan2(v1.y, Math.max(.3, -v1.z)), dy = ay > hi ? ay - hi : ay < lo ? ay - lo : 0; if (dy) cam.rotateX(dy); if (!dx && !dy) return;
     }
   }
+  /* la camera sta dentro lo spazio libero misurato: se una parete o una volta è vicina si sposta verso il centro e si abbassa, contando anche il piano vicino.
+     I limiti in tabella si stringono già in anticipo; qui si allargano piano. at = metri sul percorso p vicino a cui sta P */
+  const LB = {}, CLI = { l: 40, r: 40, t: 40 }, GF = newFrame();
+  function tieni(p, at, P, dt, port) {
+    if (!track.libero) return; for (let i = 0; i < 2; i++) { p.at(at, GF); at += v1.subVectors(P, GF.p).dot(GF.t); } p.at(at, GF); v1.subVectors(P, GF.p); if (!track.libero(p, at, LB)) return;
+    const x = v1.dot(GF.r), h = v1.dot(GF.u), T = Math.tan(cam.fov * Math.PI / 360), ml = .35 + cam.near * T * cam.aspect, mt = .3 + cam.near * T, z = p.zones && p.zones.length && (p.zoneAt(at, 'glide') || p.zoneAt(at, 'drop')), lo = z ? 8 : 4.4, hi = z ? 11 : 6, a = clamp((h - lo + 1.5) / 1.5, 0, 1), b = clamp((h - hi) / 1.5, 0, 1), ll = Math.min(LB.l0, LB.l1), rr = Math.min(LB.r0, LB.r1), k = dt > 0 ? 1 - Math.exp(-2.2 * dt) : 1;
+    const l = lerp(lerp(LB.l0, ll, a), LB.l1, b), r = lerp(lerp(LB.r0, rr, a), LB.r1, b); CLI.l = l < CLI.l ? l : lerp(CLI.l, l, k); CLI.r = r < CLI.r ? r : lerp(CLI.r, r, k);
+    let nx = CLI.l + CLI.r < 2 * ml ? (CLI.r - CLI.l) / 2 : clamp(x, -CLI.l + ml, CLI.r - ml); const hw = PATHHW(p, clamp(at, 0, p.len)), t = lerp(LB.t0, LB.t1, clamp((Math.abs(nx) - hw * .36) / (hw * .22), 0, 1)); CLI.t = t < CLI.t ? t : lerp(CLI.t, t, k);
+    const nh = Math.max(Math.min(h, .9), Math.min(h, CLI.t - mt)); if (nx !== x || nh !== h) P.addScaledVector(GF.r, nx - x).addScaledVector(GF.u, nh - h);
+  }
+  /* quanto conviene accorciare la distanza: 1 = libero, .66 = volta bassa o passaggio stretto */
+  function stretta(p, s, h) { if (!track.libero || !track.libero(p, s, LB)) return 1; return clamp(Math.min((LB.t0 - 1.1) / Math.max(1, h), (LB.l0 + LB.r0) / 8.5), .66, 1); }
   function camera(dt) {
     const r = me, port = cam.aspect < 1; if (st === 'count' && window.Intro && Intro.cam(cd - 4.2, cam)) { if (cam.view && cam.view.enabled) cam.clearViewOffset(); camP.set(0, 0, 0); fov = 100; lastDt = dt; FX.events(dt, null, false); FX.step(dt, null, st, now, 0, 0); return; }
     if (st === 'menu' || st === 'end') {
       orbit += dt * (st === 'end' ? .35 : reduce ? 0 : .12); r.path.at(r.s, F); const a = st === 'menu' ? 2.55 + Math.sin(orbit * 2) * .42 : orbit * 1.4 + 2.4, d = st === 'menu' ? (port ? 5 : 3.9) : (port ? 6.4 : 5.4), hg = st === 'menu' ? 1.15 : 2.1;
       v1.copy(r.w).addScaledVector(F.r, Math.sin(a) * d).addScaledVector(F.t, -Math.cos(a) * d).addScaledVector(F.u, hg); v2.copy(r.w).addScaledVector(F.u, st === 'menu' ? (port ? .3 : .8) : .5); if (!port && st === 'menu') { v2.addScaledVector(F.r, -.0); }
-      cam.position.copy(st === 'menu' ? v1 : camP.copy(v1)); cam.up.copy(F.u); cam.lookAt(v2); fov = damp(fov, port ? 52 : 42, 5, dt);
+      cam.position.copy(st === 'menu' ? v1 : camP.copy(v1)); cam.up.copy(F.u); if (st === 'end') tieni(r.path, r.s, cam.position, dt, port); cam.lookAt(v2); fov = damp(fov, port ? 52 : 42, 5, dt);
       cam.clearViewOffset(); if (port && st === 'end') cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .24, innerWidth, innerHeight); if (!port && st === 'menu') cam.setViewOffset(innerWidth, innerHeight, innerWidth * .2, 0, innerWidth, innerHeight); camP.copy(cam.position);
     } else {
       /* camera con peso: più bassa e vicina quando corri, resta indietro quando parte il turbo, si piega e guarda dentro la curva.
          Verticale e orizzontale hanno tarature diverse: in verticale si vede poco di lato (campo più alto, meno scarto in curva), in orizzontale poco sopra (più bassa, più anticipo) */
       if (cam.view && cam.view.enabled) cam.clearViewOffset(); const V = port ? CP : CL, md = r.mode, zz = r.zone, in_ = zz && (zz.k === 'indoor' || zz.k === 'under') || r.path.zoneAt && r.path.zones && r.path.zones.length && (r.path.zoneAt(r.s, 'indoor') || r.path.zoneAt(r.s, 'under')), Q = md === 'tuffo' ? V.tuffo : md === 'volo' ? V.volo : md === 'acqua' ? V.acqua : in_ ? V.interno : V.strada, dz = clamp(window.__cam || 1, .7, 1.5);
       const bo = r.boost > 0 ? 1 : 0, E = FX.events(dt, r, true), p = r.path, W = Math.min(PATHHW(p, r.s), PATHHW(p, p.closed ? r.s - cd2 : Math.max(0, r.s - cd2))); spd = damp(spd, clamp((r.v - 27) / 47, 0, 1.12), 4.5, dt);
-      cx = damp(cx, r.x, 6.5 + spd * 2, dt); if (Math.abs(cx - r.x) > 4.5) cx = damp(cx, r.x, 14, dt); ch = damp(ch, Math.max(-3, r.h), r.glide ? 5 : r.air ? 9 : 7, dt); cd2 = damp(cd2, (Q[0] - spd * .6 + bo * .5 + (r.air && !r.glide ? .8 : 0)) * dz, 4, dt); hgt = damp(hgt, (Q[1] - spd * .45) * (.45 + .55 * dz), 3, dt); cz = damp(cz, r.glide ? clamp(r.vy * .11, -1.6, 1.2) : 0, 3, dt);
+      cx = damp(cx, r.x, 6.5 + spd * 2, dt); if (Math.abs(cx - r.x) > 4.5) cx = damp(cx, r.x, 14, dt); ch = damp(ch, Math.max(-3, r.h), r.glide ? 5 : r.air ? 9 : 7, dt); cd2 = damp(cd2, (Q[0] - spd * .6 + bo * .5 + (r.air && !r.glide ? .8 : 0)) * dz * stretta(p, r.s - cd2 * .6, Q[1] * dz + Math.max(0, r.h) * .8), 4, dt); hgt = damp(hgt, (Q[1] - spd * .45) * (.45 + .55 * dz), 3, dt); cz = damp(cz, r.glide ? clamp(r.vy * .11, -1.6, 1.2) : 0, 3, dt);
       p.at(r.s + 16, F2); kf = damp(kf, clamp(F2.k * r.v * 1.7, -1, 1), 3.2, dt); cr = damp(cr, r.th * .5 + r.drift * .07 + kf * .07, 4, dt);
-      const lat = clamp(cx * .93, -Math.max(1, W - 1.3), Math.max(1, W - 1.3));
+      const lat = clamp(cx * (r.glide ? .7 : .93), -Math.max(1, W - 1.3), Math.max(1, W - 1.3));
       if (lookBack) { // sguardo indietro: davanti al rider, girati verso chi insegue
-        p.at(r.s + 4.6 * dz + 1, F); p.at(r.s - 9, F2); camP.copy(F.p).addScaledVector(F.r, lat + (port ? .5 : 1.3)).addScaledVector(F.u, Math.min(in_ ? (in_.h || 6.5) - .9 : 99, 2.1 + ch)).add(r.off); camL.copy(F2.p).addScaledVector(F2.r, cx * .9).addScaledVector(F2.u, 1 + ch * .9).addScaledVector(r.off, .7); cam.position.copy(camP); cam.up.copy(F.u); cam.lookAt(camL); wasBack = true; fov = damp(fov, port ? 68 : 54, 9, dt); FX.step(dt, r, st, now, 0, 0); cam.fov = fov; inquadra(r, port);
+        p.at(r.s + 4.6 * dz + 1, F); p.at(r.s - 9, F2); camP.copy(F.p).addScaledVector(F.r, lat + (port ? .5 : 1.3)).addScaledVector(F.u, Math.min(in_ && !track.libero ? (in_.h || 6.5) - .9 : 99, 2.1 + ch)).add(r.off); tieni(p, r.s + 4.6 * dz + 1, camP, dt, port); camL.copy(F2.p).addScaledVector(F2.r, cx * .9).addScaledVector(F2.u, 1 + ch * .9).addScaledVector(r.off, .7); cam.position.copy(camP); cam.up.copy(F.u); cam.lookAt(camL); wasBack = true; fov = damp(fov, port ? 68 : 54, 9, dt); FX.step(dt, r, st, now, 0, 0); cam.fov = fov; inquadra(r, port);
       } else {
         p.at(r.s - cd2 - E.lurch, F); p.at(r.s + 9, F2); const bend = smooth((.985 - F.u.dot(F2.u)) / .12); lk = damp(lk, 4.5 + (V.avanti + spd * 3) * smooth((F.u.dot(F2.u) - .72) / .26), 7, dt); { const m = Math.max(6, .85 / Math.max(.001, Math.abs(F2.k))); if (lk > m) p.at(r.s + m, F2); else p.at(r.s + lk, F2); } // nei tornanti si guarda più vicino
-        const top = in_ ? (in_.h || in_.H || 6.5) - .9 : 99; v1.copy(F.p).addScaledVector(F.r, lat).addScaledVector(F.u, Math.min(top, Math.max(.7, hgt + ch * .84 + E.dip - cz * .7))).add(r.off);
+        const top = in_ && !track.libero ? (in_.h || in_.H || 6.5) - .9 : 99; v1.copy(F.p).addScaledVector(F.r, lat).addScaledVector(F.u, Math.min(top, Math.max(.7, hgt + ch * (r.glide ? .72 : .84) + E.dip - cz * .7))).add(r.off);
         { const e = smooth((.985 - F.t.dot(r.f)) / .22); if (e > 0) { v2.copy(r.w).addScaledVector(r.f, -cd2).addScaledVector(r.u, hgt); v1.lerp(v2, e); } } // dossi, avvitamenti e gomiti: la camera si mette dietro al rider nel SUO riferimento, così la strada non lo copre
-        v2.copy(F2.p).addScaledVector(F2.r, cx * .82 + r.th * 3 + kf * V.curva).addScaledVector(F2.u, Q[2] + ch * (r.glide ? .84 : .7) + cz + E.dip * .35).addScaledVector(r.off, .6);
+        v2.copy(F2.p).addScaledVector(F2.r, cx * (r.glide ? .62 : .82) + r.th * 3 + kf * V.curva).addScaledVector(F2.u, Q[2] + ch * (r.glide ? .66 : .7) + cz + E.dip * .35).addScaledVector(r.off, .6);
         if (!camP.lengthSq() || wasBack) { camL.copy(v2); wasBack = false; } camP.copy(v1); camL.lerp(v2, 1 - Math.exp(-20 * dt)); if (camL.distanceToSquared(v2) > 60) camL.copy(v2);
         cam.up.copy(F.u).lerp(F2.u, .3).multiplyScalar(.45).addScaledVector(r.u, .75).addScaledVector(F.r, reduce ? cr * .4 : cr * V.piega).normalize(); cam.position.copy(camP); shake = Math.max(shake, FX.takeShake());
-        if (!reduce) { const sk = window.__shake ?? 1; shT += dt * (24 + spd * 20); const a = (shake * shake * .2 + shake * .05) * sk, b = ((spd > .5 && !r.air ? (spd - .5) * .022 : 0) + bo * .008 + (r.dive ? .02 : 0)) * sk; cam.position.addScaledVector(F.r, (Math.sin(shT * 1.7) + Math.sin(shT * 2.9 + 1)) * a + Math.sin(shT * 2.3) * b * .6).addScaledVector(F.u, (Math.sin(shT * 2.1 + 2) + Math.sin(shT * 3.3)) * a + Math.sin(shT * 3.1) * b); } cam.lookAt(camL);
+        if (!reduce) { const sk = window.__shake ?? 1; shT += dt * (24 + spd * 20); const a = (shake * shake * .2 + shake * .05) * sk, b = ((spd > .5 && !r.air ? (spd - .5) * .022 : 0) + bo * .008 + (r.dive ? .02 : 0)) * sk; cam.position.addScaledVector(F.r, (Math.sin(shT * 1.7) + Math.sin(shT * 2.9 + 1)) * a + Math.sin(shT * 2.3) * b * .6).addScaledVector(F.u, (Math.sin(shT * 2.1 + 2) + Math.sin(shT * 3.3)) * a + Math.sin(shT * 3.1) * b); } tieni(p, r.s - cd2 - E.lurch, cam.position, dt, port); cam.lookAt(camL);
         fov = damp(fov, V.fov + Q[3] + (reduce ? spd * 6 : spd * V.vel) + (reduce ? 0 : bend * 5 + r.drift * r.drift * 1.5), 5, dt); FX.step(dt, r, st, now, spd, bend); cam.fov = fov + E.fov; inquadra(r, port);
       }
     }
@@ -183,18 +201,22 @@
 
   /* ---------- comandi ---------- */
   const inp = { id: null, x0: 0, y0: 0, x: 0, y: 0, k: {} }, knob = $('knob'), stick = $('stick'), vib = n => { if (window.__vib === false) return; try { navigator.vibrate && navigator.vibrate(n); } catch { } };
-  const pad = $('pad'); pad.addEventListener('pointerdown', e => { if (inp.id != null) return; inp.id = e.pointerId; inp.x0 = e.clientX; inp.y0 = e.clientY; inp.x = inp.y = 0; stick.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; stick.classList.add('on'); knob.style.transform = ''; try { pad.setPointerCapture(e.pointerId); } catch { } });
+  const pad = $('pad'); pad.addEventListener('pointerdown', e => { if (inp.id != null && !e.isPrimary) return; inp.id = e.pointerId; inp.x0 = e.clientX; inp.y0 = e.clientY; inp.x = inp.y = 0; stick.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; stick.classList.add('on'); knob.style.transform = ''; try { pad.setPointerCapture(e.pointerId); } catch { } });
   /* corsa del pollice: circa 85 px su un telefono medio, legata al lato corto così è uguale in verticale e in orizzontale */
   const travel = () => clamp(Math.min(innerWidth, innerHeight) * .218, 68, 112), curve = q => { const a = Math.abs(q); if (a < .07) return 0; const k = Math.min(1, (a - .07) / .93); return Math.sign(q) * (.42 * k + .58 * k * k * k); };
   pad.addEventListener('pointermove', e => { if (e.pointerId !== inp.id) return; const R = travel(); let dx = e.clientX - inp.x0, dy = e.clientY - inp.y0; if (Math.abs(dx) > R) { inp.x0 += dx - Math.sign(dx) * R; dx = Math.sign(dx) * R; } if (Math.abs(dy) > R) { inp.y0 += dy - Math.sign(dy) * R; dy = Math.sign(dy) * R; } inp.x = curve(clamp(dx / R * (window.__steer || 1), -1, 1)); const y = -dy / R, a = Math.abs(y); inp.y = a < .2 ? 0 : Math.sign(y) * Math.min(1, (a - .2) / .65); knob.style.transform = `translate(${dx * .62}px,${dy * .62}px)`; });
   const up = e => { if (e.pointerId !== inp.id) return; inp.id = null; inp.x = inp.y = 0; stick.classList.remove('on'); }; pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
-  const btn = (id, dn, u) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } b.classList.add('dn'); dn(); }); const f = () => { b.classList.remove('dn'); u && u(); }; b.addEventListener('pointerup', f); b.addEventListener('pointercancel', f); b.addEventListener('lostpointercapture', f); };
+  /* un pulsante resta giù finché c'è almeno un dito sopra, anche se il dito scivola fuori o ne arriva un altro */
+  const ups = []; const btn = (id, dn, u) => { const b = $(id), P = new Set(); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } P.add(e.pointerId); b.classList.add('dn'); dn(); }); const f = e => { if (e && (!P.delete(e.pointerId) || P.size)) return; P.clear(); b.classList.remove('dn'); u && u(); }; ups.push(() => f()); b.addEventListener('pointerup', f); b.addEventListener('pointercancel', f); b.addEventListener('lostpointercapture', f); };
   const held = { jump: false, drift: false }, human = () => me && me.human && st === 'race';
-  btn('bJump', () => { held.jump = true; if (human()) me.c.je = true; }, () => held.jump = false); btn('bDrift', () => held.drift = true, () => held.drift = false); btn('bTurbo', () => { if (human()) me.c.be = true; }); btn('bItem', () => { if (human()) me.c.ie = true; });
+  btn('bJump', () => { held.jump = true; if (human()) me.c.je = true; }, () => held.jump = false); btn('bDrift', () => held.drift = held.dq = true, () => held.drift = false); btn('bTurbo', () => { if (human()) me.c.be = true; }); btn('bItem', () => { if (human()) me.c.ie = true; });
   addEventListener('keydown', e => { if (e.repeat) { if (/Arrow|Space/.test(e.code) && st === 'race') e.preventDefault(); return; } inp.k[e.code] = 1; if (st === 'race' || st === 'count') { if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.code === 'Space') me.c.je = true; if (/Shift|KeyJ/.test(e.code)) me.c.be = true; if (/KeyE|Enter/.test(e.code)) me.c.ie = true; if (/Escape|KeyP/.test(e.code)) pause(true); } else if (st === 'pause' && /Escape|KeyP/.test(e.code)) pause(false); });
-  addEventListener('keyup', e => inp.k[e.code] = 0); addEventListener('blur', () => { inp.k = {}; held.jump = held.drift = false; inp.id = null; inp.x = inp.y = 0; stick.classList.remove('on'); });
+  addEventListener('keyup', e => inp.k[e.code] = 0); /* pausa, cambio app, fine gara: iOS può non mandare mai il rilascio, e stick o pulsanti restavano premuti */
+  function release() { inp.k = {}; for (const f of ups) f(); held.jump = held.drift = held.dq = false; inp.id = null; inp.x = inp.y = 0; stick.classList.remove('on'); if (UI.backOff) UI.backOff(); } addEventListener('blur', release);
+  /* niente gesti di Safari (bordo, lente, zoom) sopra i comandi: annullavano la pressione a metà */
+  $('race').addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   for (const ev of ['contextmenu', 'gesturestart', 'dblclick', 'selectstart']) document.addEventListener(ev, e => { if (!/INPUT/.test(e.target.tagName)) e.preventDefault(); }); document.addEventListener('touchmove', e => { if (!e.target.closest('.sc')) e.preventDefault(); }, { passive: false });
-  let ks = 0; function readInput(dt) { const k = inp.k, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0); ks = kx ? damp(ks, kx, 9, dt) : damp(ks, 0, 16, dt); const c = me.c; c.steer = clamp(inp.x + ks, -1, 1); c.back = !!(window.__back || k.KeyB); c.sy = inp.y || ky; c.jump = held.jump || !!k.Space; c.drift = held.drift || !!(k.ControlLeft || k.KeyX || k.KeyK); }
+  let ks = 0; function readInput(dt) { const k = inp.k, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0); ks = kx ? damp(ks, kx, 9, dt) : damp(ks, 0, 16, dt); const c = me.c; c.steer = clamp(inp.x + ks, -1, 1); c.back = !!(window.__back || k.KeyB); c.sy = inp.y || ky; c.jump = held.jump || !!k.Space; c.drift = held.drift || held.dq || !!(k.ControlLeft || k.KeyX || k.KeyK); held.dq = false; /* anche un colpetto più corto di un fotogramma arriva alla fisica */ }
 
   /* ---------- HUD ---------- */
   /* il disegno sta in ui.js: qui solo l'aggancio allo stato di gara */
@@ -214,9 +236,9 @@
   /* ---------- schermate ---------- */
   const show = s => { document.body.dataset.s = s; };
   const preview = () => loadAsync(sel.track).then(ok => { if (ok && st === 'menu') { grid(true); camP.set(0, 0, 0); } }, e => console.error(e));
-  function menu() { st = 'menu'; Snd.stop(); Snd.engine(0, 0, 0); show('menu'); UI.menu(); return preview(); }
+  function menu() { st = 'menu'; Snd.hold = false; Snd.wake(); Snd.stop(); /* uscendo dalla pausa l'audio restava sospeso */ Snd.engine(0, 0, 0); show('menu'); UI.menu(); return preview(); }
   const paintMenu = () => UI.paint();
-  function start(e, slots, mine) { if (net.on && !slots) return; if (st === 'pause') st = 'menu'; Snd.ctx && Snd.ctx.state === 'suspended' && Snd.ctx.resume(); if (slots) UI.leaveCup(); Snd.init(); if (isOn(sel.track)) return go(slots, mine); st = 'load'; show('race');
+  function start(e, slots, mine) { if (net.on && !slots) return; if (st === 'pause') st = 'menu'; Snd.hold = false; Snd.wake(); if (slots) UI.leaveCup(); Snd.init(); if (isOn(sel.track)) return go(slots, mine); st = 'load'; show('race');
     return loadAsync(sel.track).then(ok => { if (!ok || st !== 'load') return false; go(slots, mine); return true; }, e => { console.error(e); if (st === 'load') menu(); return false; }); }
   function go(slots, mine) { UI.accent(track.def); slots ? gridNet(slots, mine) : grid(false); time = track.now = 0; lookBack = false; hs.lag = 0; ghost(); lezT = 2.4; cd = 3.6; cdN = 9; st = 'count'; lapT.n = lapT.t = lapT.best = 0; UI.hud.reset(me); cx = me.x; ch = 0; cz = kf = 0; camP.set(0, 0, 0); fov = 100; show('race'); UI.coach(!store.get('seen2', 0)); store.set('seen2', 1); store.set('seen', 1); Snd.music(UI.tune(track.def)); interact(0); drawHud(0); drawMap(); }
   $('again').onclick = start; $('restart').onclick = start; $('nextT').onclick = () => net.on ? net.back() : UI.next(resO()); $('toMenu').onclick = $('quit').onclick = () => { if (net.on) net.quit(); else menu(); }; $('resume').onclick = () => pause(false); $('bPause').onclick = () => pause(true);
@@ -229,14 +251,14 @@
     const e = m.sk.boneMatrices, h = new V3().copy(m.bd[3]).applyMatrix4(new THREE.Matrix4().fromArray(e, 48)), q = new V3(-e[56], 0, -e[58]).normalize(); h.y += .1; pc.position.copy(h).addScaledVector(q, 2.65).add(new V3(q.z * .9, .12, -q.x * .9)); pc.lookAt(h); a.position.set(q.x - q.z * .5, .9, q.z + q.x * .5); const ac = ren.autoClear; ren.autoClear = true; ren.setRenderTarget(null); ren.setViewport(0, 0, S, S); ren.setScissor(0, 0, S, S); ren.setScissorTest(true); ren.render(sc, pc);
     const n = Math.floor(S * ren.getPixelRatio()), c = document.createElement('canvas'); c.width = c.height = 150; c.getContext('2d').drawImage(canvas, 0, canvas.height - n, n, n, 0, 0, 150, 150); ren.setScissorTest(false); ren.setViewport(0, 0, innerWidth, innerHeight); ren.autoClear = ac; UI.photo(d, c.toDataURL('image/jpeg', .85)); m.dispose(); a.dispose(); setTimeout(portraits, 60, i + 1);
   }
-  let prevSt; function pause(on) { if (net.on) { if (on && document.hidden) return; if (st === 'race' || st === 'count') show(on ? 'pause' : 'race'); return; } if (on && (st === 'race' || st === 'count')) { prevSt = st; st = 'pause'; show('pause'); Snd.ctx && Snd.ctx.suspend(); } else if (!on && st === 'pause') { st = prevSt; show('race'); Snd.ctx && Snd.ctx.resume(); lastT = 0; } }
-  document.addEventListener('visibilitychange', () => document.hidden && pause(true));
-  function finish() { st = 'end'; me.human = false; place = me.pl; lapMark(me.fin); const id = track.def.id, b = store.get('best.' + id, 0), rec = !b || me.fin < b; if (rec && LAPS === (track.laps || track.def.laps || 3)) store.set('best.' + id, me.fin); saveGhost(); say(place === 1 ? 'Vittoria!' : place <= 3 ? 'Sul podio!' : 'Arrivo!', 'big'); Snd.play('win'); orbit = 0; for (let i = 0; i < 80; i++) fx.emit(me.w.x + (Math.random() - .5) * 12, me.w.y + 4 + Math.random() * 5, me.w.z + (Math.random() - .5) * 12, me.f.x * 40, Math.random() * 6, me.f.z * 40, [0xff5436, 0xffd21f, 0x2ff0c8, 0xffffff][i % 4], .6, 2, 7); results = { rec, t: 2.2 }; }
+  let prevSt; function pause(on) { if (on) release(); $('restart').hidden = net.on; if (net.on) { if (on && document.hidden) return; if (st === 'race' || st === 'count' || st === 'end' && !on && results && results.t > 0) show(on ? 'pause' : 'race'); return; } if (on && (st === 'race' || st === 'count')) { prevSt = st; st = 'pause'; show('pause'); Snd.hold = true, Snd.ctx && Snd.ctx.suspend(); } else if (!on && st === 'pause') { st = prevSt; show('race'); Snd.hold = false, Snd.wake(); lastT = 0; } }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); pause(true); } });
+  function finish() { st = 'end'; release(); me.human = false; place = me.pl; lapMark(me.fin); const id = track.def.id, b = store.get('best.' + id, 0), rec = !b || me.fin < b; if (rec && LAPS === (track.laps || track.def.laps || 3)) store.set('best.' + id, me.fin); saveGhost(); say(place === 1 ? 'Vittoria!' : place <= 3 ? 'Sul podio!' : 'Arrivo!', 'big'); Snd.play('win'); orbit = 0; for (let i = 0; i < 80; i++) fx.emit(me.w.x + (Math.random() - .5) * 12, me.w.y + 4 + Math.random() * 5, me.w.z + (Math.random() - .5) * 12, me.f.x * 40, Math.random() * 6, me.f.z * 40, [0xff5436, 0xffd21f, 0x2ff0c8, 0xffffff][i % 4], .6, 2, 7); results = { rec, t: 2.2 }; }
   const resO = () => ({ me, riders, place, rec: !!(results && results.rec), lap: lapT.best, time, net: net.on, track: track.def, laps: LAPS, tricks: play.myTricks || 0, dist: Math.round(track.len * LAPS), secrets: [...me.secs], ghost: ghD });
   const listResults = () => UI.list(resO());
   /* fantasma della prova a tempo: 6 campioni al secondo [percorso, s*10, x*10, h*10] */
   let listT = 0, ghR = null, ghP = null, ghD = null, ghS = [], ghT = 0; const GH = 1 / 6, gKey = () => 'fant.' + track.def.id + '.' + LAPS;
-  function ghost() { ghS = []; ghT = 0; ghD = ghP = null; if (sel.mode !== 'time' || net.on || sel.ghost === false) return; const g = store.get(gKey(), null); if (!g || !Array.isArray(g.d) || g.d.length < 40) return; ghP = g.d; ghR = mkRider(lookOf(sel.rider, g.av, g.bd), 7, false); ghR.s = track.len - 8; ghR.lap = -1; for (const m of [ghR.mesh.mat, ghR.mesh.omat]) if (m) { m.transparent = true; m.opacity = .42; } scene.add(ghR.mesh.root); }
+  function ghost() { ghS = []; ghT = 0; ghD = ghP = null; if (sel.mode !== 'time' || net.on || sel.ghost === false) return; const g = store.get(gKey(), null); if (!g || !Array.isArray(g.d) || g.d.length < 40) return; ghP = g.d; ghR = mkRider(lookMe(g.av, g.bd, 'fantasma'), 7, false); ghR.s = track.len - 8; ghR.lap = -1; for (const m of [ghR.mesh.mat, ghR.mesh.omat]) if (m) { m.transparent = true; m.opacity = .42; } scene.add(ghR.mesh.root); }
   function ghostStep(dt) {
     if (sel.mode !== 'time' || net.on) return; if (st === 'race' && (ghT -= dt) <= 0) { ghT += GH; const P = track.paths; ghS.push(P.indexOf(me.path), Math.round(me.s * 10), Math.round(me.x * 10), Math.round(me.h * 10)); }
     if (!ghR || st === 'count') return; const q = time / GH, i = Math.min(ghP.length / 4 - 2, q | 0) * 4, f = Math.min(1, q - (q | 0)), p = track.paths[ghP[i]]; if (!p) return; let a = ghP[i + 1] / 10, b = ghP[i + 5] / 10; if (ghP[i + 4] !== ghP[i]) b = a; if (p === track.main) { if (b < a - p.len / 2) b += p.len; }
@@ -257,7 +279,7 @@
   function frame(t) { requestAnimationFrame(frame); draw(t); }
   /* piena qualità solo per me e per i due rivali più vicini alla camera (entro 32 m); chi ce l'ha la tiene finché un altro non è nettamente più vicino */
   function lods() { let a = null, b = null, da = 1024, db = 1024; for (const r of riders) { if (r === me) continue; const d = r.w.distanceToSquared(cam.position) * (r.lod ? 1 : .7); if (d < da) { b = a; db = da; a = r; da = d; } else if (d < db) { b = r; db = d; } } for (const r of riders) r.lod = r !== a && r !== b; }
-  const fo = {}, focus = () => { fo.path = me.path; fo.s = me.s; fo.lap = Math.max(0, me.lap); return fo; };
+  const fo = {}, focus = () => { fo.path = me.path; fo.s = me.s; fo.w = me.w; fo.lap = Math.max(0, me.lap); return fo; };
   function draw(t) {
     window.__lf = t; const raw = lastT ? (t - lastT) / 1000 : .016; lastT = t; if (st === 'pause') return; const dt = clamp(raw, 0, .05) * FX.ts(raw, net.on); now += dt; if (window.__stage && st === 'menu') { window.__stage(dt); return; } if (!world || !riders.length || st === 'load') return;
     /* risoluzione adattiva (prima del disegno, o il canvas ridimensionato resterebbe vuoto un fotogramma): se il telefono fatica, scende da sola; se respira, risale */
@@ -266,7 +288,7 @@
     if (Snd.ctx && st !== 'menu') Snd.engine(st === 'end' ? me.v * .5 : me.v, me.boost > 0 ? 1 : 0, me.path.kind === 'rail' && me.h === 0);
     flash = Math.max(0, flash - dt * 1.6); $('flash').style.opacity = reduce ? 0 : flash; net.frame(now); FX.render(st === 'race' || st === 'count' ? camL : null, st === 'menu' ? null : me);
   }
-  window.__g = { get wt() { return wt(); }, portraits, play, lookOf, mine, avOk, bdOk, gridNet, camera, inp, readInput, get laps() { return LAPS; }, net, F, switchTo, hurt, say, show, grid, store, clamp, damp, menuOnly: menu, tick: () => draw(performance.now()), draw, flash() { flash = .5; Snd.play('zap'); }, get now() { return now; }, vis: r => r.mesh.root.visible, get me() { return me; }, get riders() { return riders; }, get track() { return track; }, get st() { return st; }, get time() { return time; }, ren, scene, cam, sel, start, sim, step, think, fx, loadTrack, menu, loadAsync, setDpr(v) { dpr = dprMax = v; resize(); } };
+  window.__g = { get wt() { return wt(); }, portraits, play, lookOf, lookMe, resize, mine, avOk, bdOk, gridNet, camera, inp, readInput, get laps() { return LAPS; }, net, F, switchTo, hurt, say, show, grid, store, clamp, damp, menuOnly: menu, tick: () => draw(performance.now()), draw, flash() { flash = .5; Snd.play('zap'); }, get now() { return now; }, vis: r => r.mesh.root.visible, get me() { return me; }, get riders() { return riders; }, get track() { return track; }, get st() { return st; }, get time() { return time; }, ren, scene, cam, sel, start, sim, step, think, fx, loadTrack, menu, loadAsync, setDpr(v) { dpr = dprMax = v; resize(); } };
   const boot = () => { UI.mount({ sel, store, DIFF, show, menu, start: () => start(), grid: () => grid(true), preview: () => preview(), quality(q) { dprMax = q === 'bassa' ? 1 : Math.min(devicePixelRatio || 1, q === 'alta' ? 2.5 : touch ? 1.75 : 2); dpr = dprMax; slow = 0; resize(); } }); menu(); booted = true; requestAnimationFrame(frame); $('load').hidden = true; if (typeof AVATAR === 'undefined') setTimeout(portraits, 400); /* i ritratti veri li fa AVATAR.portrait, fuori schermo */ };
   (document.fonts && document.fonts.load ? Promise.race([document.fonts.load('italic 800 40px Kanit'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(boot, boot);
 }

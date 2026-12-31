@@ -1,59 +1,72 @@
-/* Baia Corallo — molo, spiaggia, mare aperto, galeone, tunnel di corallo, faro, giardino sospeso. */
+/* Baia Corallo — molo, spiaggia, mare aperto con i delfini e l'onda gigante, galeone, tunnel di corallo, faro, volo sull'arcipelago, giardino sospeso, volo sul vulcano. */
 {
   /* faro: centro e raggio della spirale; il portale guarda a nord-est, il varco alto a sud-ovest */
-  const FX = 600, FZ = -170, FR = 17, FY = 2.4;
+  /* il mare aperto (DX) e il cielo sopra l'arcipelago (DZ) spostano tutto cio che viene dopo */
+  const DX = 300, DZ = -180, FX = 600 + DX, FZ = -170, FR = 17, FY = 2.4;
   const spir = helix(FX, FZ, FR, 103 / 360, 887 / 360, 4.2, 44.2, 15);
   const pts = [], at = {}, P = (n, ...q) => { if (n) at[n] = pts.length; pts.push(...q); };
   P('via', [0, 6, -60]); P('molo2', [0, 6, 40]); P('scesa', [-8, 5.6, 125]);
   P('sp1', [-18, 3, 205]); P('sp2', [8, 1.8, 300]); P('sp3', [82, 1.5, 372]); P('riva', [178, .8, 402]);
-  P('m1', [270, 0, 428]); P('m2', [368, 0, 432]); P('m3', [450, 0, 380]); P('m4', [482, 0, 298]); P('m5', [424, 0, 216]); P('m6', [416, 0, 130]);
-  P('nave0', [500, 1.7, 77]); P('nave1', [555, 2.2, 70]); P('nave2', [610, 2.2, 63]);
-  P('tuffo', [690, 1.5, 68]); P('t1', [768, -8, 84]); P('t2', [846, -17, 48]); P('t3', [872, -23, -32]); P('t4', [806, -25, -92]); P('t5', [822, -20, -160]); P('t6', [800, -11, -196]);
-  P('t7', [748, -3, -170]); P('porta', [688, 3.4, -134]); P('porta2', [622.6, 4, -147.6]);
+  P('m1', [270, 0, 428]); P('o1', [350, 0, 450]); P('o2', [432, 0, 474]); P('o3', [512, 0, 466]); P('m1b', [582, 0, 436]); P('m2', [368 + DX, 0, 432]); P('m3', [450 + DX, 0, 380]); P('m4', [482 + DX, 0, 298]); P('m5', [424 + DX, 0, 216]); P('m6', [416 + DX, 0, 130]);
+  P('nave0', [500 + DX, 1.7, 77]); P('nave1', [555 + DX, 2.2, 70]); P('nave2', [610 + DX, 2.2, 63]);
+  P('tuffo', [690 + DX, 1.5, 68]); P('t1', [768 + DX, -8, 84]); P('t2', [846 + DX, -17, 48]); P('t3', [872 + DX, -23, -32]); P('t4', [806 + DX, -25, -92]); P('t5', [822 + DX, -20, -160]); P('t6', [800 + DX, -11, -196]);
+  P('t7', [748 + DX, -3, -170]); P('porta', [688 + DX, 3.4, -134]); P('porta2', [622.6 + DX, 4, -147.6]);
   P('spi', ...spir); at.spiF = pts.length - 1;
-  P('balzo', [579.4, 44.8, -190]); P('volo1', [562, 54, -256]); P('volo2', [505, 70, -322]);
-  P('port1', [418, 84, -362]); P('par1', [342, 86, -385]); P('par2', [285, 91, -450]); P('par3', [212, 97, -498]); P('par4', [135, 98, -482]); P('par5', [72, 93, -432]); P('par6', [8, 88, -420]); P('par7', [-36, 85, -372]);
-  P('port2', [-32, 82, -302]); P('pl1', [-10, 60, -240]); P('pl2', [0, 28, -178]); P('att', [0, 6.6, -118]);
+  P('balzo', [579.4 + DX, 44.8, -190]); P('volo1', [862, 50, -256]); P('volo2', [815, 40, -335]); P('arc1', [740, 27, -385]); P('arc2', [655, 24, -392]); P('arc3', [575, 38, -405]); P('arc4', [494, 63, -482]);
+  P('port1', [418, 84, -362 + DZ]); P('par1', [342, 86, -385 + DZ]); P('par2', [285, 91, -450 + DZ]); P('par3', [212, 97, -498 + DZ]); P('par4', [135, 98, -482 + DZ]); P('par5', [72, 93, -432 + DZ]); P('par6', [8, 88, -420 + DZ]); P('par7', [-36, 85, -372 + DZ]);
+  P('port2', [-32, 82, -302 + DZ]); P('vul', [-56, 70, -408]); P('vul2', [-46, 52, -334]); P('pl1', [-14, 37, -262]); P('pl2', [2, 22, -188]); P('att', [0, 6.6, -118]);
   const N = pts.length, U = (n, f = 0) => ((at[n] + f) % N + N) % N;
+  /* l'onda gigante: parete a destra alta OH, il labbro si chiude sopra la testa. Il gorgo: anello esterno = fionda, occhio = testacoda */
+  const ONDA = [U('o1', -.5), U('m1b', .1)], OH = 7, GO = { u: U('m3', .25), x: -3.5, r: 9.5 }, AN = l => l.map(q => [...q, 4.7]);
   const KIDS = [
     /* 0 canale sotto le palafitte: alta e media marea */
     { kind: 'road', a: U('molo2', .1), b: U('riva', -.25), side: -1, hw: 5.5, via: [[44, .4, 165], [62, 0, 235], [92, 0, 310]], road: 'sand', zones: [{ k: 'water', a: .2, b: .8, amp: .35 }], open: lap => lap < 2 },
     /* 1 lingua di sabbia: solo con la bassa marea */
-    { kind: 'road', a: U('m1', .1), b: U('m6', .35), side: -1, sideOut: -1, hw: 6.5, o: 60, via: [[364, 1.5, 362], [380, 1.8, 300], [380, 1.6, 240]], road: 'sand', pads: [[.45, 0]], open: lap => lap >= 2 },
+    { kind: 'road', a: U('m1b', .1), b: U('m6', .35), side: -1, sideOut: -1, hw: 6.5, o: 60, via: [[364 + DX, 1.5, 362], [380 + DX, 1.8, 300], [380 + DX, 1.6, 240]], road: 'sand', pads: [[.45, 0]], open: lap => lap >= 2 },
     /* 2 grotta dietro la cascata */
-    { kind: 'road', a: U('m4', .02), b: U('nave0', -.35), side: 1, hw: 4, via: [[467, 4.4, 184]], e: 50, o: 22, road: 'sand', secret: true, cover: 'waterfall', under: true, pads: [[.4, 0], [.62, 0]], zones: [{ k: 'indoor', a: .2, b: .78, fog: 0x0c4a5a, near: 16, far: 190, light: .9, sky: 0, hk: 0 }], atmo: { light: 1 } },
+    { kind: 'road', a: U('m4', .02), b: U('nave0', -.35), side: 1, hw: 4, via: [[467 + DX, 4.4, 184]], e: 50, o: 22, road: 'sand', secret: true, cover: 'waterfall', under: true, pads: [[.4, 0], [.62, 0]], zones: [{ k: 'indoor', a: .2, b: .78, fog: 0x0c4a5a, near: 16, far: 190, light: .9, sky: 0, hk: 0 }], atmo: { light: 1 } },
     /* 3 oblo rotto del galeone */
-    { kind: 'road', a: U('nave1', -.4), b: U('tuffo', .2), side: -1, sideOut: -1, hw: 4, via: [[622, 3, 43], [655, 2.4, 42]], e: 42, o: 44, road: 'wood', secret: true, cover: 'planks', coverH: 5, gift: true, pads: [[.36, 0], [.6, 0]] },
+    { kind: 'road', a: U('nave1', -.4), b: U('tuffo', .2), side: -1, sideOut: -1, hw: 4, via: [[622 + DX, 3, 43], [655 + DX, 2.4, 42]], e: 42, o: 44, road: 'wood', secret: true, cover: 'planks', coverH: 5, gift: true, pads: [[.36, 0], [.6, 0]] },
     /* 4 varco nel tunnel */
-    { kind: 'road', a: U('t1', .35), b: U('t4', .1), side: -1, sideOut: -1, hw: 4, via: [[824, -20.5, -18]], e: 46, o: 40, secret: true, cover: 'ivy', coverC: 0x5fd08a, coverC2: 0x146a5a, pads: [[.36, 0], [.62, 0]], atmo: { fog: 0x0a5a86, near: 14, far: 200, light: .9, sky: 0, hk: 0, cau: 1 } },
+    { kind: 'road', a: U('t1', .35), b: U('t4', .1), side: -1, sideOut: -1, hw: 4, via: [[824 + DX, -20.5, -18]], e: 46, o: 40, secret: true, cover: 'ivy', coverC: 0x5fd08a, coverC2: 0x146a5a, pads: [[.36, 0], [.62, 0]], atmo: { fog: 0x0a5a86, near: 14, far: 200, light: .9, sky: 0, hk: 0, cau: 1 } },
     /* 5 stelo d'arcobaleno nel giardino */
     { kind: 'rail', a: U('par2', .1), b: U('par4', .3), side: 1, lift: 4 }
   ];
   MAP({
-    id: 'baia', name: 'Baia Corallo', sub: 'La marea decide la strada', blurb: 'Onde, un galeone, un tunnel di corallo e un giardino nel cielo', level: 1, laps: 3,
+    id: 'baia', name: 'Baia Corallo', sub: 'La marea decide la strada', blurb: 'Un\'onda gigante, un galeone, un tunnel di corallo e due voli sopra le isole', level: 1, laps: 3,
     music: { bpm: 132, root: 43, prog: [0, 5, 3, 7], minor: false, style: 'caraibi' },
     pal: { top: 0x1272d8, mid: 0x6fd0f8, hor: 0xffeccb, sun: 0xfff2c0, fog: 0xc2ecf4, road: '#e8c890', road2: '#d8b47a', line: '#ffffff', trim: 0xff5a4a, trim2: 0xfff6e6, body: 0x8a5e44, sea1: 0x62f4dc, sea2: 0x0a82c0, light: 0xfff0cc, hemi: 0xb8e6ff, ground: 0xcaa070, rim: 0xfff0c0 },
     sunDir: [.55, .52, .4], sea: 'water', seaY: 0, wave: 1, road: 'sand', sky: { cloud: 1.1 }, air: { n: 80, col: 0xffffff, size: .12, v: [1.5, .3, .6] },
-    pts, width: [[0, 11], [U('scesa'), 11], [U('sp1'), 17], [U('sp2'), 20], [U('sp3'), 20], [U('riva'), 16], [U('m2'), 14], [U('m5'), 13], [U('nave0', -.3), 10], [U('nave0'), 7.4], [U('nave2', .1), 7.4], [U('tuffo'), 11], [U('t2'), 9.5], [U('t4'), 11], [U('t6'), 9], [U('t7'), 8], [U('porta'), 6.4], [U('spi'), 6.2], [U('spiF'), 6.2], [U('balzo'), 6.5], [U('volo1'), 10], [U('port1'), 11], [U('par1'), 11], [U('par3'), 13], [U('par4'), 9], [U('par6'), 13], [U('port2'), 11], [U('att'), 13], [N, 11]],
+    pts, width: [[0, 11], [U('scesa'), 11], [U('sp1'), 17], [U('sp2'), 20], [U('sp3'), 20], [U('riva'), 16], [U('m1'), 15], [U('m2'), 14], [U('m5'), 13], [U('nave0', -.3), 10], [U('nave0'), 7.4], [U('nave2', .1), 7.4], [U('tuffo'), 11], [U('t2'), 9.5], [U('t4'), 11], [U('t6'), 9], [U('t7'), 8], [U('porta'), 6.4], [U('spi'), 6.2], [U('spiF'), 6.2], [U('balzo'), 6.5], [U('volo1'), 10], [U('port1'), 11], [U('par1'), 11], [U('par3'), 13], [U('par4'), 9], [U('par6'), 13], [U('port2'), 11], [U('att'), 13], [N, 11]],
     surf: [[U('att', -.2), U('scesa', .35), 'wood'], [U('nave0'), U('nave2', .2), 'wood'], [U('tuffo', .2), U('t7'), { road: 'slab', trim: 0x46f0dc, trim2: 0xfff0d8 }], [U('t7'), U('balzo', .4), 'cobble'], [U('port1'), U('port2', .2), { road: 'moss', trim: 0xffd76a, trim2: 0xfff4ff, curb: { h: .5, n: 5, g: .5 } }]],
+    pipe: [[ONDA[0], ONDA[1], { side: 1, h: OH }]],
     flow: [[U('spi'), U('spiF'), .84], [U('t1'), U('t4'), 1.1]],
     zones: [
       { k: 'water', a: U('riva', .35), b: U('nave0', -.12), amp: 1, buoys: false },
       { k: 'under', a: U('tuffo', .25), b: U('t7', .3), open: true, fog: 0x1b90d2, near: 30, far: 330, light: 1.1, hemi: 0x9ae4ff, view: 200, m0: 5, m1: 12, hide: ['mare', 'cielo', 'dentro il faro'], cau: .28, tube: false, look: { ink: .45, cav: .5 } },
       { k: 'atmo', a: U('porta', .55), b: U('spiF', -.1), light: .8, tint: 0xffe0b0, hemi: 0xd8ecff, ground: 0xc89a78, hemiI: 1.05, view: 90, m0: 20, m1: 45, hide: ['tunnel', 'cielo'], hk: 0 },
-      { k: 'glide', a: U('balzo', .12), b: U('port1', -.18), w: 44, top: 24 },
+      { k: 'glide', a: U('balzo', .12), b: U('port1', -.18), w: 52, top: 30, ups: [[U('arc2', .4), -12, 8, 1], [U('arc3', .2), 11, 8, 1], [U('arc4', .05), -6, 9, 1.15]],
+        /* salita, picchiata fra le guglie, varco basso o alto, arco, trombe marine, corsa al portale */
+        rings: AN([[U('balzo', .6), 0, 13], [U('volo1', .35), 13, 22], [U('volo2', -.05), -11, 9], [U('volo2', .6), -14, 4.5], [U('volo2', .6), 14, 21],
+          [U('arc1', .35), 9, 5], [U('arc2', -.04), -2, 13], [U('arc2', .6), 13, 5], [U('arc2', .55), -12, 24], [U('arc3', .3), 11, 23], [U('arc3', .85), -13, 9], [U('arc4', .3), -6, 26], [U('arc4', .72), 6, 11]]) },
       { k: 'dim', a: U('port1'), b: U('port2', -.1), dim: 'giardino' },
-      { k: 'glide', a: U('port2', .1), b: U('att', -.45), w: 44, top: 26 }
+      { k: 'glide', a: U('port2', .1), b: U('att', -.45), w: 50, top: 30, ups: [[U('vul', .02), 0, 11, 1.15]],
+        rings: AN([[U('port2', .55), 8, 8], [U('vul', .2), 0, 25], [U('vul', .85), -14, 11], [U('vul2', .45), 13, 5], [U('vul2', .5), -12, 22], [U('pl1', .2), -8, 15], [U('pl1', .9), 8, 6], [U('pl2', .3), 0, 9]]) }
     ],
-    kids: KIDS, pads: [[U('molo2', -.5), 0]], boxes: [U('scesa', .3), U('m1', .8), U('nave2', .6), U('t3', .3), U('volo1', .6), U('par4', .5)],
-    shots: [[U('nave0', -.75), -7, 5, 17, 6, 64], [U('t2', .35), 3, 3.4, -6, 12, 72], [24.2, -2, 4, 9, 17, 76], [U('par2', .3), -8, 9, 8, -4, 66]],
+    kids: KIDS, pads: [[U('molo2', -.5), 0]], boxes: [U('scesa', .3), U('m1b', .8), U('nave2', .6), U('t3', .3), U('par1', .6), U('par4', .5)],
+    shots: [[U('o2', -.35), -4, 4.4, 9, 7, 72], [U('t2', .35), 3, 3.4, -6, 12, 72], [U('spi', .2), -2, 4, 9, 17, 76], [U('arc1', .1), 0, 9, 2, -3, 70]],
     /* il cannone di prua: chi esce dalla stiva passa nella canna e viene sparato verso il tuffo */
     mech: {
       f: new Map(), reset() { this.f.clear(); },
       step(r, dt, time, A) {
         let q = this.f.get(r); if (!q) this.f.set(r, q = { s: r.s, lap: 0 });
         const m = A.path && A.path.kind === 'main' ? A.path : null;
-        if (m) { if (this.m !== m) { this.m = m; this.s = m.sOf(U('nave1', .82)); } if (q.s < this.s && r.s >= this.s && r.s < this.s + 12 && r.h < 5) { A.boost(r, .9); A.launch(r, 15); A.snd(r, 'boom'); } q.s = r.s; q.k = 0; }
+        if (m) { if (this.m !== m) { this.m = m; this.s = m.sOf(U('nave1', .82)); } if (q.s < this.s && r.s >= this.s && r.s < this.s + 12 && r.h < 5) { A.boost(r, .9); A.launch(r, 15); A.snd(r, 'boom'); } q.s = r.s; q.k = 0;
+          if (this.om !== m) { this.om = m; this.oa = m.sOf(ONDA[0]); this.ob = m.sOf(ONDA[1]); this.go = m.sOf(GO.u); }
+          /* surf nel tubo: chi resta sulla parete carica il turbo e, dopo poco piu di un secondo, scatta */
+          if (r.s > this.oa && r.s < this.ob) { if (!r.air && r.x > m.hwAt(r.s) * .5) { q.tb = (q.tb || 0) + dt; A.air(r, 13 * dt); A.push(r, 0, 5 * dt); if (q.tb > 1.2 && !q.td) { q.td = 1; A.boost(r, 1, 1.04); A.snd(r, 'good'); A.say(r, 'Nel tubo!', 'good'); } } } else if (q.tb) q.tb = q.td = 0;
+          /* gorgo: tira verso il centro; se lo costeggi ti fionda fuori */
+          { const d = r.s - this.go, e = r.x - GO.x, D = Math.hypot(d, e); if (D < GO.r && r.h < 3) { q.gg = 1; A.push(r, -Math.sign(e) * 9 * dt * (1 - D / GO.r), 0); } else if (q.gg) { q.gg = 0; if (r.stun <= 0 && d > 0) { A.boost(r, .9, 1.02); A.snd(r, 'good'); A.say(r, 'Fionda!', 'good'); } } } }
         /* tesoro: chi trova un passaggio nascosto riempie il turbo; nella stiva c'e anche un oggetto */
         else { q.s = 1e9; const k = A.path; if (k && k.def && k.def.gift && r.s > k.len * .24) A.push(r, 0, 60 * dt); if (k && k.secret && !q.k && r.s > k.len * .42) { q.k = 1; A.air(r, 60); if (k.def.gift) { A.boost(r, 2.6, 1.16); A.push(r, 0, 16); A.give(r); A.snd(r, 'boom'); } else A.boost(r, 1.1, 1.08); } }
         if (r.lap !== q.lap) { q.lap = r.lap; if (r.lap === 1) A.say(r, 'La marea scende'); if (r.lap === 2) A.say(r, 'Bassa marea: affiora la sabbia'); }
@@ -67,17 +80,17 @@
       /* ---- terra: villaggio a ovest, spiaggia, promontorio della grotta, banco del galeone, isola del faro ---- */
       const DV = (x, z) => { let d = 1e9; for (let i = at.scesa; i <= at.riva; i++) { const a = pts[i], b = pts[i + 1], ex = b[0] - a[0], ez = b[2] - a[2], k = C.clamp(((x - a[0]) * ex + (z - a[2]) * ez) / (ex * ex + ez * ez), 0, 1); d = Math.min(d, Math.hypot(x - a[0] - ex * k, z - a[2] - ez * k)); } return d; };
       C.terrain({
-        x0: -360, z0: -330, x1: 1010, z1: 760, cell: 10, min: -29, pat: 'sand', bank: .85,
+        x0: -360, z0: -330, x1: 1010 + DX, z1: 760, cell: 10, min: -29, pat: 'sand', bank: .85,
         h: (x, z) => {
-          let y = -9 - 23 * sm(560, 740, x) - 14 * sm(-60, -260, z) * sm(40, 160, x);
+          let y = -9 - 23 * sm(560 + DX, 740 + DX, x) - 25 * sm(290, 370, x) * (1 - sm(530, 610, x)) - 14 * sm(-60, -260, z) * sm(40, 160, x);
           y = Math.max(y, C.lerp(2.6, -8, sm(16, 78, DV(x, z))));
-          const w = sm(-22, -130, x) * (1 - sm(560, 700, z)), n = sm(400, 520, z + (x < 60 ? 0 : (x - 60) * -.18)) * (1 - sm(250, 420, x));
+          const w = sm(-22, -130, x) * (1 - sm(560, 700, z)) * (1 - sm(-235, -322, z)), n = sm(400, 520, z + (x < 60 ? 0 : (x - 60) * -.18)) * (1 - sm(250, 420, x));
           y = Math.max(y, -6 + w * (12 + 74 * ridge(x, z, .0085) * sm(-70, -230, x) + 10 * fbm(x, z, .02)));
           y = Math.max(y, -6 + n * (11 + 66 * ridge(x + 40, z, .009) * sm(440, 600, z) + 8 * fbm(x, z, .02)));
-          y = Math.max(y, -9 + 64 * bell(x, z, 494, 184, 40) * (.75 + .45 * ridge(x, z, .02)));
-          y = Math.max(y, -9 + 11.4 * bell(x, z, 556, 68, 72)); y = Math.max(y, -9 + 8.4 * bell(x, z, 388, 300, 52));
+          y = Math.max(y, -9 + 64 * bell(x, z, 494 + DX, 184, 40) * (.75 + .45 * ridge(x, z, .02)));
+          y = Math.max(y, -9 + 11.4 * bell(x, z, 556 + DX, 68, 72)); y = Math.max(y, -9 + 8.4 * bell(x, z, 388 + DX, 300, 52));
           y = Math.max(y, 3 - 26 * sm(58, 104, Math.hypot(x - FX, z - FZ)));
-          return y + 1.6 * fbm(x, z, .05);
+          return C.lerp(y + 1.6 * fbm(x, z, .05), -34, sm(-285, -326, z));
         },
         col: (x, z, y, s) => y < -14 ? (fbm(x, z, .03) > .5 ? 0x5fa8a0 : 0x7fc0a8) : y < 4.4 ? (y < -2 ? 0xe0cc92 : y < 1.2 ? 0xeacf98 : 0xffe6ae) : s > .95 ? 0xb08a70 : s > .7 ? 0xc8a078 : y > 48 ? 0x9bd86e : fbm(x, z, .02) > .52 ? 0x57b64c : 0x74c654
       });
@@ -126,21 +139,68 @@
       /* ---- 3. mare aperto ---- */
       /* faraglione: strati di calcare consumati dal mare, muschio in cima, anello di schiuma */
       const stack = v => { const g = new C.Geo(), one = (r, h, x, z, sd) => { const q = rk(1, sd, 16), P = q.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), k = 1 + .09 * Math.sin(y * 14 + sd) - .16 * Math.max(0, y) - .14 * Math.exp(-((y + .28) ** 2) * 60); P.setXYZ(i, P.getX(i) * r * k, y * h, P.getZ(i) * r * k); } q.computeVertexNormals(); g.add(q, sd % 2 ? 0xc8a888 : 0xb8947a, { t: [x, h * .3, z] }).add(rk(1, sd + 5, 12), 0x6ac256, { s: [r * .72, h * .2, r * .72], t: [x, h * 1.16, z] }); }; one(6, 13, 0, 0, v * 3 + 1); one(4, 7.5, 6, 2, v * 3 + 2); one(3.2, 5, -5, 3.6, v * 3 + 3); if (v) one(3.6, 9, -3.6, -4.4, v * 3 + 4); return g.add(C.gT(9.6, 1.1, 4, 24), 0xf4ffff, { r: [1.571, 0, 0], s: [1, .9, .16], t: [.4, 1.5, .6], glow: .2 }); }, ST = [stack(0), stack(1)].map(g => g.build());
+      let ARCO = null, SAIL = null;
       C.section('largo', U('riva'), U('nave0'), 300, () => {
         const bo = new C.Geo().add(C.lathe([[0, -.5], [.9, -.2], [1, .3], [.5, .7], [.22, 2.2], [0, 2.3]], 7), 0xff5a4a).add(C.gS(.34, 6, 4), 0xffe07a, { t: [0, 2.6, 0], glow: 1.3 }); C.inst(bo, C.along(U('riva', .45), U('nave0', -.3), 21, { x: .8, up: 1, rad: .6 }), { mat: { anim: 'float', amp: 1 }, name: 'boe', pass: true, cell: 1600 });
-for (const v of [0, 1]) C.inst(ST[v], C.scatter({ n: 5, a: U('riva', .7), b: U('m6'), r: [17, 95], side: 1, rad: 11, h: 14, y: () => -1.4, gap: 28, sc: [.9, 2] }).concat(C.scatter({ n: 3, a: U('m1', .5), b: U('m4', .4), r: [22, 60], side: -1, rad: 11, h: 14, y: () => -1.4, gap: 28, sc: [.6, 1], where: (x, z) => Math.hypot(x - 392, z - 310) > 60 ? 1 : 0 })), { mat: 'rock', name: 'faraglioni', cell: 1600 });
-        C.inst(ST[1], [C.q(372, -1.5, 40, 2.2, 1), C.q(418, -1.5, 5, 1.7, 2.4), C.q(330, -1.5, 90, 1.5, 4)], { mat: 'rock', name: 'faraglioni', cell: 1600 });
+for (const v of [0, 1]) C.inst(ST[v], C.scatter({ n: 4, a: U('m1b', .6), b: U('m6'), r: [17, 95], side: 1, rad: 11, h: 14, y: () => -1.4, gap: 28, sc: [.9, 2] }).concat(C.scatter({ n: 3, a: U('m1b', .5), b: U('m4', .4), r: [22, 60], side: -1, rad: 11, h: 14, y: () => -1.4, gap: 28, sc: [.6, 1], where: (x, z) => Math.hypot(x - 392 - DX, z - 310) > 60 ? 1 : 0 })), { mat: 'rock', name: 'faraglioni', cell: 1600 });
+        C.inst(ST[1], [C.q(372 + DX, -1.5, 40, 2.2, 1), C.q(418 + DX, -1.5, 5, 1.7, 2.4), C.q(330 + DX, -1.5, 90, 1.5, 4)], { mat: 'rock', name: 'faraglioni', cell: 1600 });
         /* arco di roccia: segna la grande curva da lontano */
-const ar = new C.Geo(), AP = Array.from({ length: 15 }, (_, i) => { const a = Math.PI * i / 14; return [Math.cos(a) * 25 + Math.sin(i * 2.1) * 1.2, Math.pow(Math.sin(a), .8) * 25 - 3, Math.sin(i * 1.3) * 1.6]; }); ar.add(C.sweep(AP, k => 4.6 + 3.6 * Math.pow(Math.abs(k * 2 - 1), 3) + .8 * Math.sin(k * 23) + .5 * Math.sin(k * 51), 14), 0xc8a888); for (let i = 0; i < 9; i++) { const P = AP[3 + i]; ar.add(rk(3.6, i + 3), i % 2 ? 0x5fb84e : 0x7acc5a, { s: [1.5, .5, 1.5], t: [P[0] * 1.06, P[1] + 4.4, P[2]] }); if (i % 2) ar.add(C.sweep([[P[0], P[1] - 3, P[2] + 3], [P[0] + .4, P[1] - 6, P[2] + 4], [P[0], P[1] - 9, P[2] + 3.6]], k => .22 * (1.1 - k), 4), 0x4f9a4a); } for (const q of [-1, 1]) for (let i = 0; i < 3; i++) ar.add(rk(6 - i, i + q * 4 + 9, 12), i % 2 ? 0xb89478 : 0xd0b092, { s: [1, 1.1, 1], t: [q * (27 + i * 4), -1, (i - 1) * 6.5] });
-        C.inst(ar, [{ m: C.frame(S(U('m2', .35)), 0, 0, { up: 1 }) }, { m: C.frame(S(U('m4', -.35)), 0, 0, { up: 1, sc: [1.1, 1.3, 1.1] }) }], { mat: 'rock', name: 'arco', far: 900, cell: 1600 });
+let ar; const ar_ = new C.Geo(), AP = Array.from({ length: 15 }, (_, i) => { const a = Math.PI * i / 14; return [Math.cos(a) * 25 + Math.sin(i * 2.1) * 1.2, Math.pow(Math.sin(a), .8) * 25 - 3, Math.sin(i * 1.3) * 1.6]; }); ar_.add(C.sweep(AP, k => 4.6 + 3.6 * Math.pow(Math.abs(k * 2 - 1), 3) + .8 * Math.sin(k * 23) + .5 * Math.sin(k * 51), 14), 0xc8a888); for (let i = 0; i < 9; i++) { const P = AP[3 + i]; ar_.add(rk(3.6, i + 3), i % 2 ? 0x5fb84e : 0x7acc5a, { s: [1.5, .5, 1.5], t: [P[0] * 1.06, P[1] + 4.4, P[2]] }); if (i % 2) ar_.add(C.sweep([[P[0], P[1] - 3, P[2] + 3], [P[0] + .4, P[1] - 6, P[2] + 4], [P[0], P[1] - 9, P[2] + 3.6]], k => .22 * (1.1 - k), 4), 0x4f9a4a); } for (const q of [-1, 1]) for (let i = 0; i < 3; i++) ar_.add(rk(6 - i, i + q * 4 + 9, 12), i % 2 ? 0xb89478 : 0xd0b092, { s: [1, 1.1, 1], t: [q * (27 + i * 4), -1, (i - 1) * 6.5] });
+        ar = ARCO = ar_.build(); C.inst(ar, [{ m: C.frame(S(U('m1', -.05)), 0, 0, { up: 1, sc: [1.2, 1.15, 1.1] }) }, { m: C.frame(S(U('m2', .35)), 0, 0, { up: 1 }) }, { m: C.frame(S(U('m4', -.35)), 0, 0, { up: 1, sc: [1.1, 1.3, 1.1] }) }], { mat: 'rock', name: 'arco', far: 900, cell: 1600 });
         put('rowboat', { v: 2 }, [C.q(215, 0, 460, 1.6, 1), C.q(300, 0, 480, 1.5, 2.2)], { mat: { anim: 'float', amp: 1 }, name: 'barche' });
         const sail = new C.Geo().merge(new C.Geo().add(rk(1, 2), 0xffffff, { s: [1.5, .7, 4.4] })).add(C.gC(.12, .16, 11, 6), 0x8a5a38, { t: [0, 5.5, .4] }).add(C.plate([[0, 0], [5, .4], [0, 9.4]], .08), 0xffffff, { r: [0, -1.57, 0], t: [0, 1.4, .2] }).add(C.plate([[0, 0], [-3.4, .4], [0, 8]], .08), 0xff6a5a, { r: [0, -1.57, 0], t: [0, 1.6, .7] });
-        C.move({ geo: sail, n: 5, name: 'vele', far: 900, pass: true, mat: 'float', at(i, t, o) { const a = t * .02 + i * 1.3; o.wx = 300 + Math.cos(a) * 280; o.wz = 560 + Math.sin(a) * 90; o.wy = .2; o.ry = -a; o.sc = 1.5; } });
-        if (L) L.move(C, 'gull', { n: 5, lod: 1, far: 260, pass: true, at(i, t, o) { const a = t * .35 + i * .7, r = 26 + i * 5; o.st = 4; o.k = (t * 1.1 + i * .3) % 1; o.wx = 300 + i * 24 + Math.cos(a) * r; o.wz = 380 - i * 18 + Math.sin(a) * r; o.wy = 13 + (i % 4) * 4 + Math.sin(t * .8 + i) * 1.5; o.ry = -a; o.sc = 1.5; } });
+        SAIL = sail.build(); C.move({ geo: SAIL, n: 6, name: 'vele', far: 900, pass: true, mat: 'float', at(i, t, o) { const a = t * .02 + i * 1.3; o.wx = 440 + Math.cos(a) * 400; o.wz = 610 + Math.sin(a) * 80; o.wy = .2; o.ry = -a; o.sc = 1.5; } });
+        if (L) L.move(C, 'gull', { n: 5, lod: 1, far: 260, pass: true, at(i, t, o) { const a = t * .35 + i * .7, r = 26 + i * 5; o.st = 4; o.k = (t * 1.1 + i * .3) % 1; o.wx = 330 + i * 70 + Math.cos(a) * r; o.wz = 400 - i * 14 + Math.sin(a) * r; o.wy = 13 + (i % 4) * 4 + Math.sin(t * .8 + i) * 1.5; o.ry = -a; o.sc = 1.5; } });
       });
-      if (L) L.actor(C, 'turtle', { n: 3, lod: 1, r: 2.8, hgt: 1.8, hit: 'launch', tell: { k: 'ring', c: 0x5affc0 }, at(i, t, o) { o.s = S(U('m1', .85 + i * 1.15)); o.x = Math.sin(t * .4 + i * 1.9) * 7.5; o.h = .1; o.ry = Math.cos(t * .4 + i * 1.9) > 0 ? Math.PI / 2 : -Math.PI / 2; o.sc = 1.35; } });
+      if (L) L.actor(C, 'turtle', { n: 3, lod: 1, r: 2.8, hgt: 1.8, hit: 'launch', tell: { k: 'ring', c: 0x5affc0 }, at(i, t, o) { o.s = S(U('m1b', .7 + i * 1.3)); o.x = Math.sin(t * .4 + i * 1.9) * 7.5; o.h = .1; o.ry = Math.cos(t * .4 + i * 1.9) > 0 ? Math.PI / 2 : -Math.PI / 2; o.sc = 1.35; } });
+      /* ---- 3b. i delfini: saltano a fianco di chi corre e altri scavalcano la rotta ---- */
+      {
+        const d = new C.Geo(), top = 0x3f8fc8, bel = 0xeaf8ff, B = [[0, 0, -2.6], [0, .16, -1.6], [0, .3, -.4], [0, .28, .8], [0, .1, 1.8]];
+        d.add(C.sweep(B, k => .16 + .62 * Math.pow(Math.sin(Math.PI * Math.min(1, .06 + k * .8)), .8), 10), top).add(C.sweep(B.map(p => [p[0], p[1] - .17, p[2] + .1]), k => .1 + .56 * Math.pow(Math.sin(Math.PI * Math.min(1, .06 + k * .78)), .9), 9), bel);
+        d.add(C.gS(.56, 12, 9), top, { t: [0, .1, 1.85], s: [.95, .9, 1.1] }).add(C.gC(.14, .24, 1, 8), top, { r: [Math.PI / 2, 0, 0], t: [0, -.04, 2.7] }).add(C.gC(.12, .2, .9, 8), bel, { r: [Math.PI / 2, 0, 0], t: [0, -.15, 2.6] });
+        d.add(C.plate([[-.2, 0], [1.1, 0], [-.35, 1.15]], .12, .03), top, { r: [0, Math.PI / 2, 0], t: [0, .82, .3] });
+        for (const s of [-1, 1]) d.add(C.plate([[0, -.32], [s * 1.35, -1], [s * .3, .4]], .1, .03), top, { r: [Math.PI / 2, 0, 0], t: [0, 0, -2.55], an: 'bob', pv: [0, 0, -2], sp: 1.4, am: .12 }).add(C.plate([[0, 0], [s * 1.3, -.9], [0, -.7]], .1, .03), top, { r: [Math.PI / 2 - .3, 0, 0], t: [s * .5, -.2, 1] }).add(C.gS(.1, 7, 5), 0x14202c, { t: [s * .47, .16, 2.2] }).add(C.gS(.04, 5, 4), 0xffffff, { t: [s * .53, .2, 2.24], glow: 1 });
+        const A0 = S(U('riva', .5)), A1 = S(U('m4')) - A0, G = d.build(), salto = (o, q, H) => { o.h = -2.6 + H * Math.sin(Math.PI * q); o.rx = -Math.cos(Math.PI * q) * .95; };
+        C.move({ geo: G, n: 9, name: 'delfini', far: 230, pass: true, at(i, t, o) { const q = (t / 1.9 + i * .37) % 1; o.s = A0 + ((t * 34 + i * A1 / 9) % A1); o.x = (i % 3 === 1 ? 1 : -1) * (C.main.hwAt(o.s) + 1.5 + (i * 5 % 4)); salto(o, q, 7.4); o.ry = Math.PI; o.sc = 1.45; } });
+        C.move({ geo: G, n: 5, name: 'delfini', far: 260, pass: true, at(i, t, o) { const q = (t / 2.6 + i * .31) % 1, sd = i % 2 ? 1 : -1; o.s = S(i < 3 ? U('riva', .75 + i * .3) : U('m2', .7 + (i - 3) * 1.1)) + q * 14; o.x = sd * (19 - 38 * q); salto(o, q, 11.5); o.ry = -sd * Math.PI / 2; o.sc = 1.7; } });
+      }
+      /* ---- 3c. l'onda gigante: si gonfia a destra, il labbro si chiude sopra la testa, poi crolla ---- */
+      C.section('onda gigante', U('o1', -.6), U('m1b', .2), 430, () => {
+        const a = S(ONDA[0]), b = S(ONDA[1]), M = C.main, Pp = [], Uv = [], Ii = [], LB = []; let row = 0, W = 0;
+        for (let s = a; s <= b + .1; s += 3.6, row++) {
+          const f = (s - a) / (b - a), k = M.pipeAt(s), hw = M.hwAt(s), c = sm(.08, .34, f) * sm(.985, .8, f), H = OH * k, wob = .5 * Math.sin(s * .11) + .35 * Math.sin(s * .23 + 1), X = [], add = (x, h, t) => X.push([x, h, t]);
+          for (let i = 0; i <= 6; i++) { const x = hw * (.3 + .7 * i / 6); add(x, M.pipeY(s, x) - (i ? .12 : .8), .4 * i / 6); }
+          const P0 = [hw + 1.4, H * 1.16], cu = [[2.9, 3.2], [2.7, 6], [.6, 8.3], [-3, 9.1], [-7, 8], [-9.8, 5.5]]; cu.forEach(([x, h], i) => add(C.lerp(P0[0], hw + x + wob * i * .16, c), C.lerp(P0[1], H + h * k + wob * i * .12, c), .4 + .2 * (i + 1) / 6));
+          const cb = [[-9.2, 6.6], [-6.4, 9.4], [-2.6, 10.6], [1.6, 9.8], [5, 6.4]]; cb.forEach(([x, h], i) => add(C.lerp(P0[0] + .3 + i * .5, hw + x + wob * (4 - i) * .16, c), C.lerp(P0[1] - i * .2, H + h * k, c), .62 + .04 * i));
+          add(hw + 11, H * (.62 + .3 * c), .85); add(hw + 21, H * .24, .93); add(hw + 34, -1.4, 1);
+          W = X.length; X.forEach(([x, h, t], i) => { const w = C.pos(s, x, h); Pp.push(w.x, w.y, w.z); Uv.push(s / 10, t); if (row && i) { const n = row * W + i; Ii.push(n - W - 1, n - W, n - 1, n - W, n, n - 1); } });
+          if (row % 2 && c > .5) { const t = X[12], w = C.pos(s, t[0], t[1]); LB.push(C.q(w.x, w.y, w.z, .8 + (row * 7 % 5) * .16, row)); } if (row % 3 === 1 && k > .5) { const w = C.pos(s, hw + 2.6 - c * 5, H + 10 * c); LB.push(C.q(w.x, w.y, w.z, 1 + (row * 5 % 4) * .22, row * 2)); }
+        }
+        const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(Pp, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(Uv, 2)); g.setIndex(Ii); g.computeVertexNormals();
+        const w3 = c => ({ value: new T3.Color(c) }), mat = C.smat(`float t=vU.y,x=vU.x;float n=ns(vec2(x*2.2-uT*.5,t*11.-uT*2.3)),n2=ns(vec2(x*5.5-uT*.9,t*26.-uT*4.4));
+          vec3 c=mix(cb,cm,smoothstep(0.,.2,t));c=mix(c,cl,smoothstep(.16,.44,t));c+=cl*.32*smoothstep(.24,.42,t)*(1.-smoothstep(.46,.58,t));
+          float bd=smoothstep(.56,.6,n);c=mix(c,cl*1.12,bd*.55*smoothstep(.04,.16,t)*(1.-smoothstep(.5,.6,t)));c=mix(c,vec3(1.),smoothstep(.71,.745,n2*.5+n*.5)*.85);
+          float n3=ns(vec2(x*15.-uT*1.6,t*70.-uT*9.));c*=1.+.14*(smoothstep(.45,.75,n3)-.4)*smoothstep(90.,14.,length(vW-cameraPosition));float lip=smoothstep(.5,.545,t+.07*(n-.5))*(1.-smoothstep(.68,.76,t+.16*(n2-.5)));c=mix(c,vec3(.97,1.,1.),lip*.93);
+          c=mix(c,cm,smoothstep(.7,.8,t)*.7);c=mix(c,cb,smoothstep(.84,1.,t)*.5);c=mix(c,vec3(1.),smoothstep(.045,.02,abs(t-.05-.03*n))*.55);
+          float al=smoothstep(0.,.02,t)*smoothstep(1.,.95,t);gl_FragColor=vec4(haze(c,vW),al);`, { cb: w3(0x1296c8), cm: w3(0x16b8cc), cl: w3(0x6ff2da) }, { vh: WAVE, vx: 'q.y+=wv(q.xz,uR)*.95;', transparent: true });
+        C.one(g, { mat, name: 'onda gigante', pass: true, far: 1200 });
+        { const sf = new C.Geo(); for (let i = 0; i < 6; i++) sf.add(C.gS(.62 - (i % 3) * .13, 9, 7), i % 2 ? 0xe6fcff : 0xffffff, { t: [Math.cos(i * 2.4) * .9, Math.sin(i * 1.7) * .5, (i - 2.5) * .62], glow: .75 }); C.inst(sf, LB, { mat: 'bob', name: 'spuma del labbro', pass: true, cell: 1600, far: 420 }); }
+      });
+      /* dopo l'onda: slalom di boe giganti, e pesci volanti che attraversano */
+      { const bo = new C.Geo().add(C.lathe([[0, -1], [2, -.5], [2.3, .5], [1.5, 1.4], [.9, 3.4], [.7, 4.4], [0, 4.5]], 16), 0xff5a4a).add(C.gC(1.32, 1.62, .8, 16), 0xffffff, { t: [0, 1.7, 0] }).add(C.gC(.82, .95, .7, 14), 0xffffff, { t: [0, 3.5, 0] }).add(C.gS(.6, 10, 8), 0xffe07a, { t: [0, 5, 0], glow: 1.5 }).add(C.gT(2.5, .28, 5, 22), 0xf4ffff, { r: [1.57, 0, 0], t: [0, .1, 0], glow: .3 });
+        const BO = [[U('m1b', .3), -5], [U('m1b', .55), 5.5], [U('m2', -.15), -6], [U('m2', .1), 4], [U('m5', -.4), 4.5], [U('m5', .05), -5.5]]; C.actor({ name: 'boe giganti', geo: bo, n: 6, r: 2.1, hgt: 5, hit: 'bounce', tell: false, far: 330, at(i, t, o) { o.s = S(BO[i][0]); o.x = BO[i][1]; o.h = C.main.waveAt(o.s, o.x, t) - .1; o.rz = .12 * Math.sin(t * 1.2 + i); o.rx = .1 * Math.cos(t + i * 2); o.sc = 1.1; } });
+        const fv = new C.Geo().add(C.sweep([[0, 0, -1.2], [0, .08, -.3], [0, 0, 1]], k => .08 + .3 * Math.sin(Math.PI * k), 8), 0x3a9ae8).add(C.plate([[0, -.1], [-.45, -.7], [0, .9], [.45, -.7]], .06), 0x9ae8ff, { r: [Math.PI / 2, 0, 0], t: [0, 0, -1.3] }); for (const q of [-1, 1]) fv.add(C.plate([[0, .4], [q * 1.7, -.5], [q * .9, -.6], [0, -.3]], .05), 0xc8f6ff, { r: [Math.PI / 2, 0, 0], t: [0, .12, .2], glow: .3, an: 'flap', pv: [0, .1, 0], sp: 3, am: .35 });
+        C.move({ geo: fv, n: 18, name: 'pesci volanti', pass: true, far: 230, at(i, t, o) { const gq = i / 6 | 0, q = (t / 3.1 + gq * .33 + (i % 6) * .035) % 1, k = q / .62, sd = gq % 2 ? 1 : -1; o.on = k < 1; if (!o.on) return; o.s = S([U('m1b', .45), U('m2', .5), U('m5', -.2)][gq]) + (i % 6) * 2.6 - 6 + k * 9; o.x = sd * (22 - 44 * k); o.h = -.8 + (5 + i % 3 * 1.3) * Math.sin(Math.PI * k); o.ry = -sd * Math.PI / 2; o.rx = -Math.cos(Math.PI * k) * .5; o.sc = 1.5; } }); }
+      /* ---- 3d. il gorgo ---- */
+      C.section('gorgo', GO.u - .6, GO.u + .4, 260, () => {
+        const g = new T3.RingGeometry(.3, GO.r * 1.12, 40, 10).rotateX(-Math.PI / 2), w3 = c => ({ value: new T3.Color(c) }), p = C.pos(S(GO.u), GO.x, .28);
+        C.one(g, { pos: p.toArray(), name: 'gorgo', pass: true, order: 1, mat: C.smat(`vec2 p=vU-.5;float d=length(p)*2.,a=atan(p.y,p.x);float s=fract(a/6.2832*4.+log(d+.06)*1.7+uT*1.1);float k=smoothstep(.42,.5,s)*smoothstep(.98,.86,s);vec3 c=mix(cd,cm,smoothstep(.05,.75,d));c=mix(c,vec3(1.),k*.85);c=mix(c,vec3(.02,.2,.34),smoothstep(.26,.1,d));gl_FragColor=vec4(haze(c,vW),smoothstep(1.,.86,d)*.96);`, { cd: w3(0x0a5a92), cm: w3(0x28c0d0) }, { vh: WAVE, vx: 'q.y+=wv((modelMatrix*q).xz,uR);', transparent: true, depthWrite: false }) });
+        const dt = new C.Geo().add(C.gB(2.6, .3, .5), 0xa8683a).merge(new C.Geo().add(C.gC(.6, .6, 1.4, 9), 0xc0783a).add(C.gT(.62, .08, 4, 10), 0xffd23a, { r: [1.57, 0, 0] }), { t: [1.6, .2, 1], r: [1.2, .4, 0] });
+        C.move({ geo: dt, n: 6, name: 'rottami', pass: true, far: 220, at(i, t, o) { const q = 1 - (t * .09 + i / 6) % 1, r = GO.r * (.25 + .8 * q), a = -t * 1.3 / (.4 + q) - i * 2.1; o.s = S(GO.u) + Math.sin(a) * r; o.x = GO.x + Math.cos(a) * r; o.h = C.main.waveAt(o.s, o.x, t) - (1 - q) * .9; o.ry = a; } });
+      });
+      C.actor({ name: 'occhio del gorgo', geo: new C.Geo().add(C.gC(.1, .1, .1, 4), 0x0a4a7a), n: 1, r: 2.3, hgt: 2, hit: 'spin', tell: { k: 'ring', c: 0xff5a3a, r: 3.2 }, at(i, t, o) { o.s = S(GO.u); o.x = GO.x; o.h = 0; } });
       /* la lingua di sabbia: sale dal mare quando la marea scende */
-      C.section('secca', U('m1', -.2), U('m6', .6), 330, q => {
+      C.section('secca', U('m1b', -.2), U('m6', .6), 330, q => {
         const k = C.main.kids[1], sand = new C.Geo(); for (let i = 0; i < 26; i++) sand.add(rk(1, i), i % 2 ? 0xf0d79c : 0xe6c98c, { s: [15 + (i * 5 % 6), 2.1, 13], t: C.pos(k.len * (.1 + .8 * i / 25), 0, -2.5, k).toArray() }); C.one(sand, { mat: 'sand', name: 'secca', pass: true });
         const rib = new C.Geo(); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) rib.add(C.sweep([[0, -.8, i * 2.1], [s * 3.2, .4, i * 2.1], [s * 4, 3.4, i * 2.1], [s * 3.1, 5.6 - Math.abs(i - 3) * .5, i * 2.1]], .34, 6), i % 2 ? 0x8a6a50 : 0x74563f); rib.add(C.sweep([[0, -.6, -2], [0, -.9, 6], [0, .4, 15]], .5, 6), 0x5f4634);
         C.inst(rib, C.along(.5, .8, 50, { path: k, x: 11, side: 'alt', up: 1, ry: j => .5 + j }), { name: 'relitti' }); C.inst(lib('chest'), C.along(.3, .8, 50, { path: k, x: 3, side: 'alt', up: 1, sc: 1.5, ry: j => j * 2 }), { name: 'forzieri' }); C.inst(lib('coral', { kind: 1, c: 0xff8a5a }), C.along(.15, .88, 26, { path: k, x: 4, side: 'alt', up: 1, sc: 1.3 }), { name: 'coralli', cell: 1600 });
@@ -173,14 +233,14 @@ const ar = new C.Geo(), AP = Array.from({ length: 15 }, (_, i) => { const a = Ma
         const oc = new C.Geo(), hd = new T3.SphereGeometry(1, 26, 18), hp = hd.attributes.position, V = new V3(); for (let i = 0; i < hp.count; i++) { V.fromBufferAttribute(hp, i); const k = 1 + .14 * V.y + .05 * Math.sin(V.x * 5) * Math.cos(V.z * 5); hp.setXYZ(i, V.x * k * 10, V.y * 12.5 + (V.y > 0 ? V.y * 2 : 0), V.z * k * 10.5 - Math.max(0, V.y) * 3); } hd.computeVertexNormals(); oc.add(hd, 0xb84ae0, { t: [0, 6, 0] });
         for (let i = 0; i < 16; i++) { const a = i * 2.4, y = 9 + (i % 5) * 2, r = 8.8 - (y - 9) * .38; oc.add(C.gS(1, 9, 6), 0x8a30c0, { s: [1.3, 1.1, .5], r: [0, Math.PI / 2 - a, 0], t: [Math.cos(a) * r, y, Math.sin(a) * r - 1.5] }); }
         for (const s of [-1, 1]) oc.add(C.gS(2.9, 16, 12), 0xfff4d8, { t: [s * 4.4, 7.2, 8], glow: .25 }).add(C.gS(1.5, 12, 9), 0x1a1030, { s: [.6, 1.25, .6], t: [s * 4.2, 7.2, 10.5] }).add(C.gS(.5, 8, 6), 0xffffff, { t: [s * 4.2 + .8, 8.3, 11.2], glow: 1 }).add(C.gB(6, 1.2, 1.4), 0x8a30c0, { r: [.2, 0, s * .38], t: [s * 4.4, 10.3, 9.2] });
-        C.move({ geo: oc, name: 'piovra', far: 420, pass: true, at(i, t, o) { o.wx = 521; o.wz = 22; o.wy = -5.5 + 1.2 * Math.sin(t * .8); o.ry = -.8 + .18 * Math.sin(t * .5); o.rz = .06 * Math.sin(t * .9); } });
+        C.move({ geo: oc, name: 'piovra', far: 420, pass: true, at(i, t, o) { o.wx = 521 + DX; o.wz = 22; o.wy = -5.5 + 1.2 * Math.sin(t * .8); o.ry = -.8 + .18 * Math.sin(t * .5); o.rz = .06 * Math.sin(t * .9); } });
         if (L) {
-          L.place(C, 'octoarm', [[506, 40, 2.2, -1.1], [534, 45, 3.2, 0], [549, 41, 3.4, .25], [493, 26, 2.3, -1.4]].map(([x, z, sc, r], i) => ({ x, y: -2, z, sc, ry: r, phase: i * .23 })), { lod: 1 });
+          L.place(C, 'octoarm', [[506, 40, 2.2, -1.1], [534, 45, 3.2, 0], [549, 41, 3.4, .25], [493, 26, 2.3, -1.4]].map(([x, z, sc, r], i) => ({ x: x + DX, y: -2, z, sc, ry: r, phase: i * .23 })), { lod: 1 });
           /* i tentacoli liberi sferzano il canale d'ingresso: si vede da quale parte, si passa dall'altra */
           L.actor(C, 'octoarm', { n: 3, lod: 1, r: 2.4, hgt: 7, hit: 'bounce', at(i, t, o) { o.s = S(U('m6', .12 + i * .3)); o.x = (i % 2 ? -1 : 1) * 9.5; o.h = -1.6; o.ry = (i % 2 ? 1 : -1) * Math.PI / 2; o.sc = 1.35; L.cycle(o, t, 4.2, .9, 1, i / 3); } });
         }
         /* cannonate: palle in arco dal ponte, colonna d'acqua dove cadono */
-        const ball = new C.Geo().add(C.gS(.9, 12, 9), 0x34343f).add(C.gS(.3, 8, 6), 0xffc04a, { t: [0, .8, 0], glow: 1.5 }), T = 4.6, T0 = (i, t) => { const q = t / T + i * .271; return [Math.floor(q), (q - Math.floor(q)) * T]; }, land = (i, n) => { const a = ((n * 7 + i * 5) % 11) / 11; return [i % 2 ? 470 - a * 44 : 660 + a * 60, i % 2 ? 40 - a * 55 : 130 + a * 40]; }, from = i => [540 + i * 12, 9.6, i % 2 ? 56 : 84];
+        const ball = new C.Geo().add(C.gS(.9, 12, 9), 0x34343f).add(C.gS(.3, 8, 6), 0xffc04a, { t: [0, .8, 0], glow: 1.5 }), T = 4.6, T0 = (i, t) => { const q = t / T + i * .271; return [Math.floor(q), (q - Math.floor(q)) * T]; }, land = (i, n) => { const a = ((n * 7 + i * 5) % 11) / 11; return [DX + (i % 2 ? 470 - a * 44 : 660 + a * 60), i % 2 ? 40 - a * 55 : 130 + a * 40]; }, from = i => [DX + 540 + i * 12, 9.6, i % 2 ? 56 : 84];
         C.move({ geo: ball, n: 6, name: 'palle di cannone', far: 420, pass: true, at(i, t, o) { const [n, k] = T0(i, t), f = from(i), [x, z] = land(i, n); if (k > 1.7) { o.on = false; return; } const q = k / 1.7; o.wx = f[0] + (x - f[0]) * q; o.wz = f[2] + (z - f[2]) * q; o.wy = f[1] * (1 - q) + 60 * q * (1 - q); o.sc = 1.3; } });
         const sp = new C.Geo(); for (let i = 0; i < 9; i++) { const a = i * .698, r = i ? 1.7 : 0; sp.add(C.lathe([[0, 0], [.9, 0], [.6, i ? 3 : 6], [.35, i ? 4.4 : 9], [0, i ? 5 : 10]], 8), i % 2 ? 0xd8fbff : 0xffffff, { r: [Math.sin(a) * .28, 0, -Math.cos(a) * .28], t: [Math.cos(a) * r, 0, Math.sin(a) * r], glow: .2 }); }
         C.move({ geo: sp, n: 6, name: 'colonne d acqua', far: 420, pass: true, at(i, t, o) { const [n, k] = T0(i, t), q = (k - 1.7) / 1.1; if (q < 0 || q > 1) { o.on = false; return; } const [x, z] = land(i, n); o.wx = x; o.wz = z; o.sc = 1.5 * Math.sin(Math.PI * Math.min(1, q * 1.05)) + .05; o.wy = -1.5 - 3 * q * q; } });
@@ -188,7 +248,7 @@ const ar = new C.Geo(), AP = Array.from({ length: 15 }, (_, i) => { const a = Ma
         C.move({ geo: pf, n: 6, name: 'vampate', far: 420, pass: true, at(i, t, o) { const k = T0(i, t)[1]; if (k > .8) { o.on = false; return; } const f = from(i), s = i % 2 ? -1 : 1; o.wx = f[0]; o.wz = f[2] + s * (2 + k * 4); o.wy = 8 + k * 2; o.ry = s > 0 ? 0 : Math.PI; o.sc = 1.2 + 2.6 * Math.sin(Math.PI * Math.min(1, k / .8)); } });
         /* bandiera pirata: pesce con le ossa incrociate */
         const fl = new C.Geo(), w = { an: 'wag', pv: [0, 0, 0], sp: .45, am: .22 }; fl.add(new T3.PlaneGeometry(15, 9, 12, 3).translate(-7.7, 0, 0), 0x1c2238, w).add(C.plate([[-3.2, 0], [-1, 2.2], [1.6, 1.7], [2.6, 0], [4.4, 1.8], [4.4, -1.8], [2.6, 0], [1.6, -1.7], [-1, -2.2]], .3), 0xffffff, { t: [-8, .5, 0], glow: .3, ...w }).add(C.gB(9, .7, .34), 0xffd84a, { r: [0, 0, .5], t: [-8, -2.4, 0], ...w }).add(C.gB(9, .7, .34), 0xffd84a, { r: [0, 0, -.5], t: [-8, -2.4, 0], ...w });
-        C.one(new C.Geo().add(C.gC(.3, .42, 20, 9), 0x8a5a38, { t: [0, 0, 0] }).add(C.gS(.8, 12, 9), 0xffd84a, { t: [0, 10.3, 0], glow: .4 }), { pos: [560, 44, 69], name: 'asta' }); C.one(fl, { pos: [560, 49, 69], ry: .9, mat: 'creature', name: 'bandiera', far: 1200 });
+        C.one(new C.Geo().add(C.gC(.3, .42, 20, 9), 0x8a5a38, { t: [0, 0, 0] }).add(C.gS(.8, 12, 9), 0xffd84a, { t: [0, 10.3, 0], glow: .4 }), { pos: [560 + DX, 44, 69], name: 'asta' }); C.one(fl, { pos: [560 + DX, 49, 69], ry: .9, mat: 'creature', name: 'bandiera', far: 1200 });
       });
       C.section('cannone', U('nave0'), U('t1'), 170, () => {
         const c = new C.Geo(), prof = [[9, 0], [11.4, .6], [11.4, 3], [10.2, 4], [9.8, 12], [10.4, 13], [10, 14], [9.7, 24], [11.8, 27], [11.8, 29], [9, 29], [8.7, 4], [8.8, 0]]; c.add(C.lathe(prof, 26), 0xc08a3a, { r: [Math.PI / 2, 0, 0], t: [0, 2.2, 0] }).add(C.gT(10.9, .5, 8, 30), 0xffd87a, { t: [0, 2.2, 13] }).add(C.gT(10.6, .5, 8, 30), 0x4af0dc, { t: [0, 2.2, 28.6], glow: 1.1 });
@@ -249,8 +309,56 @@ C.beam(C.along(U('t1'), Tb, 24, { x: j => 7 + (j % 3) * 7, h: 32, side: 'alt' })
       C.section('isola del faro', U('t6'), U('volo2'), 420, () => { C.scatter({ n: 26, a: U('t7'), b: U('porta2'), r: [4, 50], geo: [lib('palm', { seed: 1 }), lib('bush', { flower: 0xff7ab0 }), lib('grass', { r: 1.2 })], mat: 'foliage', rad: 1.6, h: 8, min: .6, gap: 5, name: 'verde' }); put('tikiTorch', {}, C.along(U('t7', .4), U('porta', .7), 11, { x: 1, up: 1, sc: 1.3 }), { name: 'torce', mat: 'creature' }); });
       yield;
       /* ---- 7. voli ---- */
-      C.section('cielo', U('spiF'), U('att'), 420, () => { C.inst(lib('cloud', { r: 10 }), C.scatter({ n: 9, a: U('balzo', .3), b: U('port1', -.1), r: [6, 90], rad: 13, h: 9, y: (x, z, y) => y + rnd() * 30 - 14, gap: 24, sc: [.7, 1.6] }).concat(C.scatter({ n: 8, a: U('port2', .3), b: U('pl2'), r: [6, 80], rad: 13, h: 9, y: (x, z, y) => y + rnd() * 26 - 8, gap: 24, sc: [.6, 1.2] })), { mat: 'bob', name: 'nuvole', cell: 900 }); C.inst(lib('balloon'), C.scatter({ n: 6, a: U('volo1'), b: U('port1', -.2), r: [8, 46], rad: 7, h: 15, y: (x, z, y) => y - 4 + rnd() * 18, gap: 26 }), { mat: 'bob', name: 'mongolfiere', cell: 900 }); });
-      if (L) L.move(C, 'gull', { n: 6, lod: 1, pass: true, far: 260, at(i, t, o) { o.st = 4; o.k = (t * 1.2 + i * .37) % 1; o.s = S(U('balzo', .3)) + ((t * 22 + i * 9) % 260); o.x = (i % 2 ? 1 : -1) * (6 + Math.abs(i - 5) * 2.4); o.h = 13 + Math.sin(t + i) * 2; o.ry = Math.PI; o.sc = 1.5; } });
+      C.section('cielo', U('spiF'), U('att'), 420, () => { C.inst(lib('cloud', { r: 10 }), C.scatter({ n: 9, a: U('arc3', .5), b: U('port1', -.1), r: [6, 90], rad: 13, h: 9, y: (x, z, y) => y + rnd() * 30 - 14, gap: 24, sc: [.7, 1.6] }).concat(C.scatter({ n: 8, a: U('port2', .3), b: U('pl2'), r: [6, 80], rad: 13, h: 9, y: (x, z, y) => y + rnd() * 26 - 8, gap: 24, sc: [.6, 1.2] })), { mat: 'bob', name: 'nuvole', cell: 900 }); C.inst(lib('balloon'), C.scatter({ n: 6, a: U('volo1'), b: U('port1', -.2), r: [8, 46], rad: 7, h: 15, y: (x, z, y) => y - 4 + rnd() * 18, gap: 26 }), { mat: 'bob', name: 'mongolfiere', cell: 900 }); });
+      /* ---- 7b. l'arcipelago: isole, guglie, arco gigante, trombe marine che sollevano, balena che salta ---- */
+      const w4 = c => ({ value: new T3.Color(c) }), ARC = [[905, -335, 26], [762, -285, 30], [815, -452, 34], [705, -478, 26], [682, -300, 24], [606, -322, 28], [604, -498, 34], [520, -372, 26], [436, -418, 30], [540, -590, 30], [905, -470, 40], [745, -580, 40], [400, -640, 34]], VUL = [-56, -410];
+      C.section('arcipelago', U('spiF'), U('port1', .05), 130, () => {
+        const isle = v => { const g = new C.Geo(); g.add(rk(1, v * 5 + 1, 18), 0xffe2a4, { s: [27, 3.4, 23] }).add(rk(1, v * 5 + 2, 14), 0xf4d08e, { s: [15, 2.6, 12], t: [15, -.2, 9] }); for (const [x, z, r, h, i] of v ? [[-3, -2, 13, 21, 3], [8, 4, 9, 12, 4], [-10, 6, 8, 9, 5]] : [[0, -1, 15, 13, 3], [-9, 5, 8, 8, 4], [10, -5, 8, 17, 6]]) g.add(rk(1, v * 5 + i, 14), i % 2 ? 0x57b850 : 0x74cc56, { s: [r, h, r], t: [x, 1.4, z] }); for (let i = 0; i < 7; i++) g.add(rk(1, i + 30, 8), 0xb8947a, { s: [2.4 + i % 3, 2.8 + i % 2 * 2, 2.4], t: [Math.cos(i * .9 + v) * 23, .6, Math.sin(i * .9 + v) * 19] }); return g.build(); };
+        const L2 = [[], []], PL = [], BS = []; ARC.forEach(([x, z, r], i) => { const k = r / 27; L2[i % 2].push(C.q(x, -1, z, k, i * 1.9)); BS.push(C.q(x, .5, z, [r * 2.1, 1, r * 1.9], i * 1.9)); for (let j = 0; j < 5; j++) { const a = i * 1.7 + j * 1.35, d = r * (.6 + .12 * (j % 3)); PL.push(C.q(x + Math.cos(a) * d, .8, z + Math.sin(a) * d * .85, 1.5 + (j * 3 % 4) * .22, a)); } });
+        L2.forEach((l, v) => C.inst(isle(v), l, { mat: 'sand', name: 'isole', cell: 2400, far: 900 })); C.inst(lib('palm', { seed: 1 }), PL, { mat: 'foliage', name: 'palme isole', cell: 2400, far: 420 });
+        /* bassifondi turchesi e anello di schiuma */
+        const bs = new T3.CircleGeometry(1, 40).rotateX(-Math.PI / 2); BS.push(C.q(VUL[0], .5, VUL[1], [118, 1, 118], 0));
+        const bm = C.smat('vec2 p=vU-.5;float a=atan(p.y,p.x),d=length(p)*2.;d+=.05*sin(a*5.+vW.x*.01)+.04*(ns(vW.xz*.05)-.5);vec3 c=mix(a1,a2,smoothstep(.45,.95,d));float f=smoothstep(.035,.0,abs(d-.56-.025*sin(uT*1.1+a*3.)))+.6*smoothstep(.02,.0,abs(d-.68-.02*sin(uT*.9+a*4.)));c=mix(c,vec3(1.),min(1.,f));gl_FragColor=vec4(haze(c,vW),max(f*.9,smoothstep(1.,.5,d)*.85));', { a1: w4(0x8cf8dc), a2: w4(0x28c4d4) }, { transparent: true, depthWrite: false }); C.inst(bs, BS, { mat: bm, name: 'bassifondi', pass: true, cell: 4000, far: 1500, order: 1 });
+        /* guglie: a coppie ai lati della rotta bassa, si passa in mezzo */
+        const gl = [[], []]; [[U('volo2', .3), 40, 3.1], [U('volo2', .55), -42, 3.5], [U('arc1', -.05), 42, 3.8], [U('arc1', .3), -40, 3], [U('arc1', .7), 42, 3.3], [U('arc2', .55), -44, 4], [U('arc2', .85), 43, 3.4], [U('arc3', .3), -45, 4.4], [U('arc3', .55), 48, 4.8]].forEach(([u, x, k], i) => { const p = C.pos(S(u), Math.sign(x) * (28 + 6.4 * k), 0); gl[i % 2].push(C.q(p.x, -3, p.z, [k * .6, k * (1 + i % 3 * .12), k * .6], i * 2)); });
+        gl.forEach((l, v) => C.inst(ST[v], l, { mat: 'rock', name: 'guglie', cell: 2400, far: 900 }));
+        /* l'arco gigante: ci si vola dentro */
+        { const q = C.frame(S(U('arc2', -.02)), 0, 0, { up: 1 }), p = new V3().setFromMatrixPosition(q); q.setPosition(p.x, -2, p.z); q.scale(new V3(1.75, 2.3, 2)); C.inst(ARCO, [{ m: q }], { mat: 'rock', name: 'arco gigante', far: 1200, cell: 4000 }); }
+        /* trombe marine */
+        const tb = new T3.LatheGeometry(Array.from({ length: 13 }, (_, i) => { const k = i / 12; return new T3.Vector2(2.6 + 3.6 * Math.exp(-k * 14) + 8.6 * Math.pow(k, 1.7), k * 84); }), 26), tm = C.smat('float h=vU.y,s=fract(vU.x*3.+h*5.5-uT*.9),n=ns(vec2(vU.x*22.+h*30.-uT*7.,h*9.));float k=smoothstep(.0,.2,s)*smoothstep(.62,.4,s);vec3 c=mix(a1,vec3(1.),k*.8+.3*n);float rim=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW)));gl_FragColor=vec4(haze(c,vW),(.16+.42*k+.4*step(.74,n)+.35*rim*rim)*smoothstep(0.,.03,h)*smoothstep(1.,.72,h));', { a1: w4(0x7fe6f4) }, { transparent: true, depthWrite: false, vx: 'float hh=position.y/84.;q.x+=sin(uT*1.4+hh*5.)*4.*hh*(1.-hh);q.z+=cos(uT*1.1+hh*6.)*4.*hh*(1.-hh);' });
+        const TR = [[U('arc2', .4), -12], [U('arc3', .2), 11], [U('arc4', .05), -6]].map(([u, x]) => { const p = C.pos(S(u), x, 0); return C.q(p.x, 0, p.z, 1, 0); }); C.inst(tb, TR, { mat: tm, name: 'trombe marine', pass: true, cell: 4000, far: 700, order: 4 });
+        C.inst(new C.Geo().add(C.gS(1, 8, 6), 0xffffff, { glow: .3 }), TR.flatMap(q => { const p = new V3().setFromMatrixPosition(q.m || q); return Array.from({ length: 9 }, (_, i) => C.q(p.x + Math.cos(i * .7) * 7, .4, p.z + Math.sin(i * .7) * 7, 1.8 + (i * 3 % 4) * .5, i)); }), { mat: 'bob', name: 'spuma trombe', pass: true, cell: 4000, far: 420 });
+        if (L) { const wp = C.pos(S(U('arc1', .35)), 48, 0); L.move(C, 'whale', { n: 1, lod: 1, far: 520, pass: true, at(i, t, o) { const q = (t % 6.5) / 4.2; o.on = q < 1; if (!o.on) return; o.wx = wp.x + 30 - 62 * q; o.wz = wp.z - 6; o.wy = -13 + 34 * Math.sin(Math.PI * q); o.ry = -Math.PI / 2; o.rx = -Math.cos(Math.PI * q) * .9; o.sc = 1.7; } }); }
+        C.move({ geo: SAIL, n: 5, name: 'regata', far: 700, pass: true, mat: 'float', at(i, t, o) { const a = t * .035 + i * 1.26; o.wx = 690 + Math.cos(a) * 150; o.wz = -400 + Math.sin(a) * 120; o.wy = .2; o.ry = -a; o.sc = 1.7; } });
+      });
+      /* ostacoli del volo: pilastri da scavalcare o aggirare e mongolfiere che salgono e scendono in mezzo alla rotta */
+      { const pg = new C.Geo(), PI_ = [[U('volo2', .3), 1, 15], [U('arc1', .8), -8, 12], [U('arc3', .6), 0, 17]].map(([u, x, h]) => ({ s: S(u), x, h })); { const pr = []; for (let i = 0; i <= 20; i++) { const k = i / 20; pr.push([(5.6 - 2 * Math.sin(k * 2.6) + .5 * Math.sin(k * 31) + (k > .9 ? .5 : 0)) * (i === 20 ? .75 : 1), -50 + 88 * k]); } pr.push([0, 38.4]); const q = C.lathe(pr, 13), P = q.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), a = Math.atan2(P.getZ(i), P.getX(i)), n = 1 + .13 * Math.sin(a * 3 + y * .06) + .07 * Math.sin(a * 5 - y * .11); P.setXYZ(i, P.getX(i) * n + 1.2 * Math.sin(y * .07), y, P.getZ(i) * n); } q.computeVertexNormals(); pg.add(q, 0xc8a888); for (let i = 0; i < 4; i++) pg.add(rk(1, 9 + i, 11), i % 2 ? 0x57b850 : 0x74cc56, { s: [i ? 2.3 : 4.3, i ? 1.3 : 2.1, i ? 2.3 : 4.3], t: [i ? Math.cos(i * 2.1) * 2.9 : .5, 38.4 + (i ? .2 : .5), i ? Math.sin(i * 2.1) * 2.9 : 0] }); }
+        C.actor({ name: 'pilastri del volo', geo: pg, mat: 'rock', n: 3, r: 4.3, hgt: 40, hit: 'push', tell: false, far: 600, at(i, t, o) { const q = PI_[i]; o.s = q.s; o.x = q.x; o.h = q.h - 40; o.sc = 1; } });
+        const MB = [[U('volo1', .85), 3], [U('arc2', .8), 1], [U('arc4', .5), 8], [U('vul', .55), 5], [U('pl1', -.3), 0]]; C.actor({ name: 'mongolfiere vaganti', geo: lib('balloon'), n: 5, r: 4.4, hgt: 13, hit: 'bounce', tell: false, far: 300, at(i, t, o) { const q = MB[i]; o.s = S(q[0]); o.x = q[1] + 7 * Math.sin(t * .55 + i * 1.7); o.h = 7 + 6 * Math.sin(t * .8 + i * 2.3); o.sc = .9; } }); }
+      /* gran finale: archi di nuvola e isolette sospese che annunciano il giardino */
+      C.section('porta del cielo', U('arc3'), U('port1', .05), 420, () => {
+        const nu = new C.Geo(); for (let i = 0; i < 34; i++) { const a = Math.PI * 2 * i / 34, d = (i * 5 % 3 - 1) * 2.2; nu.add(C.gS(4.6 + (i * 7 % 5) * .75, 11, 8), i % 4 ? 0xffffff : 0xffeedd, { s: [1.15, .95, 1.1], t: [Math.cos(a) * (34 + d), Math.sin(a) * (26 + d) + 14, (i % 4 - 1.5) * 2.1], glow: .55 }); }
+        C.inst(nu, [U('arc3', .72), U('arc4', .15), U('arc4', .58)].map((u, i) => ({ m: C.frame(S(u), 0, 2, { up: 1, sc: 1.05 - i * .07 }) })), { name: 'archi di nuvola', pass: true, cell: 4000, far: 520 });
+        [0, 1].forEach(v => { const e = env('paradiseIsland', { r: 14, v, lod: 1 }); C.inst(e.geo, [[U('arc3', .95), -52, 10], [U('arc4', .4), 50, 16], [U('arc4', .8), -48, 2], [U('arc3', .5), -66, 26]].filter((_, i) => i % 2 === v).map(([u, x, h], i) => ({ m: C.frame(S(u), x, h, { up: 1, sc: 1.1, ry: i * 2 }) })), { mat: e.mat, name: 'isolette', cell: 4000, far: 420 }); });
+      });
+      /* ---- 7c. il vulcano: si esce dal giardino e si passa sopra il cratere, la corrente calda solleva ---- */
+      C.section('vulcano', U('port2', -.15), U('pl1'), 300, () => {
+        const n = 34, P = [], I = [], prof = [[62, -4], [50, 3], [40, 11], [30, 23], [22, 36], [16.5, 46], [14.5, 48.5], [12.6, 47], [11, 42], [.1, 40]], pal = [0xffe2a4, 0x74c654, 0x57b04a, 0x6f8a4c, 0x8a6a58, 0x74524c, 0x5c403f, 0x7a3a30, 0xb84a26, 0xff8a2a];
+        prof.forEach(([r, y], j) => { for (let i = 0; i < n; i++) { const a = i / n * TAU, k = 1 + (j < 7 ? .1 * Math.sin(a * 6 + j * .7) + .07 * Math.sin(a * 11 + j) : 0); P.push(Math.cos(a) * r * k, y + (j && j < 8 ? 1.3 * Math.sin(a * 5 + j) : 0), Math.sin(a) * r * k); if (j) { const e = (i + 1) % n, q = j * n; I.push(q - n + i, q + i, q - n + e, q - n + e, q + i, q + e); } } });
+        const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const vg = new C.Geo(); for (let j = 1; j < prof.length; j++) { const h = new T3.BufferGeometry(), a = (j - 1) * n * 3, c = 2 * n * 3; h.setAttribute('position', new T3.Float32BufferAttribute(P.slice(a, a + c), 3)); h.setAttribute('normal', new T3.Float32BufferAttribute(Array.from(g.attributes.normal.array.slice(a, a + c)), 3)); h.setIndex(I.slice((j - 1) * n * 6, j * n * 6).map(q => q - (j - 1) * n)); vg.add(h, pal[j], j >= 8 ? { glow: j > 8 ? 1.5 : .6 } : {}); }
+        for (let i = 0; i < 4; i++) { const a = i * 1.7 + .5; vg.add(C.sweep([[15, 47], [22, 37], [31, 23], [42, 11], [54, 1]].map(([r, y], q) => [Math.cos(a + q * .05) * r, y, Math.sin(a + q * .05) * r]), k => 1.5 + k * 1.6, 6), 0xff7a1e, { glow: 1.25 }); }
+        C.one(vg, { pos: [VUL[0], 0, VUL[1]], mat: 'rock', name: 'vulcano', far: 1500 }); C.glow([{ p: [VUL[0], 45, VUL[1]], r: 24, c: 0xff7a2a }], .8);
+        C.inst(lib('palm', { seed: 1 }), Array.from({ length: 14 }, (_, i) => { const a = i * .45, r = 47 + (i % 3) * 3; return C.q(VUL[0] + Math.cos(a) * r, 3, VUL[1] + Math.sin(a) * r, 1.7 + i % 3 * .3, a); }), { mat: 'foliage', name: 'palme isole', cell: 4000, far: 420 });
+        const pf = new C.Geo(); for (let i = 0; i < 7; i++) pf.add(C.gS(.85 - i * .05, 10, 7), i % 2 ? 0xffffff : 0xffe6d8, { t: [Math.cos(i * 1.9) * .95, Math.sin(i * 2.3) * .55, Math.sin(i * 1.9) * .95], glow: .55 });
+        C.move({ geo: pf, n: 8, name: 'fumo', pass: true, far: 290, at(i, t, o) { const q = (t * .085 + i / 8) % 1, a = i * 2.4; const sd = i % 2 ? 1 : -1; o.wx = VUL[0] + sd * (15 + q * 44) + Math.cos(a) * 4; o.wz = VUL[1] - 6 + Math.sin(a) * 9; o.wy = 46 + q * 50; o.ry = a + t * .2; o.sc = (2.2 + q * 7.5) * Math.sin(Math.PI * Math.min(1, q)) ** .5 + .01; } });
+        /* lapilli: scintille in arco, solo spettacolo */
+        C.move({ geo: new C.Geo().add(rk(.9, 3, 7), 0xffa03a, { glow: 1.4 }), n: 10, name: 'lapilli', pass: true, far: 420, at(i, t, o) { const q = (t / 2.4 + i * .173) % 1, a = i * 2.4, r = q * (20 + i % 4 * 5); o.wx = VUL[0] + Math.cos(a) * r; o.wz = VUL[1] + Math.sin(a) * r; o.wy = 44 + 96 * q * (1 - q) * (.8 + i % 3 * .3) - 30 * q * q; o.sc = 1.2 - q * .6; o.rx = t * 3; } });
+        /* aquiloni della festa sopra il porto */
+        const kt = new C.Geo().add(C.plate([[0, 2.6], [1.7, .5], [0, -2.6], [-1.7, .5]], .12), 0xffffff, { glow: .15 }).add(C.plate([[0, 2.6], [1.7, .5], [0, .5]], .16), 0xffd23a, { glow: .2 }).add(C.plate([[0, -2.6], [-1.7, .5], [0, .5]], .16), 0xff5f6a, { glow: .2 }); for (let i = 0; i < 5; i++) kt.add(C.plate([[-.5, 0], [.5, .4], [.5, -.4], [-.5, .4]], .08), [0xff5f6a, 0xffd23a, 0x3fc8c0][i % 3], { t: [Math.sin(i * 1.2) * .5, -3.6 - i * 1.25, 0], an: 'wag', pv: [0, -2.6, 0], sp: .8, am: .16 });
+        C.move({ geo: kt, n: 10, name: 'aquiloni', pass: true, far: 420, at(i, t, o) { o.s = S(U('vul2', -.1)) + i * 21; o.x = (i % 2 ? 1 : -1) * (25 + (i * 5 % 9)) + 2 * Math.sin(t * .8 + i); o.h = 5 + (i * 7 % 13) + 1.6 * Math.sin(t * 1.1 + i * 2); o.rz = .25 * Math.sin(t * .9 + i); o.sc = 1.8; } });
+        C.move({ geo: SAIL, n: 6, name: 'barche a vela', far: 600, pass: true, mat: 'float', at(i, t, o) { const a = t * .04 + i * 1.05; o.wx = 66 + Math.cos(a) * 46; o.wz = -230 + Math.sin(a) * 70; o.wy = .2; o.ry = -a; o.sc = 1.6; } });
+      });
+      if (L) L.move(C, 'gull', { n: 6, lod: 1, pass: true, far: 260, at(i, t, o) { o.st = 4; o.k = (t * 1.2 + i * .37) % 1; o.s = S(U('balzo', .3)) + ((t * 22 + i * 9) % 560); o.x = (i % 2 ? 1 : -1) * (6 + Math.abs(i - 5) * 2.4); o.h = 13 + Math.sin(t + i) * 2; o.ry = Math.PI; o.sc = 1.5; } });
       yield;
       /* ---- 8. giardino sospeso ---- */
       C.dimension('giardino', { portal: 0xffd36a, pal: { top: 0x5a6ae0, mid: 0xffa8c0, hor: 0xffe6a0, sun: 0xfff6c8, fog: 0xffd8b4, light: 0xffe2a0, hemi: 0xffd0e0, ground: 0xb0c878, rim: 0xfff0b0 }, near: 90, far: 900, light: 1.1, fogY: -1e4 }, () => {

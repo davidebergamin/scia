@@ -1,9 +1,17 @@
 # API avatar, board e rider (avatar.js, boards.js, rider.js)
 ## AVATAR
-- Codice: 35 caratteri [A-Za-z0-9_-], uno per campo. `decode(code)` accetta qualunque cosa e dà sempre un avatar valido; `encode(obj)`; `valid(code)` normalizza; `random(seed)` (numero o stringa, combinazioni già abbinate); `make({ht:'Alta',to:'Bomber',...})` dai nomi italiani; `name(k,i)`.
-- `parts` = [{k,name,group,color,items:[{name,hex?}]}] (l'indice della voce è il valore); `groups` = corpo, viso, capelli, testa, vestiti, gadget. Copricapo: 29 (Aureola, Corna, Corona, Casco...), capelli 25, specie 8, sopra 16, sotto 9, scarpe 7, schiena 13, compagni 8.
-- `presets` = 8 {id,name,av,bd}. `RIDERS[i]` = gli stessi, completi di suit, glow, st, tag, bio.
-- `portrait(code,size,{full,bd,bg,emote})` -> dataURL (cache 160; ~60 ms la prima volta, chiamarne una per frame). Un solo contesto WebGL, chiuso dopo 15 s.
+- Codice: 39 caratteri [A-Za-z0-9_-] (limite server 40), uno per campo. Campi nuovi SEMPRE in coda a `F`, voci nuove in coda alla loro lista. I codici da 35 (vecchi) restano validi: i campi assenti valgono corpo Neutro, nessun trucco, ciocche in tinta, posa Sciolta; su robot, scheletro e golem vecchi sopracciglia/capelli/barba restano spenti come prima.
+- Campi in coda: `bo` Chi sei (Femmina, Maschio, Neutro), `mu` trucco, `h3` colore ciocche (0 = tinta unita), `po` posa (8). Il corpo cambia proporzioni (SEX in rider.js), mascella, occhi, ciglia, sopracciglia, labbra e taglio delle giacche. `sp` è la "Faccia": si combina con capelli, barba, trucco, segni, maschere e cappelli.
+- `decode(code)` accetta qualunque cosa e dà sempre un avatar valido; `encode(obj)`; `valid(code)` normalizza; `make({ht:'Alta',to:'Bomber',...})` dai nomi italiani; `name(k,i)`; `random(seme, {bo})` (numero o stringa; `bo` tiene il corpo).
+- `parts` = [{k,name,group,color,items:[{name,hex?}]}] (l'indice della voce è il valore). `show[k]` = indici delle voci curate mostrate nel garage; le altre restano valide nei codici e nei costumi. Se quella addosso non è fra le curate il garage la mostra per prima.
+- `covers(code, parte)` -> chiavi dei pezzi che coprono quella parte (es. capelli sotto un berretto): il garage la mostra senza e offre "Togli".
+- `costumes` = 16 {id,name,bd,av,old}: 8 nuovi e gli 8 look storici. `wear(code, costume, tutto)` cambia solo vestiti e accessori; con `tutto` anche faccia, pelle e capelli. Il corpo resta sempre il tuo.
+- `presets` e `RIDERS` = gli otto look storici: ora SOLO per i bot. Il giocatore è `__g.lookMe(av, bd, seme)`: niente nome, posa o colori ereditati.
+- `portrait(code,size,{fr,bd,bg,emote})` -> dataURL (cache 240). `fr`: head (di serie), face, hair, hat, full, cos, body, legs, feet, hand, back, pet. Un solo contesto WebGL, chiuso dopo 15 s.
+- Capelli (avatar.js, `hair`): `scalp` attaccatura, `T` ciocche in coordinate [angolo, altezza, distacco], `mane`/`braid` lunghezze sulle ossa a catena. Sotto un copricapo restano frangia, basette e lunghezze; con cappuccio, zucca, squalo e casco spaziale le lunghezze escono davanti. `HVOL` = volume dei capelli, su cui si allargano cuffie, fascia, corona e orecchie.
+## Garage e palco
+- Garage: 8 categorie (corpo viso capelli testa vestiti extra costumi tavola), parti, una riga colori, griglia. Annulla copre anche i look salvati. `Garage.shown` = codice mostrato sul palco.
+- `Stage.focus('all'|'head'|'hair'|'body'|'legs'|'feet'|'back'|'board')`: inquadratura misurata sul personaggio. Mentre il palco è aperto il renderer usa `Stage.dpr()` (fino a 2.5), indipendente dalla riduzione automatica della gara.
 ## BOARDS
 10: saetta marea costole domenica prisma gemella squama gru manta rottame. {id,name,desc,st:{top,acc,man,air,wat} (1..10, somma 30),c:[principale,seconda,scura,luce]}. `BOARDS.by(id)`, `BOARDS.valid(id)`.
 ## new RiderMesh({av,bd,id?})

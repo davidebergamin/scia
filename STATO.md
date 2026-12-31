@@ -22,3 +22,7 @@ COSMO chiuso (min 46).
 05:40: v3 verificata online su scia. In corso: agente 'giocatore critico' (misura da principiante e corregge). Poi rifare bundle, beta, scia (repo nuovo v3b3) come sopra.
 06:40: v3.1 (principianti, bivi, derapata, armature, attori vicini) pronta: beta/scia repo v3b3.
 06:28: v3.1 ONLINE e verificata su scia (repo v3b3, commit 7693acf). Restano solo rifiniture facoltative: telefono vero, Google client id, galleria miniera u15.
+31/12 09:30 UTC, v3.2 in corso: ACQUA_VOLO.md (4 agenti mappe) + nuovo creatore avatar (1 agente). Poi: versione piste per i record, anteprime, bundle, beta, scia.
+10:40 UTC: fatti da me: musica.js (DnB), sblocco audio iPhone (audio.js), volo pilotato e derapata (play.js), bBack a destra, record locali v1 archiviati. Al deploy: UPDATE records/ghosts/weekly SET track=track||'@1' su D1 scia. In corso: 4 agenti mappe, avatar/garage, QA menu.
+10:55 UTC: nuovo agente SOLIDITA/CAMERA/ZFIGHT (core, play, fx, camera, tools/spazio.js|solido.js|zfight.js: rilanciarli a mappe finite). Dopo: revisione mia dei punti poco chiari, 40 foto per mappa.
+11:00 UTC: v3.1.1 ONLINE (ramo v311: audio, musica, derapata, bBack) mentre v3.2 e' in lavorazione in scia3 (ramo v3).

@@ -13,12 +13,12 @@
     status: 'connecting', error: '', room: null, name: str(g.store.get('nick', ''), 12) || 'Rider' + (10 + Math.random() * 89 | 0),
     onChange(f) { subs.push(f); }, setName(s) { this.name = str(s, 12) || 'Rider'; g.store.set('nick', this.name); hello(); },
     rooms() { const out = new Map(); if (lob) for (const p of lob.peers()) { const o = p.presence.open; if (o && !p.sameTab && /^[A-Z]{4}$/.test(o.code)) out.set(o.code, { code: o.code, host: str(o.host, 12) || 'Rider', n: int(o.n, 1, MAX), track: int(o.track, 0, TRACKS.length - 1) }); } return [...out.values()]; },
-    enter() { this.error = ''; g.show('lobby'); fire(); }, exit() { this.leave(); g.menu(); },
+    enter() { this.error = ''; g.show('lobby'); fire(); }, exit() { this.tk = (this.tk || 0) + 1; this.busy = false; this.leave(); g.menu(); } /* chi torna indietro mentre sta entrando non si ritrova nella stanza dal menu */,
     create() { let c = ''; for (let i = 0; i < 4; i++) c += ABC[Math.random() * ABC.length | 0]; return this.join(c); },
     async join(code) {
-      code = String(code).toUpperCase().trim(); if (!/^[A-Z]{4}$/.test(code)) { this.error = 'Il codice ha 4 lettere'; return fire(); } if (!lob || this.busy) return; this.leave(); this.busy = true; this.error = '';
-      try { rm = await lob.join('scia-' + code.toLowerCase()); } catch { this.error = 'Non riesco a entrare, riprova'; this.busy = false; return fire(); }
-      this.busy = false; this.code = code; t0 = Date.now(); conf = { track: g.sel.track, bots: true }; joinedAt = performance.now(); hello(); if (!rm) return; offs = [rm.onPeers(sync, () => { if (rm) { this.error = 'Collegamento alla stanza perso'; stop(); } })]; sync();
+      code = String(code).toUpperCase().trim(); if (!/^[A-Z]{4}$/.test(code)) { this.error = 'Il codice ha 4 lettere'; return fire(); } if (!lob || this.busy) return; this.leave(); this.busy = true; this.error = ''; const tk = this.tk = (this.tk || 0) + 1; fire(); let j;
+      try { j = await lob.join('scia-' + code.toLowerCase()); } catch { if (tk !== this.tk) return; this.error = 'Non riesco a entrare, riprova'; this.busy = false; return fire(); }
+      if (tk !== this.tk) { j.leave().catch(() => { }); return; } rm = j; this.busy = false; this.code = code; t0 = Date.now(); conf = { track: g.sel.track, bots: true }; joinedAt = performance.now(); hello(); if (!rm) return; offs = [rm.onPeers(sync, () => { if (rm) { this.error = 'Collegamento alla stanza perso'; stop(); } })]; sync();
     },
     leave() { if (!rm) return; const r = rm; rm = null; offs.forEach(f => f()); offs = []; r.leave().catch(() => { }); this.room = null; endRace(); if (lob) lob.presence({ open: null }).catch(() => { }); fire(); },
     rider(d) { g.sel.rider = (g.sel.rider + d + 8) % 8; g.store.set('rider', g.sel.rider); g.grid(true); hello(); }, setLook(av, bd) { if (av) g.sel.av = g.avOk(av) || g.sel.av; if (bd) g.sel.bd = g.bdOk(bd) || g.sel.bd; hello(); }, track(i) { conf.track = int(i, 0, TRACKS.length - 1); hello(); }, setBots(b) { conf.bots = !!b; hello(); },
