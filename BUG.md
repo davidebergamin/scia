@@ -6,3 +6,5 @@
 - core.js topOf/wmat: con `surf`/`road` = funzione, la chiave del materiale è JSON.stringify e la funzione sparisce: tutti i fondi a funzione usano la stessa texture. Aggirato in neon.js registrando i fondi in ROADS['nz_...'].
 - _lab.js: la lista fissa di id manda "neon" su legacy.js; usare --new (o togliere neon dalla regex).
 - core.js (zona water): `fluid` è ignorato (né colore né bagliore né massa diversa); la miniera disegna da sola il suo magma (mesh:false). Se il motore lo aggiunge, tenere mesh:false su miniera. Riprodurre: zones:[{k:"water",fluid:"magma"}].
+- core.js wmat/topOf: un fondo dato come funzione in `surf`/`road` finisce nella chiave del materiale con JSON.stringify, che scarta le funzioni: tutti i fondi-funzione diventano il primo. Riprodurre: due surf con funzioni diverse. Aggirato registrando i disegni in ROADS con un nome (lunapark: lpViale, lpBinario...).
+- core.js planets: il pianeta/luna è trasparente senza depthTest, quindi viene disegnato dopo gli oggetti opachi e si vede attraverso soffitti e tendoni. Riprodurre: def.planets con moon e guardare da sotto un tetto. In lunapark non lo uso.

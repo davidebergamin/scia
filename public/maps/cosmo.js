@@ -17,7 +17,6 @@
   add('dim', [-186, 35, -405], [-172, 34, -470], [-122, 33, -530], [-54, 32, -540], [6, 31, -508], [32, 30, -458]);
   add('buco', ...arc(BH.x, BH.z, 84, 10, 360, 27, -26, 11, 46));
   add('fionda', [0, -27, -352], [0, -18, -298], [0, 28, -240], [0, 95, -186], [0, 160, -136], [0, 196, -84], [0, 200, -40]);
-  if (typeof process !== 'undefined') globalThis.CM = U;
 
   /* ---------- fondi: seta di luce, un tema per settore ---------- */
   const silk = (id, o) => {
@@ -41,6 +40,7 @@
     sotto: silk('sotto', { base: ['#3a0f3a', '#5a1a4a', '#3a0f3a'], cols: ['#ff4a9a', '#ff8a5a', '#ffd06a', '#ff8a5a', '#ff4a9a'], wash: .6, n: 26, edge: '#ffd0f0' }),
     neg: silk('neg', { base: ['#e4e2ee', '#ffffff', '#e4e2ee'], cols: ['#101018', '#2a2a3a', '#101018'], n: 24, glow: 0, edge: '#08080e', spark: '#08080e' }),
     buco: silk('buco', { base: ['#2a0c10', '#4a1810', '#1a0610'], cols: ['#ff3a1a', '#ff8a2a', '#ffd86a', '#fff4d0', '#ffc04a'], wash: .6, n: 32, edge: '#fff0c0' }),
+    luna: silk('luna', { base: ['#6a5c80', '#8a7a98', '#6a5c80'], cols: ['#5a4c74', '#a898b0', '#5a4c74'], n: 9, glow: 0, edge: '#6a5c80', spark: '#a898b0', dash: 0 }),
     buio: silk('buio', { base: ['#06060e', '#12122a', '#06060e'], cols: ['#6a5aff', '#c8b8ff', '#6affff', '#c8b8ff', '#6a5aff'], n: 26, edge: '#c8b8ff' })
   };
   const cu = (h, n, g) => ({ h, n, g });
@@ -100,13 +100,13 @@
       { pts: [[40.7, 15, 7], [41.4, 17, 11], [42.1, 18, 12], [42.9, 13, 6], [43.52, 8.5, .7]], secret: true }] }],
     ramps: [{ u: 28.62, x: -10, hw: 4.4 }, { u: 49.45, x: 0, hw: 5 }, { u: 51.4, x: 0, hw: 5 }],
     kids: [
-      { kind: 'road', a: 27.55, b: 33.55, side: 1, sideOut: 1, hw: 5, road: S_.anello, curb: '#5a4a90', via: arc(GG.x, GG.z, 128, 130, 166, 50, 50, 3), pads: [[.3, 0], [.62, 0]] },
-      { kind: 'road', a: 5.45, b: 11.05, side: -1, sideOut: -1, secret: true, hw: 4.2, under: false, via: [[7, 140, 306], [3, 132, 385], [1, 124, 446]], e: 40, o: 44, pads: [[.4, 0], [.66, 0]], atmo: { fog: 0x3a2a78, near: 60, far: 460, light: 1, hemi: 0xc8b0ff, ground: 0x9a7ae0, hemiI: 1.7 } },
+      { kind: 'road', a: 27.55, b: 33.55, side: 1, sideOut: 1, hw: 5, road: S_.anello, curb: '#5a4a90', via: arc(GG.x, GG.z, 128, 130, 166, 50, 50, 3), pads: [[.45, 0]] },
+      { kind: 'road', a: 5.45, b: 11.05, side: -1, sideOut: -1, secret: true, hw: 4.2, road: S_.luna, curb: '#5a4c74', under: false, via: [[7, 140, 306], [3, 132, 385], [1, 124, 446]], e: 40, o: 44, pads: [[.4, 0], [.66, 0]], atmo: { fog: 0x3a2a78, near: 60, far: 460, light: 1, hemi: 0xc8b0ff, ground: 0x9a7ae0, hemiI: 1.7 } },
       { kind: 'rail', a: 35.7, b: 37.7, side: 1, lift: 2.4, c: 0x8affe8, c2: 0xff9ad8 },
       { kind: 'road', a: 56.05, b: 65.05, side: 1, sideOut: 1, secret: true, hw: 4.6, road: S_.buio, e: 34, o: 40, via: [[-76, -6, -350], [-62, -38, -398], [-50, -38, -442], [-32, -28, -456]], pads: [[.35, 0]], atmo: { fog: 0x05030c, near: 10, far: 190, light: .5, hemi: 0x6a5aff, sky: .1 } }
     ],
     pads: [[1.3, 0], [5.6, 0], [14.2, 3], [17.4, -3], [20.6, 0], [35.1, 0], [45.3, -4], [46.9, 4], [50.4, 0], [56.2, 4], [61.5, -4]], boxes: [1.75, 7.9, 13.4, 19.2, 27.1, 32, 37.1, 46.1, 50.9, 59.8, 71.4],
-    shots: [[11, 16, 9, -30, -4, 64], [27.4, -24, 13, 14, -6, 64], [34.5, 10, 9, -6, 0, 66], [54, -26, 26, 40, -24, 66]],
+    shots: [[9.9, 4, 9, -5, -1, 60], [33.1, -9, 8, 14, 3, 62], [45.1, 0, -9, 0, 4, 64], [48.85, -7, 9, 4, 3, 66]],
     mech,
     *build(C) { yield* BUILD(C); }
   });
@@ -130,7 +130,7 @@
       const D = X.dark = mkPath('dark', raw, s0, s1, { hw: 5.6, x1, def: { atmo: { fog: 0x120a34, near: 220, far: 1300, light: .75, tint: 0xa8b8ff, hemi: 0x7a8aff } } }); D.zones = []; for (const f of [.2, .5, .8]) D.pads.push({ s: D.len * f, x: 0 });
       D.pull = 1.04; main.kids[1].pull = 1.16; main.kids[3].pull = 1.24; X.main = main; X.gate = s0; X.thr = S(66.3) + 2; X.sl = SLOT.map(q => S(q[0])); }
     const du = (() => { const a = S(44.62), b = S(47.62), raw = [], n = Math.round((b - a) / 2), g = i => { main.at(lerp(a, b, i / n), F); return F.p.clone(); }; const A = g(0), B = g(n); for (let i = 0; i <= n; i++) { const k = i / n, s = lerp(a, b, k); main.at(s, F); const e = smooth(k / .24) * smooth((1 - k) / .24), base = F.p.clone().addScaledVector(F.r, 7), st = A.clone().lerp(B, k); st.y = F.p.y; raw.push({ p: base.lerp(st, e * .93).addScaledVector(F.u, 2.7 + 1.6 * Math.sin(Math.PI * k)), u: F.u.clone(), w: 0 }); }
-      const q = mkPath('rail', raw, a, b, { hw: .4, secret: true, x0: 7, x1: 7, y0: 2.7, y1: 2.7, pull: 1.2 }); main.kids.push(q); return q; })();
+      const q = mkPath('rail', raw, a, b, { hw: .4, secret: true, x0: 7, x1: 7, y0: 2.7, y1: 2.7, pull: 1.32 }); main.kids.push(q); return q; })();
 
     /* ---- cielo suo: via lattea che attraversa tutto, nebulose corallo e menta, stelle a croce ---- */
     { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1850, 4), smat(`vec3 d=normalize(vW-cameraPosition);float b=dot(d,normalize(vec3(.42,.78,-.38)));vec2 p=d.xy*2.3+d.z*vec2(1.7,-2.1);
@@ -205,7 +205,7 @@
       C.clue('dust', kM.s0 + 46, -(main.hwAt(kM.s0 + 40) + 7), 1, { c: 0xffe0b0 });
     });
     /* galleria della luna */
-    C.section('galleria', 5.6, 10.9, 160, () => { C.room({ path: kM, a: .2, b: .82, kind: 'cave', pad: 1.7, h: 8.6, col: 0x8a7aa8, col2: 0x5a4a88, floor: 0x3a3468, portal: false }); const G = []; for (let s = kM.len * .24, i = 0; s < kM.len * .8; s += 7, i++) G.push({ m: C.frame(s, (i % 2 ? 1 : -1) * (kM.hwAt(s) + 2.7), -.6, { path: kM, ry: i, sc: .8 + (i % 3) * .2 }) }); C.inst(lib('gems', { h: 2.6, c: 0x6af0ff, c2: 0xffa0e0, base: 0x5a4a88 }), G, { name: 'gemme luna' }); });
+    C.section('galleria', 5.6, 10.9, 160, () => { let g0 = 1, g1 = 0; for (let s = 0; s < kM.len; s += 2) { kM.at(s, F); if (F.p.distanceTo(MO) < MO.r - 2) { g0 = Math.min(g0, s / kM.len); g1 = Math.max(g1, s / kM.len); } } C.room({ path: kM, a: g0, b: g1, kind: 'cave', pad: 1.7, h: 8.6, col: 0x8a7aa8, col2: 0x5a4a88, floor: 0x3a3468, portal: false }); const G = []; for (let s = kM.len * g0 + 5, i = 0; s < kM.len * g1 - 4; s += 7, i++) G.push({ m: C.frame(s, (i % 2 ? 1 : -1) * (kM.hwAt(s) + 2.7), -.6, { path: kM, ry: i, sc: .8 + (i % 3) * .2 }) }); C.inst(lib('gems', { h: 2.6, c: 0x6af0ff, c2: 0xffa0e0, base: 0x5a4a88 }), G, { name: 'gemme luna' }); });
     yield;
 
     /* ================= pianeta a molla ================= */
