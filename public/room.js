@@ -31,7 +31,13 @@
     return { api, ready };
   }
   const lobby = connect('lobby').api;
-  lobby.join = name => { const c = connect(name); return Promise.race([c.ready, new Promise((_, n) => setTimeout(() => { n({ code: 'upstream_error' }); }, 9000))]).catch(e => { c.api.leave(); throw e; }); };
+  /* dati della stanza curati dall'interfaccia (aspetto, pronto, saluti, voti, regole): chiave "x" della presenza, separata da quella di net.js */
+  let cur = null, mineX = {}; const X_OK = p => { const x = p && p.presence.x; return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }, xs = new Set();
+  window.RoomX = {
+    of: id => { const p = cur && cur.peers().find(q => q.peer === id); return p ? X_OK(p) : {}; }, get mine() { return mineX; }, on: f => { xs.add(f); return () => xs.delete(f); },
+    set(patch) { mineX = { ...mineX, ...patch }; for (const k in mineX) if (mineX[k] == null) delete mineX[k]; if (cur) cur.presence({ x: mineX }).catch(() => { }); }
+  };
+  lobby.join = name => { const c = connect(name); return Promise.race([c.ready.then(a => { cur = a; const lv = a.leave; a.leave = () => { if (cur === a) cur = null; return lv(); }; a.onPeers(() => { for (const f of xs) f(); }); const s = window.UI_LOOK ? UI_LOOK() : {}; mineX = { av: s.av, bd: s.bd }; a.presence({ x: mineX }).catch(() => { }); return a; }), new Promise((_, n) => setTimeout(() => { n({ code: 'upstream_error' }); }, 9000))]).catch(e => { c.api.leave(); throw e; }); };
   window.claude = { use: async n => n === 'room' ? lobby : null };
   /* link d'invito: ?s=ABCD porta dritti nella stanza */
   addEventListener('load', () => {

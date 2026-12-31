@@ -1,0 +1,24 @@
+# API del gioco (play.js, game.js, net.js, fx.js) — per UI, AVATAR, MAPPE
+## Campi del rider `r` (window.__g.me, __g.riders)
+- `mode` 'strada'|'acqua'|'volo'|'tuffo'; `zone` = zona attiva o null; `dim` = zona mondo parallelo o null; `wing` 0..1 apertura ali; `glide` bool (volo o tuffo), `dive` bool.
+- Derapata: `drift` -1/0/1, `dl` 0..3 (livelli a 1,2,3), `dhop` saltello d'ingresso (.26→0), `flick` (.42→0) colpo di board al rilascio, `fd` lato.
+- `use` = {id,t} oggetto appena usato (t secondi, null dopo .8): lancio/attivazione dell'avatar. `item`, `item2`, `itemN`.
+- Guida: `lv` velocità laterale m/s (continua), `sm` sterzo filtrato, `th` angolo (±.27 a pieno sterzo), `v` (crociera 57, turbo ~72, massimo 82).
+- `sec` passaggi segreti presi (conteggio), `secs` indici dei kid segreti. `av`, `bd`, `st` moltiplicatori dal board, `ink` >0 = nel fumo, `hopN` saltelli in fila.
+## Posa: campi aggiunti all'oggetto passato a RiderMesh.pose(o, dt)
+`mode, wing, use, dl, flick, item, back` (true = la camera guarda il davanti del rider) oltre a quelli di prima. `steer` arriva a ±1.
+## __g in più
+`lookOf(ri,av,bd)` -> descrittore validato per `new RiderMesh`; `mine()` il mio; `avOk/bdOk`; `laps` giri della gara; `play.statOf(bd)`; `play.K` {BASE,VB,VMAX}; `play.stats` contatori della gara.
+Letti da window: `__steer __assist __cam __shake __vib __back __stage`. Da sel: `av bd mode laps ghost diff track`.
+resO() ha in più: `laps, secrets:[indici kid], ghost:{t,av,bd,d}|null`. Il fantasma si salva da solo in store 'fant.<pista>.<giri>'.
+## Oggetti (ITEMS2): impulso, dischi, scudo, turbo3, calamita, tamburo, fumo, nuvola (Temporale), stella (Supernova)
+Nessuno ruba posizioni od oggetti. `play.drones` = temporali in arrivo {tg,t}, `play.shots` colpi con bersaglio `tg`.
+## Rete
+Slot: {o,ri,nm,av,bd}; `Net.setLook(av,bd)`; `Net.room.players[i]` ha av, bd. Giri e difficoltà dell'host da RoomX.of(id).c {laps,diff}.
+## Per le MAPPE
+- Attori: hit 'spin' (stordisce .45 s), 'bounce' (rimbalzo laterale; da sopra = trampolino), 'push', 'launch' (vy = attore.vy||17), 'slow', 'none'. `tell:false` toglie l'anello a terra, `tell:{col}` lo colora. `onHit(r,i,t)` facoltativo. L'IA li schiva da sola.
+- mech.step(r,dt,time,A): A = { boost(r,t,k), launch(r,vy), push(r,dx,ds) dx,ds in m/s, slow(r,t), air(r,n) aria turbo, give(r) oggetto, hurt(r,kind), say(r,testo,tipo), snd(r,nome), path, time, riders, me, fx }. Si chiama per ogni rider guidato da questo telefono, a ogni passo: niente Math.random e niente stato non ricavabile dal tempo. mech.reset() a inizio gara.
+- Rampe, onde, rail, pareti, molle, anelli e voli rendono "vero" il salto: il trick dà turbo. Il saltello su strada dà solo stile.
+- Onde: per far decollare servono salite sopra ~3,6 m/s verticali (onda alta 1,5 m e lunga 40 m va bene).
+- zona 'dim': rule {grav, topMult, timeScale}. zona 'railnet': track.nets[{a,b,zone,rails:[path|indice kid]}] e track.nextRail(path,s,dir) -> path oppure {path,s}. zona 'drop': {top, w} come il volo, più veloce.
+- kid.open(lap,time) e zona.when(lap,time) sono rispettati da urti, IA e aggancio.

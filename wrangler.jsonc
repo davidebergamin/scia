@@ -3,7 +3,10 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/ws/*"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/ws/*", "/api/*"] },
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  // senza database_id: in locale funziona così, "wrangler deploy" lo crea da solo; se si pubblica via API va indicato l'id vero
+  "d1_databases": [{ "binding": "DB", "database_name": "scia" }],
+  // opzionali: GOOGLE_CLIENT_ID (accesso con Google, vedi GOOGLE.md) e RACE_KEY (altrimenti la chiave si genera da sola)
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
 }

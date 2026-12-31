@@ -67,7 +67,7 @@ a*=c.a;if(a<.01)discard;gl_FragColor=vec4(q,a);${OUT}}`
     v.toArray(A.iP.array, i * 3); F.t.toArray(A.iD.array, i * 3); w.toArray(A.iS.array, i * 3); const c = pal3[i % 3], j = i * 4; A.iC.array[j] = c.r; A.iC.array[j + 1] = c.g; A.iC.array[j + 2] = c.b; A.iC.array[j + 3] = ground ? .75 : .5 + Math.random() * .5; S.dirty = true;
   }
   function streaks(me, st) {
-    const on = st === 'race' && !!me, u = S.m.material.uniforms; streakA = damp(streakA, on ? Math.pow(clamp((me.v - 32) / 56, 0, 1.2), .95) * (calm ? .25 : 1) : 0, 6, .016); S.m.visible = streakA > .012; if (!S.m.visible || !me) return;
+    const on = st === 'race' && !!me, u = S.m.material.uniforms; streakA = damp(streakA, on ? Math.pow(clamp((me.v - 26) / 46, 0, 1.2), .95) * (calm ? .25 : 1) : 0, 6, .016); S.m.visible = streakA > .012; if (!S.m.visible || !me) return;
     const P = S.A.iP.array; cam.getWorldDirection(z); for (let i = 0; i < SN; i++) { const x = P[i * 3] - cam.position.x, y = P[i * 3 + 1] - cam.position.y, q = P[i * 3 + 2] - cam.position.z, d = x * z.x + y * z.y + q * z.z; if (d < -7 || x * x + y * y + q * q > 32000) spawn(i, me, d < -7 && d > -60); }
     u.a.value = streakA; u.L.value = .8 + me.v * .055 + (me.boost > 0 ? 2.4 : 0); if (S.dirty) { S.dirty = false; for (const n in S.A) S.A[n].needsUpdate = true; }
   }
@@ -156,7 +156,7 @@ c*=1.-vg*smoothstep(.55,1.9,r);c=mix(c,fl.rgb,fl.a);c+=(fract(sin(dot(gl_FragCoo
       if (E.air && !r.air && !r.fall) { const h = clamp(-E.vy / 16, .12, 1.3); if (!calm) dipV -= h * 7.5; w.copy(r.w).addScaledVector(r.u, -.45); ring(w, r.rt, r.f, 0xffffff, { r0: .6, r1: 2 + h * 3.6, life: .38, v: v.copy(z).multiplyScalar(.82), a: .35 + h * .4, th: .3 }); if (h > .4) this.burst(w, 'land', { col: 0xfff6e8, vel: v.copy(z).multiplyScalar(.72), k: h }); }
       if (r.stun > E.stun + .3) { this.hit(85); this.punch(-6); this.burst(w.copy(r.w).addScaledVector(r.u, .8), 'hit', { col: r.d.glow, vel: v.copy(z).multiplyScalar(.8) }); }
       if (r.item && !E.item) { w.copy(r.w).addScaledVector(r.u, 1); this.burst(w, 'pick', { col: r.d.glow, vel: v.copy(z).multiplyScalar(.85) }); ring(w, r.rt, r.u, 0xffd21f, { r0: .4, r1: 3, life: .35, v: z }); }
-      if (r.v > 84 && !E.son) { E.son = true; w.copy(r.w).addScaledVector(r.u, .6).addScaledVector(r.f, 2); for (let i = 0; i < 3; i++) ring(w, r.rt, r.u, i ? r.d.glow : 0xffffff, { r0: .8, r1: 8 - i * 1.7, life: .55, delay: i * .07, v: v.copy(z).multiplyScalar(.9 - i * .05), th: .1, a: .6 }); this.shake(.3); } if (r.v < 74) E.son = false;
+      if (r.v > 74.5 && !E.son) { E.son = true; w.copy(r.w).addScaledVector(r.u, .6).addScaledVector(r.f, 2); for (let i = 0; i < 3; i++) ring(w, r.rt, r.u, i ? r.d.glow : 0xffffff, { r0: .8, r1: 8 - i * 1.7, life: .55, delay: i * .07, v: v.copy(z).multiplyScalar(.9 - i * .05), th: .1, a: .6 }); this.shake(.3); } if (r.v < 65) E.son = false;
       E.boost = r.boost; E.air = r.air; E.vy = r.vy; E.stun = r.stun; E.item = r.item;
       const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { kickV += (-95 * kick - 13 * kickV) * h; kick += kickV * h; dipV += (-130 * dip - 15 * dipV) * h; dip += dipV * h; lurchV += (-28 * lurch - 7.5 * lurchV) * h; lurch += lurchV * h; }
       c.fov = clamp(kick, -9, 11); c.dip = clamp(dip, -1, .5); c.lurch = clamp(lurch, -1, 2.6); return c;
@@ -165,14 +165,14 @@ c*=1.-vg*smoothstep(.55,1.9,r);c=mix(c,fl.rgb,fl.a);c+=(fract(sin(dot(gl_FragCoo
     rider(r, dt, st) {
       if (st === 'menu' || r.v < 18 || !r.mesh.root.visible || r.fall) return; const near = E.me === r || r.w.distanceToSquared(cam.position) < 1600; if (!near) return; const rnd = Math.random, k = r.v, rate = dt * 60;
       if (r.boost > 0) for (let i = 0; i < 2; i++) if (rnd() < rate) { const o = i ? .27 : -.27; parts.emit(r.w.x - r.f.x * 1.25 + r.rt.x * o, r.w.y - r.f.y * 1.25 + r.rt.y * o, r.w.z - r.f.z * 1.25 + r.rt.z * o, r.f.x * k * .8, r.f.y * k * .8, r.f.z * k * .8, rnd() < .3 ? 0xffffff : r.d.glow, .34 + rnd() * .2, .13, 0, 6); }
-      if (r.air || r.path.kind === 'rail') return; const s = clamp((k - 45) / 45, 0, 1), sd = rnd() < .5 ? 1 : -1;
+      if (r.glide && r.v > 40) for (const o of [-1.35, 1.35]) if (rnd() < rate * .8) parts.emit(r.w.x + r.rt.x * o - r.f.x * .4, r.w.y + r.rt.y * o - r.f.y * .4 + .25, r.w.z + r.rt.z * o - r.f.z * .4, r.f.x * k * .35, r.f.y * k * .35, r.f.z * k * .35, 0xffffff, .2, .45, 0, 5); if (r.air || r.path.kind === 'rail' || r.mode === 'acqua') return; const s = clamp((k - 34) / 38, 0, 1), sd = rnd() < .5 ? 1 : -1;
       if (rnd() < s * .75 * rate) parts.emit(r.w.x + r.rt.x * sd * .35 - r.f.x * .5 - r.u.x * .45, r.w.y + r.rt.y * sd * .35 - r.f.y * .5 - r.u.y * .45, r.w.z + r.rt.z * sd * .35 - r.f.z * .5 - r.u.z * .45, r.f.x * k * .72 + r.rt.x * sd * (3 + rnd() * 6) + r.u.x * 2.5, r.f.y * k * .72 + r.rt.y * sd * 5 + r.u.y * (1.5 + rnd() * 3), r.f.z * k * .72 + r.rt.z * sd * (3 + rnd() * 6) + r.u.z * 2.5, rnd() < .5 ? 0xffffff : r.d.glow, .22, .26, 6, 5);
       if (r.drift && r.dl >= 1) { const c = r.dl < 2 ? 0x35d0ff : r.dl < 3 ? 0xffb11f : 0xff3fb0, a = -r.drift; if (rnd() < rate) parts.emit(r.w.x + r.rt.x * a * .4 - r.f.x - r.u.x * .4, r.w.y + r.rt.y * a * .4 - r.f.y - r.u.y * .4, r.w.z + r.rt.z * a * .4 - r.f.z - r.u.z * .4, r.f.x * k * .7 + r.rt.x * a * (4 + rnd() * 9) + r.u.x * 5, r.f.y * k * .7 + r.rt.y * a * 8 + r.u.y * (3 + rnd() * 6), r.f.z * k * .7 + r.rt.z * a * (4 + rnd() * 9) + r.u.z * 5, c, .3 + r.dl * .1, .34, 18, 5); if (rnd() < .3 * rate) parts.emit(r.w.x - r.f.x * 1.2, r.w.y - r.f.y * 1.2 - r.u.y * .35, r.w.z - r.f.z * 1.2, r.f.x * k * .7 + r.rt.x * a * 4, r.f.y * k * .7 + 1.5, r.f.z * k * .7 + r.rt.z * a * 4, 0xfff4e2, .6, .4, -1, 1); }
     },
     step(dt, r, st, t, sp, bend) {
       now = t; spd = sp; tun = damp(tun, bend, 5, dt); if (dt > 0) { camV.subVectors(cam.position, camO).divideScalar(dt); if (camV.lengthSq() > 40000) camV.set(0, 0, 0); } camO.copy(cam.position); P.m.material.uniforms.t.value = t % 100; rings(dt); streaks(r, st);
       hz = damp(hz, st === 'race' && r && !calm ? (r.boost > 0 ? 1 : spd * .3) : 0, 6, dt); if (FU.fl.value.w > 0) FU.fl.value.w = Math.max(0, FU.fl.value.w - dt * 3);
-      const race = st === 'race' && r, s = race ? Math.pow(clamp((r.v - 38) / 53, 0, 1.17), 1.2) : 0, b = race && r.boost > 0 ? 1 : 0;
+      const race = st === 'race' && r, s = race ? Math.pow(clamp((r.v - 30) / 43, 0, 1.17), 1.2) : 0, b = race && r.boost > 0 ? 1 : 0;
       FU.bl.value = damp(FU.bl.value, calm ? 0 : (s * .15 + b * .035 + tun * s * .04) * (FU.as.value > 1 ? .68 : 1), 6, dt); FU.ca.value = damp(FU.ca.value, calm ? 0 : s * .013 + b * .007, 6, dt); FU.vg.value = damp(FU.vg.value, .2 + s * .2 + tun * .14, 6, dt); FU.hz.value = hz; FU.tm.value = t % 60;
     },
     drop() { if (q <= 0) return false; q--; alloc(); return true; },
