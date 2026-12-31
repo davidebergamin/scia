@@ -3,7 +3,7 @@ uso: flock /tmp/gl.lock python3 tools/anteprime.py <id> [foto|clip]"""
 import sys,os,base64,subprocess,shutil
 from playwright.sync_api import sync_playwright
 id=sys.argv[1]; what=sys.argv[2] if len(sys.argv)>2 else 'tutto'; O=os.path.join(os.path.dirname(__file__),'../public/preview'); os.makedirs(O,exist_ok=True); T=f'/tmp/me/clip_{id}'; shutil.rmtree(T,ignore_errors=True); os.makedirs(T)
-SEG={'baia':[.12,.36,.47,.83],'miniera':[.13,.36,.55,.86],'castello':[.13,.33,.44,.72],'neon':[.03,.29,.53,.85],'giungla':[.22,.42,.56,.76],'lunapark':[.13,.33,.75,.86],'ghiaccio':[.33,.44,.62,.93],'cosmo':[.03,.13,.42,.86]}[id]
+SEG={'baia':[.05,.35,.64,.79],'miniera':[.10,.165,.60,.90],'castello':[.10,.23,.48,.82],'neon':[.05,.29,.42,.85],'giungla':[.10,.26,.45,.60],'lunapark':[.14,.29,.60,.85],'ghiaccio':[.07,.39,.57,.87],'cosmo':[.06,.30,.485,.92]}[id]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     def page(w,h):
