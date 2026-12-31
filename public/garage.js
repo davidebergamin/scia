@@ -2,8 +2,10 @@
 const Garage = window.Garage = (() => {
   const $ = i => document.getElementById(i), H = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const OKA = typeof AVATAR !== 'undefined', OKB = typeof BOARDS !== 'undefined';
-  let api, tab = 'av', grp = 'capelli', part = null, undo = [], base = '', open = false, back = null, nextBack = null, io = null, jobs = [], jt = 0;
+  let api, tab = 'av', grp = 'testa', part = null, undo = [], base = '', open = false, back = null, nextBack = null, io = null, jobs = [], jt = 0;
   const ICO = { corpo: '<circle cx="12" cy="6" r="3.500"/><path d="M5 21c0-7 2.500-9 7-9s7 2 7 9"/>', viso: '<circle cx="12" cy="12" r="9"/><path d="M8.500 10v.1M15.500 10v.1M8.500 14.500c2 2.500 5 2.500 7 0"/>', capelli: '<path d="M5 20V11a7 7 0 0 1 14 0v9M5 12c5 0 9-2 10-5 1 3 2 4 4 5M9 20v-3M15 20v-3"/>', testa: '<path d="M4 15a8 8 0 0 1 16 0zM2 15h16M12 7V4"/>', vestiti: '<path d="M8 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3c-1 3-7 3-8 0z"/>', gadget: '<path d="M7 9h10v11H7zM9 9V6a3 3 0 0 1 6 0v3M10 14h4M4 12v6M20 12v6"/>' };
+  /* specie senza capelli: robot e golem */
+  const NOHAIR = [1, 7];
   const NM = { corpo: 'Corpo', viso: 'Viso', capelli: 'Capelli', testa: 'Testa', vestiti: 'Vestiti', gadget: 'Extra' };
   /* colori mostrati insieme alla forma a cui appartengono */
   const COL = { sp: ['sk'], ey: ['ec'], ha: ['hc'], hh: ['h1', 'h2'], gl: ['gc'], to: ['t1', 't2'], pa: ['p1', 'p2'], sh: ['s1'], gv: ['g1'], bk: ['b1'], pe: ['pc'] };
@@ -35,8 +37,8 @@ const Garage = window.Garage = (() => {
     if (tab === 'av') paintAv(O); else if (tab === 'bd') paintBd(O); else paintSl(O); O.scrollTop = keep ? y : 0; Stage.focus(tab === 'bd' ? 'board' : tab === 'av' ? FOC[part] || FOC[grp] || 'all' : 'all');
   }
   function paintAv(O) {
-    if (!OKA) { O.append(H('p', '', 'Il creatore di avatar non è disponibile.')); return; } const ps = AVATAR.parts.filter(p => p.group === grp && !p.color); if (!ps.some(p => p.k === part)) part = ps[0].k; const a = dec(), p = P(part);
-    $('gCat').replaceChildren(...AVATAR.groups.map(g => chip(NM[g] || g, g === grp, () => { grp = g; part = null; Snd.play('tap'); paint(); }, ICO[g] || ICO.gadget))); center($('gCat'));
+    if (!OKA) { O.append(H('p', '', 'Il creatore di avatar non è disponibile.')); return; } const bald = NOHAIR.includes(dec().sp); if (bald && grp === 'capelli') { grp = 'corpo'; part = null; } const ps = AVATAR.parts.filter(p => p.group === grp && !p.color); if (!ps.some(p => p.k === part)) part = ps[0].k; const a = dec(), p = P(part);
+    $('gCat').replaceChildren(...AVATAR.groups.filter(g => !(bald && g === 'capelli')).map(g => chip(NM[g] || g, g === grp, () => { grp = g; part = null; Snd.play('tap'); paint(); }, ICO[g] || ICO.gadget))); center($('gCat'));
     $('gCol').replaceChildren(...ps.map(q => { const b = chip(q.name, q.k === part, () => { part = q.k; Snd.play('tap'); paint(); }); b.classList.add('sp'); return b; })); center($('gCol'));
     O.replaceChildren(); for (const c of COL[part] || []) { const q = P(c); if (!q) continue; const r = H('div', 'cr'); r.setAttribute('role', 'group'); r.setAttribute('aria-label', q.name); r.append(H('b', '', q.name)); const w = H('div', 'cw sc'); q.items.forEach((it, i) => { const b = H('button', a[c] === i ? 'on' : ''); b.type = 'button'; b.setAttribute('aria-label', it.name); b.setAttribute('aria-pressed', a[c] === i); const d = H('i'); d.style.setProperty('--c', it.hex); b.append(d); b.onclick = () => { Snd.play('tap'); wear(AVATAR.encode({ ...dec(), [c]: i })); const s = w.scrollLeft; paint(true); const n = $('gOpt').querySelector(`[aria-label="${q.name}"] .cw`); if (n) n.scrollLeft = s; }; w.append(b); }); r.append(w); O.append(r); setTimeout(() => center(w), 0); }
     p.items.forEach((it, i) => { const b = H('button', 'op' + (a[part] === i ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', a[part] === i); b.append(thumb(AVATAR.encode({ ...a, [part]: i }), FULL.test(part) ? { full: true, bd: api.sel.bd } : {}), H('span', '', it.name)); b.onclick = () => { Snd.play('swipe'); wear(AVATAR.encode({ ...dec(), [part]: i })); for (const q of O.querySelectorAll('.op')) { q.classList.toggle('on', q === b); q.setAttribute('aria-pressed', q === b); } }; O.append(b); });

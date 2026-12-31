@@ -1,6 +1,6 @@
 /* banco di prova per le mappe: _lab.html?map=<id>. Vedi tools/mappa.py */
 const id = new URLSearchParams(location.search).get('map') || '_prova', s = document.createElement('script'); window.ERR = []; addEventListener('error', e => ERR.push(e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno));
-s.src = 'maps/' + (/^(nuvola|giungla|neon|vetro|castello|vulcano|anello|iride)$/.test(id) && !new URLSearchParams(location.search).has('new') ? 'legacy' : id) + '.js'; document.head.append(s);
+s.src = 'maps/' + (/^(nuvola|vetro|vulcano|anello|iride)$/.test(id) ? 'legacy' : id) + '.js'; document.head.append(s);
 const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(74, 1, .1, 2600); document.body.append(ren.domElement);
 const size = () => { ren.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; size(); addEventListener('resize', size);
 window.LAB = {

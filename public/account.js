@@ -18,7 +18,7 @@
   function apply(V, r) {
     const S = V.stats, on = r.mode === 'online', win = r.place === 1 && r.n > 1; S.races++; if (win && !on) S.wins++; if (r.place <= 3 && r.n > 3) S.podiums++; S.time += r.time; S.km += (r.dist || 0) / 1000; S.tricks += r.tricks || 0; S.combo = Math.max(S.combo, r.combo || 0); if (on) { S.online.races++; S.online.rate = S.online.wins / S.online.races; }
     if (r.secrets && r.secrets.length) S.secrets[r.track] = [...new Set([...(S.secrets[r.track] || []), ...r.secrets.map(String)])]; if (!S.track) S.track = r.track; if (!S.board && r.bd) S.board = r.bd;
-    if (r.mode !== 'week') { const o = V.records[r.track] || (V.records[r.track] = { t: null, lap: null }); if (o.t == null || r.time < o.t) o.t = r.time; if (r.best && (o.lap == null || r.best < o.lap)) o.lap = r.best; }
+    if (r.mode !== 'week') { const o = V.records[r.track] || (V.records[r.track] = { t: null, lap: null }); if (r.full !== false && (o.t == null || r.time < o.t)) o.t = r.time; if (r.best && (o.lap == null || r.best < o.lap)) o.lap = r.best; }
     V.history.unshift({ id: r.cid, at: r.at, track: r.track, mode: r.mode, time: r.time, best: r.best, place: r.place, n: r.n, bd: r.bd, players: r.players.map(p => ({ name: p.name, t: p.time || null, bot: p.bot ? 1 : 0 })), winner: r.players[0] ? r.players[0].name : '', confirmed: !on, pending: true }); if (V.history.length > 100) V.history.length = 100;
   }
   const build = () => { view = copy(A.base); for (const x of A.q) if (x.k === 'r') apply(view, x); };
@@ -48,7 +48,7 @@
           if (x.k === 'g') await call('/ghost', { track: x.track, time: x.time, data: x.data });
           else {
             if (x.mode === 'online' && !x.ticket && x.room && x.race && Date.now() - x.at < 7e6) try { x.ticket = (await call('/ticket', { room: x.room, race: x.race })).ticket; store(); } catch (e) { if (e.code === 'rete' || e.status === 429 || e.status === 401) throw e; }
-            const { k, at, room, race, ...b } = x; b.ago = Math.max(0, (Date.now() - at) / 1000); if (!b.ticket) delete b.ticket; out = await call('/result', b); sent++;
+            const { k, at, room, race, full, ...b } = x; b.ago = Math.max(0, (Date.now() - at) / 1000); if (!b.ticket) delete b.ticket; out = await call('/result', b); sent++;
           }
         } catch (e) { if (e.code === 'rete' || e.status === 429 || e.status === 401) throw e; out = { ok: false, error: e.code }; if (x.k === 'r') sent++; }
         A.q = A.q.filter(y => y !== x); store(); const w = waits.get(x.cid); if (w) { waits.delete(x.cid); w(out); }
@@ -94,7 +94,11 @@
     result(r) {
       const N = window.Net, on = r.mode === 'online', x = { k: 'r', cid: rid(12), at: Date.now(), track: r.track, mode: r.mode || 'solo', time: +(+r.time).toFixed(3), best: r.best ? +(+r.best).toFixed(3) : null, place: r.place, n: r.n, bd: r.bd || A.user.bd || '', dist: Math.round(r.dist || 0), tricks: r.tricks | 0, combo: Math.round(r.combo || 0), secrets: (r.secrets || []).map(String).slice(0, 16), players: (r.players || []).slice(0, 8).map(p => ({ name: String(p.name || 'Rider').slice(0, 24), peer: p.peer || '', bot: !!p.bot, time: p.time > 0 ? +(+p.time).toFixed(3) : null })) };
       if (x.mode === 'week') x.week = r.week || (A.week && A.week.week); if (on) { x.room = String(r.room || (N && N.room && N.room.code) || ''); let id = r.race; if (!id) try { id = N.debug().race; } catch { } x.race = String(id || ''); }
-      const p = view.records[x.track] || {}, wk = x.mode === 'week', out = { rec: !wk && (p.t == null || x.time < p.t), recLap: !wk && !!x.best && (p.lap == null || x.best < p.lap), prev: p.t ?? null, prevLap: p.lap ?? null };
+      /* giri scelti in stanza: il tempo di gara fa record solo coi giri predefiniti */
+      const G = window.__g, std = (G && G.track && G.track.def.id === x.track && G.track.def.laps) || 3; x.laps = (r.laps || (G && G.laps) || std) | 0; x.full = x.laps === std; if (x.best && x.best * x.laps > x.time + .05) x.best = null; // un giro migliore più lento della media è un errore di misura
+      /* online il mio posto è quello che risulta dall'ordine d'arrivo, che può assestarsi dopo il traguardo */
+      if (on) { let mine = ''; try { mine = N.debug().me; } catch { } const i = mine ? x.players.findIndex(p => p.peer === mine) : -1; if (i >= 0) x.place = i + 1; }
+      const p = view.records[x.track] || {}, wk = x.mode === 'week', out = { rec: !wk && x.full && (p.t == null || x.time < p.t), recLap: !wk && !!x.best && (p.lap == null || x.best < p.lap), prev: p.t ?? null, prevLap: p.lap ?? null };
       out.sync = new Promise(f => waits.set(x.cid, f)); A.q.push(x); if (A.q.length > 120) A.q.shift(); apply(view, x); store(); fire(); kick(); return out;
     },
     records: () => view.records, history: (n = 100) => view.history.slice(0, n), stats: () => view.stats,

@@ -141,3 +141,10 @@ C.onUpdate((now,dt,cam,time,focus)=>{})      // time = tempo di gara. Niente all
 - `world.wake(i,x,y,z,forza)` scie a V sull'acqua (i 0..7, y sul pelo). `path.flowAt(s)`. `track.mech`, `track.laps`, `track.events=[{s,id}]`.
 - `scene.fog` è gestita dal motore: per l'inchiostro `world.fogMul` (1 = normale). `world.flash` 0..1 nel passaggio di un portale, `world.dim` nome del mondo, `world.onCover=kid=>{}`.
 - `buildWorldAsync(track,p=>{})`->Promise<world>; `buildWorld(track)` sincrona. `MAPS[id]` tutte le definizioni, `TRACKS` quelle in elenco.
+
+## 10. Cosa fa da solo il motore (aggiornamento)
+- **Dissolvenza**: sezioni, pezzi unici, strada, cascate e luci entrano in 0,7 s ed escono in 0,35 s. Non serve più gonfiare `near`. `node tools/popin.js <id>` elenca ciò che compare in vista (SECCO = senza dissolvenza).
+- **Istanze scelte una per una**: ogni gruppo di 4+ copie fermo e pesante manda alla scheda solo quelle inquadrate ed entro `far`. Quindi `cell` grande (meno draw call) non costa più triangoli. Vale anche per `LIFE.place` e le folle. `C.inst(...,{smart:false})` per escluderlo; se riscrivi le istanze a mano si spegne da solo.
+- **Strada lontana** con un terzo delle righe oltre 160 m.
+- **Fondi a funzione** in `road`/`surf`: ognuno ha la sua texture. **Pianeti**: dietro a tutto, anche con anelli.
+- **Cascate** (`C.fall`, cover `waterfall`): disegno in metri, fili sottili anche da vicino.

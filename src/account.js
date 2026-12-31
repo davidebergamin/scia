@@ -47,9 +47,11 @@ async function body(req, max = 8192) {
 /* ---------- database, chiave, limiti ---------- */
 let boot = null, keyP = null, rawKey = null;
 const init = env => boot || (boot = (async () => {
-  try { if (await env.DB.prepare("SELECT v FROM meta WHERE k='schema'").first('v') === '1') return; } catch { }
+  try { if (await env.DB.prepare("SELECT v FROM meta WHERE k='schema'").first('v') === '2') return; } catch { }
+  /* v1 -> v2: il tempo di gara può mancare (record solo sul giro) */
+  const old = await env.DB.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'records'").first('sql'); if (old && /t INTEGER NOT NULL/.test(old)) await env.DB.batch(['ALTER TABLE records RENAME TO records_v1', 'DROP INDEX IF EXISTS records_t', 'DROP INDEX IF EXISTS records_u', 'CREATE TABLE records (track TEXT NOT NULL, uid TEXT NOT NULL, t INTEGER, lap INTEGER, bd TEXT, at INTEGER NOT NULL, PRIMARY KEY (track, uid)) WITHOUT ROWID', 'INSERT INTO records (track, uid, t, lap, bd, at) SELECT track, uid, t, lap, bd, at FROM records_v1', 'DROP TABLE records_v1'].map(s => env.DB.prepare(s)));
   const st = SCHEMA.replace(/^--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean);
-  await env.DB.batch([...st, "INSERT OR REPLACE INTO meta (k, v) VALUES ('schema', '1')"].map(s => env.DB.prepare(s)));
+  await env.DB.batch([...st, "INSERT OR REPLACE INTO meta (k, v) VALUES ('schema', '2')"].map(s => env.DB.prepare(s)));
 })().catch(e => { boot = null; throw e; }));
 const keyOf = env => keyP || (keyP = (async () => {
   rawKey = env.RACE_KEY || await env.ROOMS.get(env.ROOMS.idFromName('!sys')).sysKey();
@@ -106,7 +108,7 @@ async function enter(C, uid, me) {
 function merge(C, a, b) { // a (ospite) dentro b, tenendo il meglio. ?1 = a, ?2 = b
   const q = s => C.env.DB.prepare(s).bind(a, b);
   return [
-    q('INSERT INTO records (track, uid, t, lap, bd, at) SELECT track, ?2, t, lap, bd, at FROM records WHERE uid = ?1 ON CONFLICT (track, uid) DO UPDATE SET bd = CASE WHEN excluded.t < t THEN excluded.bd ELSE bd END, at = CASE WHEN excluded.t < t THEN excluded.at ELSE at END, t = MIN(t, excluded.t), lap = MIN(COALESCE(lap, excluded.lap), COALESCE(excluded.lap, lap))'),
+    q('INSERT INTO records (track, uid, t, lap, bd, at) SELECT track, ?2, t, lap, bd, at FROM records WHERE uid = ?1 ON CONFLICT (track, uid) DO UPDATE SET bd = CASE WHEN t IS NULL OR excluded.t < t THEN excluded.bd ELSE bd END, at = CASE WHEN t IS NULL OR excluded.t < t THEN excluded.at ELSE at END, t = MIN(COALESCE(t, excluded.t), COALESCE(excluded.t, t)), lap = MIN(COALESCE(lap, excluded.lap), COALESCE(excluded.lap, lap))'),
     q('INSERT INTO weekly (week, uid, t, at) SELECT week, ?2, t, at FROM weekly WHERE uid = ?1 ON CONFLICT (week, uid) DO UPDATE SET t = MIN(t, excluded.t)'),
     q('INSERT INTO ghosts (track, uid, t, data, at) SELECT track, ?2, t, data, at FROM ghosts WHERE uid = ?1 ON CONFLICT (track, uid) DO UPDATE SET data = excluded.data, at = excluded.at, t = excluded.t WHERE excluded.t < t'),
     q('INSERT INTO stats (uid, races, wins, pod, ms, dist, tricks, combo, orac, owin, streak) SELECT ?2, races, wins, pod, ms, dist, tricks, combo, orac, owin, streak FROM stats WHERE uid = ?1 ON CONFLICT (uid) DO UPDATE SET races = races + excluded.races, wins = wins + excluded.wins, pod = pod + excluded.pod, ms = ms + excluded.ms, dist = dist + excluded.dist, tricks = tricks + excluded.tricks, combo = MAX(combo, excluded.combo), orac = orac + excluded.orac, owin = owin + excluded.owin, streak = MAX(streak, excluded.streak)'),
@@ -161,17 +163,17 @@ async function trackOf(C, id) {
 }
 export function isoWeek(ms) { const d = new Date(ms), t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); const y = t.getUTCFullYear(); return `${y}-W${String(Math.ceil(((t - Date.UTC(y, 0, 1)) / DAY + 1) / 7)).padStart(2, '0')}`; }
 export function weekOf(ms) {
-  const id = isoWeek(ms); let h = 2166136261; for (const c of 'scia' + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h = (h ^ h >>> 13) >>> 0;
-  const d = new Date(ms), mon = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() || 7) - 1)), i = Math.floor(mon / (7 * DAY)); // la pista ruota, così non si ripete mai due settimane di fila
-  return { week: id, track: WEEK_TRACKS[i % WEEK_TRACKS.length], mod: MODS[(h >>> 8) % MODS.length], bi: h & 255, end: mon + 7 * DAY };
+  const id = isoWeek(ms); let h = 2166136261; for (const c of 'scia' + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h = (h ^ h >>> 13) >>> 0; // sceglie il board
+  const d = new Date(ms), mon = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() || 7) - 1)), i = Math.floor(mon / (7 * DAY)); // pista e variante ruotano insieme
+  const m = MODS[(i + Math.floor(i / 24)) % MODS.length]; return { week: id, track: WEEK_TRACKS[i % WEEK_TRACKS.length], mod: m.id, modName: m.name, modDesc: m.desc, bi: h & 255, end: mon + 7 * DAY };
 }
 const top = new Map(), S = v => v == null ? null : v / 1000;
 async function board(C, me, tab, col, key) {
   const now = Date.now(), D = C.env.DB, f = `SELECT r.uid, r.t, ${tab === 'records' ? 'r.lap' : 'NULL AS lap'}, u.name, u.tag, u.av, u.bd FROM ${tab} r JOIN users u ON u.uid = r.uid WHERE r.${col} = ?1`;
   const row = (r, i) => ({ pos: i, name: r.name, tag: r.tag, av: r.av, bd: r.bd, t: S(r.t), lap: S(r.lap), me: !!me && r.uid === me.uid });
-  let c = top.get(tab + key); if (!c || c.x < now) { if (top.size > 60) top.clear(); c = { x: now + 1e4, r: (await D.prepare(f + ' ORDER BY r.t, r.uid LIMIT 50').bind(key).all()).results }; top.set(tab + key, c); }
+  let c = top.get(tab + key); if (!c || c.x < now) { if (top.size > 60) top.clear(); c = { x: now + 1e4, r: (await D.prepare(f + ' AND r.t IS NOT NULL ORDER BY r.t, r.uid LIMIT 50').bind(key).all()).results }; top.set(tab + key, c); }
   const out = { top: c.r.map((r, i) => row(r, i + 1)), me: null, near: [] }; if (!me) return out;
-  const m = await D.prepare(f + ' AND r.uid = ?2').bind(key, me.uid).first(); if (!m) return out;
+  const m = await D.prepare(f + ' AND r.t IS NOT NULL AND r.uid = ?2').bind(key, me.uid).first(); if (!m) return out;
   /* conto al massimo 5000 righe: oltre, la posizione è "5000+" e la quota gratuita resta al sicuro */
   const [a, up, dn] = await D.batch([D.prepare(`SELECT COUNT(*) AS n FROM (SELECT 1 FROM ${tab} WHERE ${col} = ?1 AND (t < ?2 OR (t = ?2 AND uid < ?3)) LIMIT 5000)`).bind(key, m.t, me.uid), D.prepare(f + ' AND (r.t < ?2 OR (r.t = ?2 AND r.uid < ?3)) ORDER BY r.t DESC, r.uid DESC LIMIT 3').bind(key, m.t, me.uid), D.prepare(f + ' AND (r.t > ?2 OR (r.t = ?2 AND r.uid > ?3)) ORDER BY r.t, r.uid LIMIT 3').bind(key, m.t, me.uid)]);
   const pos = a.results[0].n + 1; out.me = { pos, oltre: pos > 5000, t: S(m.t), lap: S(m.lap) };
@@ -187,12 +189,13 @@ async function result(C) {
   const me = await need(C), b = await body(C.req), now = Date.now(); lim('r' + me.uid, 30, 6e4);
   const cid = typeof b.cid === 'string' && /^[\w-]{8,40}$/.test(b.cid) ? b.cid : bad('cid'), T = await trackOf(C, b.track), mode = ['solo', 'online', 'cup', 'week'].includes(b.mode) ? b.mode : bad('modo');
   const t = Math.round(num(b.time, 1, 1800, 'tempo') * 1000), lap = b.best == null || b.best === 0 ? null : Math.round(num(b.best, 1, 1800, 'giro') * 1000), n = int(b.n, 1, 8, 'n'), place = int(b.place, 1, n, 'posto'), ago = b.ago == null ? 0 : num(b.ago, 0, 30 * 86400, 'ago'), fin = Math.round(now - ago * 1000);
-  if (t < T.min * 1000 || (lap != null && (lap < T.lap * 1000 || lap > t || (T.laps && lap * T.laps > t + 50)))) throw new Bad('impossibile', 422);
+  const laps = b.laps == null ? T.laps : int(b.laps, 1, 9, 'giri'), full = laps === T.laps; // i record sul tempo di gara valgono solo coi giri predefiniti, quelli sul giro sempre
+  if (t < T.lap * laps * 1000 - 5 || (lap != null && (lap < T.lap * 1000 || lap * laps > t + 50))) throw new Bad('impossibile', 422);
   const bd = b.bd == null ? me.bd : typeof b.bd === 'string' && BD.test(b.bd) ? b.bd : bad('board'), dist = Math.round(Math.min(b.dist == null ? 0 : num(b.dist, 0, 1e6, 'dist'), t / 1000 * 140)), tricks = b.tricks == null ? 0 : int(b.tricks, 0, 2000, 'trick'), combo = b.combo == null ? 0 : Math.round(num(b.combo, 0, 1e6, 'combo'));
   const sec = b.secrets == null ? [] : Array.isArray(b.secrets) && b.secrets.length <= 16 ? [...new Set(b.secrets.map(x => /^[\w-]{1,16}$/.test(String(x)) ? String(x) : bad('segreti')))] : bad('segreti');
   if (b.players != null && (!Array.isArray(b.players) || b.players.length > 8)) bad('giocatori');
   const pl = (b.players || []).map(p => { if (!obj(p)) bad('giocatori'); const peer = p.peer == null || p.peer === '' ? '' : typeof p.peer === 'string' && /^[0-9a-f]{16}$/.test(p.peer) ? p.peer : bad('giocatori'); return { name: nick(p.name), peer, t: p.time == null || p.time === 0 ? null : Math.round(num(p.time, 0, 1800, 'giocatori') * 1000) / 1000, bot: p.bot === true || (mode === 'online' && !peer) }; });
-  let wk = null; if (mode === 'week') { wk = weekOf(fin); if (b.week !== wk.week || b.track !== wk.track) throw new Bad('settimana'); }
+  let wk = null; if (mode === 'week') { wk = weekOf(fin - t); if (!full) bad('giri'); if (b.week !== wk.week || b.track !== wk.track) throw new Bad('settimana'); }
   const D = C.env.DB, dup = await D.prepare('SELECT conf FROM results WHERE uid = ? AND cid = ?').bind(me.uid, cid).first(); if (dup) return json({ ok: true, dup: true, conf: !!dup.conf });
   let tk = null; if (mode === 'online' && b.ticket != null) {
     tk = await ticketOk(C, b.ticket, me); const ord = pl.map(p => p.peer), hum = ord.filter(Boolean);
@@ -202,19 +205,19 @@ async function result(C) {
   }
   /* due gare della stessa sessione non possono sovrapporsi: niente raffiche di risultati inventati */
   const clk = await D.prepare('UPDATE sessions SET lastfin = ?1 WHERE th = ?2 AND lastfin <= ?3').bind(fin, me.th, fin - t + 3000).run(); if (!clk.meta.changes) throw new Bad('sovrapposta', 409);
-  const old = await D.prepare('SELECT t, lap FROM records WHERE track = ? AND uid = ?').bind(b.track, me.uid).first(), win = place === 1 && n > 1 ? 1 : 0, on = mode === 'online' ? 1 : 0, q = (s, ...v) => D.prepare(s).bind(...v);
+  const old = await D.prepare('SELECT t, lap FROM records WHERE track = ? AND uid = ?').bind(b.track, me.uid).first(), better = full && (!old || old.t == null || t < old.t), win = place === 1 && n > 1 ? 1 : 0, on = mode === 'online' ? 1 : 0, q = (s, ...v) => D.prepare(s).bind(...v);
   /* la sfida settimanale ha regole sue: non tocca i record della pista */
   const st = [q('INSERT INTO results (uid, cid, at, track, mode, t, lap, place, n, bd, pl, rid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', me.uid, cid, fin, b.track, mode, t, lap, place, n, bd, JSON.stringify(pl.map(p => ({ name: p.name, t: p.t, ...(p.bot ? { bot: 1 } : {}) }))), tk ? tk.rid : null),
     q('UPDATE stats SET races = races + 1, wins = wins + ?2, pod = pod + ?3, ms = ms + ?4, dist = dist + ?5, tricks = tricks + ?6, combo = MAX(combo, ?7), orac = orac + ?8 WHERE uid = ?1', me.uid, on ? 0 : win, place <= 3 && n > 3 ? 1 : 0, t, dist, tricks, combo, on),
     q("INSERT INTO plays (uid, k, id, n) VALUES (?1, 't', ?2, 1) ON CONFLICT (uid, k, id) DO UPDATE SET n = n + 1", me.uid, b.track)];
-  if (mode !== 'week') { if (!old || t < old.t || (lap != null && (old.lap == null || lap < old.lap))) st.push(q('INSERT INTO records (track, uid, t, lap, bd, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (track, uid) DO UPDATE SET bd = CASE WHEN excluded.t < t THEN excluded.bd ELSE bd END, at = CASE WHEN excluded.t < t THEN excluded.at ELSE at END, t = MIN(t, excluded.t), lap = MIN(COALESCE(lap, excluded.lap), COALESCE(excluded.lap, lap))', b.track, me.uid, t, lap, bd, fin)); }
+  if (mode !== 'week') { if (better || (lap != null && (!old || old.lap == null || lap < old.lap))) st.push(q('INSERT INTO records (track, uid, t, lap, bd, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (track, uid) DO UPDATE SET bd = CASE WHEN t IS NULL OR excluded.t < t THEN excluded.bd ELSE bd END, at = CASE WHEN t IS NULL OR excluded.t < t THEN excluded.at ELSE at END, t = MIN(COALESCE(t, excluded.t), COALESCE(excluded.t, t)), lap = MIN(COALESCE(lap, excluded.lap), COALESCE(excluded.lap, lap))', b.track, me.uid, full ? t : null, lap, bd, fin)); }
   else st.push(q('INSERT INTO weekly (week, uid, t, at) VALUES (?, ?, ?, ?) ON CONFLICT (week, uid) DO UPDATE SET t = excluded.t, at = excluded.at WHERE excluded.t < t', wk.week, me.uid, t, fin));
   if (bd) st.push(q("INSERT INTO plays (uid, k, id, n) SELECT ?1, 'b', ?2, 1 WHERE (SELECT COUNT(*) FROM plays WHERE uid = ?1 AND k = 'b') < 40 ON CONFLICT (uid, k, id) DO UPDATE SET n = n + 1", me.uid, bd));
   for (const s of sec) st.push(q('INSERT OR IGNORE INTO secrets (uid, track, sid) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM secrets WHERE uid = ?1 AND track = ?2) < 32', me.uid, b.track, s));
   if (tk) st.push(q('INSERT INTO reports (rid, uid, peer, track, ord, at) VALUES (?, ?, ?, ?, ?, ?)', tk.rid, me.uid, tk.me, b.track, JSON.stringify(pl.map(p => p.peer)), now));
   st.push(q('DELETE FROM results WHERE uid = ?1 AND at < (SELECT at FROM results WHERE uid = ?1 ORDER BY at DESC LIMIT 1 OFFSET 99)', me.uid));
   try { await D.batch(st); } catch (e) { await D.prepare('UPDATE sessions SET lastfin = ? WHERE th = ? AND lastfin = ?').bind(me.lastfin, me.th, fin).run(); if (/UNIQUE/.test(e.message)) return json({ ok: true, dup: true, conf: false }); throw e; }
-  const rec = mode !== 'week' && (!old || t < old.t); if (rec) top.delete('records' + b.track); if (wk) top.delete('weekly' + wk.week);
+  const rec = mode !== 'week' && better; if (rec) top.delete('records' + b.track); if (wk) top.delete('weekly' + wk.week);
   const conf = tk ? await confirm(C, tk.rid, me.uid) : false; if (Math.random() < .01) C.ctx.waitUntil(sweep(C)); return json({ ok: true, rec, recLap: mode !== 'week' && lap != null && (!old || old.lap == null || lap < old.lap), conf });
 }
 /* Un piazzamento online vale se un ALTRO account della stessa gara riporta la stessa persona nello stesso posto,
@@ -237,7 +240,7 @@ async function state(C, me) { // tutto quello che serve al client in una volta s
   if (best > (z.streak || 0)) await D.prepare('UPDATE stats SET streak = MAX(streak, ?) WHERE uid = ?').bind(best, me.uid).run();
   return {
     user: await pub(C, me), records: Object.fromEntries(rec.map(r => [r.track, { t: S(r.t), lap: S(r.lap) }])), history: hist,
-    stats: { races: z.races || 0, wins: (z.wins || 0) + (z.owin || 0), podiums: z.pod || 0, time: S(z.ms || 0), km: (z.dist || 0) / 1000, tricks: z.tricks || 0, combo: z.combo || 0, online: { races: z.orac || 0, wins: z.owin || 0, rate: z.orac ? z.owin / z.orac : 0, streak: cur, bestStreak: Math.max(best, z.streak || 0) }, track: pl.find(p => p.k === 't')?.id || '', board: pl.find(p => p.k === 'b')?.id || '', secrets: Object.fromEntries(sec.map(x => [x.track, x.ids.split(',')])) }
+    stats: { races: z.races || 0, wins: z.wins || 0, podiums: z.pod || 0, time: S(z.ms || 0), km: (z.dist || 0) / 1000, tricks: z.tricks || 0, combo: z.combo || 0, online: { races: z.orac || 0, wins: z.owin || 0, rate: z.orac ? z.owin / z.orac : 0, streak: cur, bestStreak: Math.max(best, z.streak || 0) }, track: pl.find(p => p.k === 't')?.id || '', board: pl.find(p => p.k === 'b')?.id || '', secrets: Object.fromEntries(sec.map(x => [x.track, x.ids.split(',')])) }
   };
 }
 
