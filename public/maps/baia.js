@@ -21,7 +21,7 @@
     /* 1 lingua di sabbia: solo con la bassa marea */
     { kind: 'road', a: U('m1', .1), b: U('m6', .35), side: -1, sideOut: -1, hw: 6.5, o: 60, via: [[364, 1.5, 362], [380, 1.8, 300], [380, 1.6, 240]], road: 'sand', pads: [[.45, 0]], open: lap => lap >= 2 },
     /* 2 grotta dietro la cascata */
-    { kind: 'road', a: U('m4', .02), b: U('nave0', -.35), side: 1, hw: 4, via: [[467, 3.4, 184]], e: 50, o: 22, road: 'sand', secret: true, cover: 'waterfall', under: true, pads: [[.4, 0], [.62, 0]], zones: [{ k: 'indoor', a: .2, b: .78, fog: 0x0c4a5a, near: 16, far: 190, light: .9, sky: 0, hk: 0 }], atmo: { light: 1 } },
+    { kind: 'road', a: U('m4', .02), b: U('nave0', -.35), side: 1, hw: 4, via: [[467, 4.4, 184]], e: 50, o: 22, road: 'sand', secret: true, cover: 'waterfall', under: true, pads: [[.4, 0], [.62, 0]], zones: [{ k: 'indoor', a: .2, b: .78, fog: 0x0c4a5a, near: 16, far: 190, light: .9, sky: 0, hk: 0 }], atmo: { light: 1 } },
     /* 3 oblo rotto del galeone */
     { kind: 'road', a: U('nave1', -.4), b: U('tuffo', .2), side: -1, sideOut: -1, hw: 4, via: [[622, 3, 43], [655, 2.4, 42]], e: 42, o: 44, road: 'wood', secret: true, cover: 'planks', coverH: 5, gift: true, pads: [[.36, 0], [.6, 0]] },
     /* 4 varco nel tunnel */
@@ -39,7 +39,7 @@
     flow: [[U('spi'), U('spiF'), .84], [U('t1'), U('t4'), 1.1]],
     zones: [
       { k: 'water', a: U('riva', .35), b: U('nave0', -.12), amp: 1, buoys: false },
-      { k: 'under', a: U('tuffo', .25), b: U('t7', .3), open: true, fog: 0x0f7ab8, near: 30, far: 330, light: 1.1, hemi: 0x9ae4ff, view: 200, m0: 5, m1: 12, hide: ['mare', 'cielo', 'dentro il faro'], cau: .28, tube: false, look: { ink: .45, cav: .5 } },
+      { k: 'under', a: U('tuffo', .25), b: U('t7', .3), open: true, fog: 0x1b90d2, near: 30, far: 330, light: 1.1, hemi: 0x9ae4ff, view: 200, m0: 5, m1: 12, hide: ['mare', 'cielo', 'dentro il faro'], cau: .28, tube: false, look: { ink: .45, cav: .5 } },
       { k: 'atmo', a: U('porta', .55), b: U('spiF', -.1), light: .8, tint: 0xffe0b0, hemi: 0xd8ecff, ground: 0xc89a78, hemiI: 1.05, view: 90, m0: 20, m1: 45, hide: ['tunnel', 'cielo'], hk: 0 },
       { k: 'glide', a: U('balzo', .12), b: U('port1', -.18), w: 44, top: 24 },
       { k: 'dim', a: U('port1'), b: U('port2', -.1), dim: 'giardino' },
@@ -163,7 +163,7 @@ const ar = new C.Geo(), AP = Array.from({ length: 15 }, (_, i) => { const a = Ma
       const sN = S(U('nave1'));
       C.section('galeone', U('m5'), U('tuffo', .4), 520, () => {
         const e = env('galleon', { lod: 0 }), g0 = e.geo, P0 = g0.attributes.position, ix = [], g = g0.clone(); /* apre l'oblo rotto quanto basta per passare */
-        if (g0.index) { for (let i = 0; i < g0.index.count; i += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { const v = g0.index.getX(i + k); x += P0.getX(v) / 3; y += P0.getY(v) / 3; z += P0.getZ(v) / 3; } if (x > 5.4 && z > .5 && z < 17 && y > -.6 && y < 6.4) continue; for (let k = 0; k < 3; k++) ix.push(g0.index.getX(i + k)); } g.setIndex(ix); }
+        if (g0.index) { for (let i = 0; i < g0.index.count; i += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { const v = g0.index.getX(i + k); x += P0.getX(v) / 3; y += P0.getY(v) / 3; z += P0.getZ(v) / 3; } if (x > 5.4 && z > .5 && z < 20 && y > -.6 && y < 6.4) continue; for (let k = 0; k < 3; k++) ix.push(g0.index.getX(i + k)); } g.setIndex(ix); }
         C.one(g, { m: C.frame(sN, 0, -.15, { ry: Math.PI, sc: [1.25, 1.2, 1.2] }), mat: e.mat, name: 'galeone', far: 1400 });
         C.glow(C.along(U('nave1', -.42), U('nave1', .42), 11, { x: .6, h: 6 }).map(q => ({ p: new V3().setFromMatrixPosition(q.m), r: 5, c: 0xffa848 })), .5); C.pool(C.along(U('nave1', -.42), U('nave1', .42), 11, { x: -2 }).map(q => ({ s: q.s, x: q.sd * 4, r: 5, c: 0xffa040 })), .25);
         C.beam([[-9, -2], [3, 3], [13, -1]].map(([d, x]) => ({ p: C.pos(sN + d, x, 13), h: 14, r: 3, c: 0xfff0b8, rz: .2 })), .35);
@@ -210,9 +210,9 @@ const ar = new C.Geo(), AP = Array.from({ length: 15 }, (_, i) => { const a = Ma
         put('sunkenStatue', {}, [{ m: C.frame(S(U('t2', .6)), -26, -5, { up: 1, ry: 1.2, sc: 2.6 }) }, { m: C.frame(S(U('t5', .2)), 25, -4, { up: 1, ry: -1.2, sc: 2.2 }) }], { name: 'statue' });
 C.beam(C.along(U('t1'), Tb, 24, { x: j => 7 + (j % 3) * 7, h: 32, side: 'alt' }).map((q, i) => ({ p: new V3().setFromMatrixPosition(q.m), h: 46, r: 4 + (i % 3) * 2.4, c: i % 2 ? 0xbafaff : 0xfff2c0, rz: .26, rx: .1 })), .2);
         if (L) {
-          const sch = (n, u, x, h, o) => L.school(C, n, { at: C.pos(S(u), x, h), n: 12, lod: 1, r: 12, h: 7, sc: 1.7, ...o }); sch('fish1', U('t1', .7), -22, 6, { tint: [0xffb03a, 0xffe07a] }); sch('fish2', U('t2', .5), 24, 7, { tint: [0x5ad0ff, 0x8af0e0] }); sch('fish3', U('t3', .3), 24, 10, { n: 14, r: 15, tint: [0xff7ab0, 0xffffff] }); sch('fish1', U('t4', .5), -24, 7, { tint: [0x9affd8, 0xffe04a] }); sch('fish1', U('t2'), 0, 17, { n: 14, r: 17, h: 4, tint: [0xff5a7a, 0xffd84a, 0x5affd8] }); sch('fish3', U('t5', .5), 23, 6, { n: 16, tint: [0xffa04a, 0xff6a6a] });
-          /* la balena incrocia la rotta proprio sopra la grande curva: si vede arrivare di fronte e passa sopra la testa */
-          const W0 = C.pos(S(U('t2', .85)), 0, 0); L.move(C, 'whale', { n: 1, lod: 0, far: 700, pass: true, at(i, t, o) { const a = t * .17 + 1.2; o.wx = W0.x - 14 + Math.sin(a) * 34; o.wz = W0.z + 14 + Math.cos(a) * 82; o.wy = W0.y + 27 + Math.sin(t * .35) * 2.5; o.ry = a + Math.PI / 2; o.rz = .12 * Math.sin(t * .3); o.sc = 2.7; } });
+          const sch = (n, u, x, h, o) => L.school(C, n, { at: C.pos(S(u), x, h), n: 12, lod: 1, r: 12, h: 7, sc: 1.7, ...o }); sch('fish1', U('t1', .7), -22, 6, { tint: [0xffb03a, 0xffe07a] }); sch('fish2', U('t2', .5), 24, 7, { tint: [0x5ad0ff, 0x8af0e0] }); sch('fish3', U('t3', .3), 24, 10, { n: 14, r: 15, tint: [0xff7ab0, 0xffffff] }); sch('fish1', U('t4', .5), -24, 7, { tint: [0x9affd8, 0xffe04a] }); sch('fish2', U('t6', .3), 21, 8, { n: 10, tint: [0xffb03a, 0x8af0e0] }); sch('fish1', U('t2'), 0, 17, { n: 14, r: 17, h: 4, tint: [0xff5a7a, 0xffd84a, 0x5affd8] }); sch('fish3', U('t5', .5), 23, 6, { n: 16, tint: [0xffa04a, 0xff6a6a] });
+          /* la balena e il piccolo, sempre da lati opposti: una delle due c'e' a ogni passaggio. Incrocia la rotta proprio sopra la grande curva: si vede arrivare di fronte e passa sopra la testa */
+          const W0 = C.pos(S(U('t2', .85)), 0, 0); L.move(C, 'whale', { n: 2, lod: 0, far: 700, pass: true, at(i, t, o) { const a = t * .17 + 1.2 + i * Math.PI; o.wx = W0.x - 14 + Math.sin(a) * 34; o.wz = W0.z + 14 + Math.cos(a) * 82; o.wy = W0.y + 27 + Math.sin(t * .35) * 2.5; o.ry = a + Math.PI / 2; o.rz = .12 * Math.sin(t * .3); o.sc = i ? 1.6 : 2.7; } });
           L.move(C, 'turtle', { n: 3, lod: 1, far: 220, pass: true, at(i, t, o) { const a = t * .16 + i * 2.1; o.s = S(U('t2', .2)) + ((t * 4 + i * 60) % 260); o.x = (i % 2 ? 1 : -1) * (17 + 3 * Math.sin(a)); o.h = 8 + 3 * Math.sin(a * 1.7); o.ry = Math.PI; o.sc = 1.6; } });
           /* il pesce stella entra sempre nello stesso varco */
           const k = C.main.kids[4]; L.move(C, 'sentinel', { n: 1, pass: true, at(i, t, o) { const q = (t % 7) / 7; o.path = k; o.s = 4 + q * (k.len * .4); o.h = 2.6 + Math.sin(t * 2) * .4; o.ry = Math.PI; o.sc = 1.1; o.st = q < .2 ? 2 : 0; o.k = q / .2; } });

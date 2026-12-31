@@ -62,7 +62,7 @@ const UI = (() => {
     /* avvisi minuscoli: al massimo due in verticale e tre in orizzontale, i doppioni si rinnovano */
     const FI = { good: ['var(--sun)', '<path d="M10 1l2.700 6 6.300.700-4.700 4.400 1.300 6.400L10 15.300l-5.600 3.200 1.300-6.400L1 7.700 7.300 7z"/>'], bad: ['#ff8a94', '<path d="M10 2l9 16H1zM9 7v6h2V7zM9 14.500v2h2v-2z" fill-rule="evenodd"/>'], tip: ['#9fe8ff', '<circle cx="10" cy="10" r="7"/>'], item: ['#ffb11f', '<path d="M3 6l7-4 7 4v8l-7 4-7-4z"/>'], trick: ['var(--air)', '<path d="M3 14L14 3l3 3L6 17zM2 6l4-4 2 2-4 4z"/>'] }, live = [];
     const drop = q => { const i = live.indexOf(q); if (i >= 0) live.splice(i, 1); clearTimeout(q.t); q.e.classList.add('out'); setTimeout(() => q.e.remove(), 260); };
-    const CORTI = [[/^Temporale: salta al lampo/, 'Salta al lampo'], [/^Agganciato a /, 'Agganci '], [/ ti ha colpito$/, ' ti colpisce'], [/^Tocca Salto: trick/, 'Salto = trick'], [/^Geyser: trick grossi/, 'Geyser: vola']];
+    const CORTI = [[/^Temporale: salta al lampo/, 'Salta al lampo'], [/^Agganciato a /, 'Agganci '], [/ ti ha colpito$/, ' ti colpisce'], [/^Tocca Salto: trick/, 'Salto = trick'], [/^Geyser: trick grossi/, 'Geyser: vola'], [/^Bassa marea: affiora la sabbia/, 'Bassa marea'], [/^Carrello! Salto per lanciarti/, 'Carrello: salta'], [/^Le scimmie calano il ponte/, 'Il ponte è giù']];
     function pill(t, kind = '') {
       t = String(t); for (const [a, b] of CORTI) t = t.replace(a, b); const box = el('feed'), old = live.find(q => q.x === t); if (old) { clearTimeout(old.t); old.t = setTimeout(drop, 1800, old); old.n++; old.c.textContent = '×' + old.n; anim(old.e, [{ scale: 1.14 }, { scale: 1 }], { duration: 200 }); return; }
       while (live.length >= 2) { const q = live.shift(); clearTimeout(q.t); q.e.remove(); }
@@ -235,7 +235,8 @@ const UI = (() => {
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (view === 'tracks' && api) { cards(); center(api.sel.track, false); } }, 80); });
   /* fuori dalla gara lo scorrimento è del browser: il blocco globale di game.js vale solo in pista */
   /* tap.js ha già attivato il pulsante al rilascio: niente eventi mouse di riserva, che aprirebbero la tastiera sul campo apparso sotto il dito */
-  document.addEventListener('touchend', e => { const b = e.target.closest && e.target.closest('button'); if (b && e.cancelable && !b.closest('#race')) e.preventDefault(); }, { capture: true, passive: false });
+  let syn = false; document.addEventListener('pointerdown', () => { syn = false; }, true); document.addEventListener('click', e => { if (!e.isTrusted) syn = true; }, true);
+  document.addEventListener('touchend', e => { if (syn && e.cancelable && !(e.target.closest && e.target.closest('#race'))) e.preventDefault(); }, { capture: true, passive: false });
   document.addEventListener('touchmove', e => { if (document.body.dataset.s !== 'race') e.stopPropagation(); }, { capture: true, passive: true });
   function back() { Snd.play('tap'); if (view === 'garage' && window.Garage && Garage.toRoom) return Garage.leave(); go('home'); }
   function mount(a) {

@@ -91,9 +91,9 @@
       /* 0 sotto il tendone della giostra, fra i cavalli */
       { kind: 'road', a: u.viale - .1, b: u.catena0 + .35, side: -1, sideOut: -1, hw: 4.5, e: 40, o: 36, via: [[27, 4, 200], [38, 4.2, 211], [56, 4.2, 211], [68, 4, 200]], road: 'wood', pads: [[.36, 0], [.66, 0]] },
       /* 1 sopra i libri */
-      { kind: 'high', ramp: 0, b: u.orso + 2.1, side: 1, sideOut: 1, hw: 4.5, road: 'lpLegno', via: [[-254.5, 23, 316], [-253.5, 25, 300]], pads: [[.12, 0], [.45, 0], [.75, 0]], e: 46, o: 42 },
+      { kind: 'high', ramp: 0, b: u.orso + 3.5, side: 1, sideOut: 1, hw: 4.5, road: 'lpLegno', pads: [[.12, 0], [.45, 0], [.75, 0]], e: 40, o: 36 },
       /* 2 la rampa di filo del flipper */
-      { kind: 'high', ramp: 1, b: u.riva - .1, side: 1, sideOut: 1, hw: 4.5, road: 'lpFilo', via: [[-203, 27, -68], [-195, 20, -108], [-187, 11, -150]], pads: [[.12, 0], [.32, 0], [.52, 0], [.72, 0]], e: 56, o: 46 },
+      { kind: 'high', ramp: 1, b: u.riva + .15, side: 1, sideOut: 1, hw: 4.5, road: 'lpFilo', pads: [[.12, 0], [.32, 0], [.52, 0], [.72, 0]], e: 56, o: 46 },
       /* 3 binario di mezzanotte: solo all'ultimo giro */
       { kind: 'road', a: u.cima + .02, b: u.tuffo + 1.25, side: 1, sideOut: 1, hw: 4.5, e: 36, o: 40, via: [[134, 58, -38], [160, 47, -22]], road: 'lpBinario', pads: [[.32, 0], [.66, 0]], open: lap => lap >= 2 },
       /* 4 segreto: retro del tendone, dietro le casse dei premi */
