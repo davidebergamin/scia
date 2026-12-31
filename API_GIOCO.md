@@ -39,3 +39,8 @@ Slot: {o,ri,nm,av,bd}; `Net.setLook(av,bd)`; `Net.room.players[i]` ha av, bd. Gi
 - **Sterzo**: tornare indietro col pollice frena in anticipo la deriva; gli ultimi gradi di sterzo si aprono tenendo premuto. Scala con `__assist` (0 = spento).
 ## Trick
 Salto in aria: tocco, tieni premuto o doppio tocco, più lo stick. In volo tocco = One foot, tieni = Christ air. Dall'onda tieni = Aerial. Sull'acqua da soli: Cutback (virata piena da un lato all'altro entro .7 s), Floater (cresta bassa). Sul rail lo stick sceglie: giù Darkslide, su Nose manual, di lato slide, fermo 50-50/Nosegrind.
+## Consegna 4 (collaudo sulle mappe vere)
+- Turbo: i piccoli turbo ravvicinati (piastre, scia, anelli, combo, linea, A.boost oltre .3 s) rendono sempre meno (`r.fat`); restano interi quelli guadagnati (aria, oggetti, derapata livello 2-3, partenza, rialzo). Crociera di base 53,4.
+- Segreti: i bot non li prendono (3,5% solo a Folle).
+- Camera: `inquadra()` tiene il rider al 32-68% della larghezza e al 49-61% (verticale) o 56-71% (orizzontale) dell'altezza. Rivali a meno di ~4 m nascosti. Piena qualità solo per me e i 2 rivali più vicini.
+- Online: si parte insieme quando tutti hanno caricato (massimo 12 s); `__g.wt` = tempo del mondo allineato all'host, `__g.time` = cronometro proprio.
