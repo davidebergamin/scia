@@ -147,7 +147,7 @@ const UI = (() => {
   function rank(o) { return [...o.riders].sort((a, b) => a.pl - b.pl); }
   function list(o, first) {
     const L = cup ? order : rank(o), me = o.me, tm = r => r.fin ? fmt(r.fin) : 'in gara', ex = (r, i) => final ? `<em>${cup.pts[r.d.id]} p</em>` : cup ? `<u>+${PTS[i]}</u><em>${cup.pts[r.d.id]} p</em>` : `<em>${tm(r)}</em>`;
-    if (cup && !first) return; const top = L.slice(0, 3), sig = L.map(r => r.i + (r.fin ? 'f' : '')).join(); if (!first && sig === list.sig) return; list.sig = sig; $('end').classList.toggle('st', !first);
+    if (cup && !first) return; const top = L.slice(0, 3), sig = L.map(r => r.i + (r.fin ? 'f' : '')).join(); if (!first && sig === list.sig) return; list.sig = sig; $('end').classList.toggle('still', !first);
     $('eP').innerHTML = [1, 0, 2].map(i => { const r = top[i]; return r ? `<div class="pd p${i + 1} ${r === me ? 'me' : ''}"><div class="fc">${face(r.d)}</div><span>${esc(r.nm || r.d.name)}</span><div class="st"><b>${i + 1}</b><span>${ex(r, i)}</span></div></div>` : ''; }).join('');
     $('eL').innerHTML = L.slice(3).map((r, i) => li(r, i + 3, me, ex(r, i + 3))).join('');
   }
