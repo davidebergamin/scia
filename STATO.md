@@ -16,3 +16,5 @@ COSMO chiuso (min 46).
 05:02: chiusi FISICA(ultimo giro bilanciamento in corso), NEON, LUNAPARK, BAIA, GIUNGLA, COSMO, MINIERA, MOTORE, LUCE. Mancano CASTELLO, GHIACCIO, UI, ACCOUNT. Faccio anteprime.
 05:13: tutti chiusi tranne ultimo giro FISICA. Resta: fix ui.js Account.result, anteprime miniera/castello/ghiaccio, collaudo finale orizz/vert, bundle, beta, scia.
 05:27: tutto chiuso. Collaudo finale coordinatore, poi beta e scia.
+05:35: online 5 giocatori ghiaccio OK (host uscito, classifica identica, 0 errori). Ora giri orizzontali, poi beta/scia.
+05:55: pacchetto definitivo; pubblico beta (repo v3b2) poi scia.

@@ -42,7 +42,7 @@ const UI = (() => {
   function accent(def) { const p = def.pal; let a = hex(p.trim); if (lum(a) > .93) a = hex(p.line); const st = document.documentElement.style; st.setProperty('--ac', a); st.setProperty('--on', lum(a) > .5 ? '#0c1c24' : '#fff'); st.setProperty('--deep', mix(mix(p.top, p.mid, .3), 0x0a1620, .66)); st.setProperty('--haze', mix(p.mid, 0x0a1620, .35)); }
   const LV = { facile: 1, medio: 2, media: 2, normale: 2, difficile: 3, folle: 4, estremo: 5, estrema: 5 }, starP = '<path d="M10 1l2.700 6 6.300.700-4.700 4.400 1.300 6.400L10 15.300l-5.600 3.200 1.300-6.400L1 7.700 7.300 7z"/>';
   const lvOf = l => typeof l === 'number' ? l : LV[String(l).toLowerCase()] || 2, stars = l => { const n = lvOf(l); return `<span class="stars" role="img" aria-label="Difficoltà ${n} su 5">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 20 20" class="${i <= n ? 'y' : ''}">${starP}</svg>`).join('')}</span>`; };
-  const fmt = t => { const m = t / 60 | 0, s = t % 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2).replace('.', ','); };
+  const fmt = t => { t = Math.round((t || 0) * 100) / 100; const m = t / 60 | 0, s = t % 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2).replace('.', ','); };
 
   /* ---------- HUD ---------- */
   const hud = (() => {
@@ -217,7 +217,7 @@ const UI = (() => {
     /* un solo punto manda il risultato all'account */
     api.store.set('nr', api.store.get('nr', 0) + 1);
     /* con un numero di giri diverso il tempo non è confrontabile: niente record */
-    try { if (window.Account && Account.result && std) Account.result({ track: T.id, mode: o.net ? 'online' : cup ? 'cup' : wk ? 'week' : 'solo', time: +(me.fin || o.time).toFixed(3), best: +(o.lap || 0).toFixed(3), place, n: o.riders.length, combo: b, tricks: o.tricks || 0, dist: o.dist || T.len || 0, secrets: sc, bd: api.sel.bd, players: rank(o).slice(0, 8).map(r => ({ name: r === me ? (window.Account && Account.user.name) || 'Tu' : r.nm || r.d.name || 'Bot', peer: r.own || '', time: r.fin || 0, bot: !r.nm && r !== me })) }); } catch (e) { console.warn('risultato', e); }
+    try { if (window.Account && Account.result) Account.result({ track: T.id, mode: o.net ? 'online' : cup ? 'cup' : wk ? 'week' : 'solo', time: +(me.fin || o.time).toFixed(3), best: +(o.lap || 0).toFixed(3), place, n: o.riders.length, combo: b, tricks: o.tricks || 0, dist: o.dist || T.len || 0, secrets: sc, bd: api.sel.bd, players: rank(o).slice(0, 8).map(r => ({ name: r === me ? (window.Account && Account.user.name) || 'Tu' : r.nm || r.d.name || 'Bot', peer: r.own || '', time: r.fin || 0, bot: !r.nm && r !== me })) }); } catch (e) { console.warn('risultato', e); }
     if (typeof Snd !== 'undefined' && Snd.zone) Snd.zone(null);
     if (cup && !o.net) { order = rank(o); order.forEach((r, i) => cup.pts[pk(r)] = (cup.pts[pk(r)] || 0) + PTS[i]); } else cup = null;
     $('eT').innerHTML = `${place}<sup>º</sup> <span>${place === 1 ? 'Vittoria' : place <= 3 ? 'Sul podio' : place <= 5 ? 'A un soffio' : 'Ci riprovi?'}</span>`; $('eS').textContent = cup ? `${cup.name}, gara ${cup.i + 1} di 4` : o.track.name; $('eR').hidden = !o.rec || !std;

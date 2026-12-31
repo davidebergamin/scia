@@ -42,7 +42,7 @@ const UI = (() => {
   function accent(def) { const p = def.pal; let a = hex(p.trim); if (lum(a) > .93) a = hex(p.line); const st = document.documentElement.style; st.setProperty('--ac', a); st.setProperty('--on', lum(a) > .5 ? '#0c1c24' : '#fff'); st.setProperty('--deep', mix(mix(p.top, p.mid, .3), 0x0a1620, .66)); st.setProperty('--haze', mix(p.mid, 0x0a1620, .35)); }
   const LV = { facile: 1, medio: 2, media: 2, normale: 2, difficile: 3, folle: 4, estremo: 5, estrema: 5 }, starP = '<path d="M10 1l2.700 6 6.300.700-4.700 4.400 1.300 6.400L10 15.300l-5.600 3.200 1.300-6.400L1 7.700 7.300 7z"/>';
   const lvOf = l => typeof l === 'number' ? l : LV[String(l).toLowerCase()] || 2, stars = l => { const n = lvOf(l); return `<span class="stars" role="img" aria-label="Difficoltà ${n} su 5">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 20 20" class="${i <= n ? 'y' : ''}">${starP}</svg>`).join('')}</span>`; };
-  const fmt = t => { const m = t / 60 | 0, s = t % 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2).replace('.', ','); };
+  const fmt = t => { t = Math.round((t || 0) * 100) / 100; const m = t / 60 | 0, s = t % 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2).replace('.', ','); };
 
   /* ---------- HUD ---------- */
   const hud = (() => {
