@@ -1228,7 +1228,7 @@ function customKit(track, K) {
       if (q.tellMesh) { const g = o.path.ground(o.s, o.x, now); basis(M, F, o.x, (g > -20 ? g : 0) + .1); M.scale(v.set(q.tellR * o.sc, 1, q.tellL * o.sc)); q.tellMesh.setMatrixAt(i, M); tc.setScalar(o.tell); q.tellMesh.setColorAt(i, tc); }
     } m.visible = vis > 0; m.instanceMatrix.needsUpdate = true; if (q.tellMesh) { q.tellMesh.visible = vis > 0; q.tellMesh.instanceMatrix.needsUpdate = true; if (q.tellMesh.instanceColor) q.tellMesh.instanceColor.needsUpdate = true; } }
     /* coperture e sbarre */
-    for (const c of covers) { if (pa === c.k) { if (c.last != null && c.last < c.s && f.s >= c.s) { c.t = t; c.k.cover.t = t; if (W.onCover) W.onCover(c.k); } c.last = f.s; } else c.last = null; const e2 = t - c.t; if (c.c.brk) { if (e2 >= 0 && e2 < 1.1) c.c.brk(e2 / 1.1); else if (e2 >= 4 && e2 < 1e8 && c.t > -9) { c.c.fix(); c.t = -9; } } }
+    for (const c of covers) { if (pa === c.k && !c.c.brk && f.w && f.s > c.s - 1 && f.s < c.s + 12) c.c.m.visible = false; /* appena passato, la tenda non resta fra la camera e il rider */ if (pa === c.k) { if (c.last != null && c.last < c.s && f.s >= c.s) { c.t = t; c.k.cover.t = t; if (W.onCover) W.onCover(c.k); } c.last = f.s; } else c.last = null; const e2 = t - c.t; if (c.c.brk) { if (e2 >= 0 && e2 < 1.1) c.c.brk(e2 / 1.1); else if (e2 >= 4 && e2 < 1e8 && c.t > -9) { c.c.fix(); c.t = -9; } } }
     for (const g of gates) g.m.visible = !g.k.open(f.lap || 0, now) && (!dn);
     for (let i = 0; i < ups.length; i++) ups[i](t, dt, cam, now, f);
   }
@@ -1240,20 +1240,20 @@ const HWHITE = new THREE.Color(1, 1, 1);
 function SHOT(track, i, cam) { const q = track.def.shots[i], m = track.main, f = newFrame(), s = m.sOf(q[0]); m.at(s, f); const [, lx = 0, h = 6, yaw = 0, pitch = -8, fov = 60] = q, a = Math.atan2(f.t.x, f.t.z) - yaw * Math.PI / 180, e = pitch * Math.PI / 180, rl = Math.hypot(f.t.x, f.t.z) || 1; cam.position.set(f.p.x - f.t.z / rl * lx, f.p.y + h, f.p.z + f.t.x / rl * lx); cam.up.set(0, 1, 0); cam.lookAt(cam.position.x + Math.sin(a) * Math.cos(e), cam.position.y + Math.sin(e), cam.position.z + Math.cos(a) * Math.cos(e)); cam.fov = cam.aspect < 1 ? Math.min(92, 2 * Math.atan(Math.tan(fov * Math.PI / 360) * lerp(1, 1.55, Math.min(1, (1 - cam.aspect) * 1.6))) * 180 / Math.PI) : fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return { path: m, s, lap: 0 }; }
 
 /* spazio libero attorno alla strada, misurato da tools/spazio.js (maps/spazio.js, facoltativo). Da chiamare a mondo costruito.
-   Restituisce libero(path, s, o) -> true e riempie o: l0 r0 (metri liberi a sinistra e a destra, fascia bassa), l1 r1 (fascia alta), t0 t1 (soffitto al centro e ai lati), f0 f1 (soffitto senza ammorbidire, per la fisica).
+   Restituisce libero(path, s, o) -> true e riempie o: l0 r0 (metri liberi a sinistra e a destra, fascia bassa), l1 r1 (fascia alta), t0 t1 (soffitto al centro e ai lati), f0 f1 (soffitto senza foglie e senza ammorbidire, per la fisica), b a (distanza libera dal rider alla camera, dietro e davanti).
    I limiti si stringono in anticipo (pendenza massima 25 cm al metro di lato, 35 in alto), così la camera non scatta. Se la tabella non corrisponde alla mappa: null, e il gioco fa senza */
 function leggiSpazio(track) {
-  const S = typeof window !== 'undefined' && window.SPAZIO, D = S && S.v === 1 && S.mappe && S.mappe[track.def.id], A = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'; if (!Array.isArray(D) || !D[0] || Math.abs(D[0][0] - track.main.len) > .6) return null; const st = S.passo, M = new Map();
+  const S = typeof window !== 'undefined' && window.SPAZIO, D = S && S.v === 2 && S.mappe && S.mappe[track.def.id], A = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'; if (!Array.isArray(D) || !D[0] || Math.abs(D[0][0] - track.main.len) > .6) return null; const st = S.passo, M = new Map();
   track.paths.forEach((p, j) => {
     const d = D[j]; if (!d || Math.abs(d[0] - p.len) > .6) return; const n = Math.ceil(p.len / st), ix = i => p.closed ? (i + n) % n : clamp(i, 0, n - 1), V = [];
-    for (let k = 0; k < 6; k++) { const a = new Float32Array(n), s = d[k + 1], q = k < 4 ? S.ql : S.qt; let i = 0; for (let e = 0; e < s.length; e += 2) { const v = A.indexOf(s[e]), m = A.indexOf(s[e + 1]) + 1; for (let r = 0; r < m && i < n; r++) a[i++] = v === 63 ? 40 : v * q; }
-      const b = new Float32Array(n); for (i = 0; i < n; i++) b[i] = Math.min(a[ix(i - 1)], a[i], a[ix(i + 1)]); if (k > 3) V[k + 2] = b.slice(); const g = (k < 4 ? .25 : .35) * st; for (let z = 0; z < 2; z++) { for (i = 0; i < n; i++) b[i] = Math.min(b[i], b[ix(i - 1)] + g); for (i = n - 1; i >= 0; i--) b[i] = Math.min(b[i], b[ix(i + 1)] + g); } V[k] = b; }
+    for (let k = 0; k < 10; k++) { const a = new Float32Array(n), s = d[k + 1] || '', q = k < 4 || k > 7 ? S.ql : S.qt; if (!s) a.fill(40); let i = 0; for (let e = 0; e < s.length; e += 2) { const v = A.indexOf(s[e]), m = A.indexOf(s[e + 1]) + 1; for (let r = 0; r < m && i < n; r++) a[i++] = v === 63 ? 40 : v * q; }
+      const b = new Float32Array(n); for (i = 0; i < n; i++) b[i] = Math.min(a[ix(i - 1)], a[i], a[ix(i + 1)]); if (k === 6 || k === 7) { V[k] = b; continue; } const g = (k < 4 ? .25 : k < 6 ? .35 : .3) * st; for (let z = 0; z < 2; z++) { for (i = 0; i < n; i++) b[i] = Math.min(b[i], b[ix(i - 1)] + g); for (i = n - 1; i >= 0; i--) b[i] = Math.min(b[i], b[ix(i + 1)] + g); } V[k] = b; }
     M.set(p, V);
   });
-  const K = ['l0', 'r0', 'l1', 'r1', 't0', 't1', 'f0', 'f1'];
+  const K = ['l0', 'r0', 'l1', 'r1', 't0', 't1', 'f0', 'f1', 'b', 'a'];
   return function libero(p, s, o) {
     let dx = 0, dy = 0; if (!p.closed && p.parent && (s < 0 || s > p.len)) { if (s < 0) { s += p.s0; dx = p.x0; dy = p.y0; } else { s += p.s1 - p.len; dx = p.x1; dy = p.y1; } p = p.parent; } if (p.closed) { s %= p.len; if (s < 0) s += p.len; }
-    const V = M.get(p); if (!V) return false; const n = V[0].length, q = s / st - .5, i = Math.floor(q), f = q - i, a = p.closed ? (i + n) % n : clamp(i, 0, n - 1), b = p.closed ? (i + 1) % n : clamp(i + 1, 0, n - 1); for (let k = 0; k < 8; k++) o[K[k]] = V[k][a] + (V[k][b] - V[k][a]) * f;
+    const V = M.get(p); if (!V) return false; const n = V[0].length, q = s / st - .5, i = Math.floor(q), f = q - i, a = p.closed ? (i + n) % n : clamp(i, 0, n - 1), b = p.closed ? (i + 1) % n : clamp(i + 1, 0, n - 1); for (let k = 0; k < 10; k++) o[K[k]] = V[k][a] + (V[k][b] - V[k][a]) * f;
     o.l0 += dx; o.l1 += dx; o.r0 -= dx; o.r1 -= dx; o.t0 -= dy; o.t1 -= dy; o.f0 -= dy; o.f1 -= dy; return true;
   };
 }

@@ -6,7 +6,7 @@ const Tap = window.Tap = (() => {
   const SEL = 'button,a[href],[role=button]', near = (e, s) => e && e.closest ? e.closest(s) : null, now = () => performance.now(), live = new Map();
   let epoch = 0, quiet = 0, last = -1e9, sc = null, scT = -1e9;
   /* appena cambia schermata il secondo colpo di un doppio tocco non deve finire su ciò che è comparso sotto il dito */
-  const changed = ms => { epoch++; quiet = now() + ms; requestAnimationFrame(() => setTimeout(() => { quiet = Math.max(quiet, now() + ms * .75); }, 0)); };
+  const changed = ms => { const top = now() + ms + 700; epoch++; quiet = now() + ms; requestAnimationFrame(() => setTimeout(() => { quiet = Math.max(quiet, Math.min(top, now() + ms * .75)); }, 0)); };
   const sig = b => b.id || JSON.stringify(b.dataset) + (b.getAttribute('aria-label') || b.textContent);
   const scrollers = b => { const L = []; for (let p = b.parentElement; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1) L.push([p, p.scrollTop, p.scrollLeft]); return L; };
   addEventListener('scroll', e => { sc = e.target; scT = now(); }, { capture: true, passive: true });

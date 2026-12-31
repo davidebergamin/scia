@@ -28,3 +28,4 @@ COSMO chiuso (min 46).
 11:00 UTC: v3.1.1 ONLINE (ramo v311: audio, musica, derapata, bBack) mentre v3.2 e' in lavorazione in scia3 (ramo v3).
 10:42 UTC: ambiente riavviato. Chiusi: ghiaccio, cosmo, lunapark, miniera. In corso: baia+giungla, castello+neon, avatar/garage, QA menu, solidità. Io: revisione chiarezza (/tmp/me/chi.py).
 11:22 UTC: chiuse TUTTE le mappe. tracks.js aggiornato. guida frecce + camera volo in game.js. In corso: avatar/garage, QA menu, solidità. Poi: passata chiarezza, spazio.js, anteprime, deploy, SQL record @1.
+11:35 UTC: agente CHIAREZZA su maps/. In corso anche avatar, QA menu, solidità.

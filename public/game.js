@@ -23,7 +23,7 @@
   const canvas = $('c'), touch = matchMedia('(pointer:coarse)').matches;
   let dpr = Math.min(devicePixelRatio || 1, touch ? 1.75 : 2), dprMax = dpr;
   const ren = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .6, 2600); // near ampio: la profondità a 24 bit resta sotto il millimetro fino a 100 m. Il cielo è a 1900
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .6, 2600); // near ampio all'aperto (.35 dove è stretto, vedi vicino()): la profondità a 24 bit resta sotto il millimetro fino a 100 m. Il cielo è a 1900
   const resize = () => { const w = innerWidth, h = innerHeight; ren.setPixelRatio(window.__stage && typeof Stage !== 'undefined' ? Stage.dpr() : dpr); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); FX.resize(w, h, dpr); };
   FX.init({ ren, scene, cam }); addEventListener('resize', resize); resize();
 
@@ -176,14 +176,20 @@
      I limiti in tabella si stringono già in anticipo; qui si allargano piano. at = metri sul percorso p vicino a cui sta P */
   const LB = {}, CLI = { l: 40, r: 40, t: 40, g: 0 }, GF = newFrame();
   function tieni(p, at, P, dt, port) {
-    for (let i = 0; i < 2; i++) { p.at(at, GF); at += v1.subVectors(P, GF.p).dot(GF.t); } p.at(at, GF); v1.subVectors(P, GF.p); if (!(track.libero && track.libero(p, at, LB))) LB.l0 = LB.l1 = LB.r0 = LB.r1 = LB.t0 = LB.t1 = 40; // senza tabella resta solo il controllo del fondo
-    const x = v1.dot(GF.r), h = v1.dot(GF.u), T = Math.tan(cam.fov * Math.PI / 360), ml = .35 + cam.near * T * cam.aspect, mt = .3 + cam.near * T, z = p.zones && p.zones.length && (p.zoneAt(at, 'glide') || p.zoneAt(at, 'drop')), lo = z ? 8 : 4.4, hi = z ? 11 : 6, a = clamp((h - lo + 1.5) / 1.5, 0, 1), b = clamp((h - hi) / 1.5, 0, 1), ll = Math.min(LB.l0, LB.l1), rr = Math.min(LB.r0, LB.r1), k = dt > 0 ? 1 - Math.exp(-2.2 * dt) : 1;
+    for (let i = 0; i < 2; i++) { p.at(at, GF); at += v1.subVectors(P, GF.p).dot(GF.t); } p.at(at, GF); v1.subVectors(P, GF.p); if (!(track.libero && track.libero(p, at, LB))) LB.l0 = LB.l1 = LB.r0 = LB.r1 = LB.t0 = LB.t1 = LB.b = LB.a = 40; // senza tabella resta solo il controllo del fondo
+    const x = v1.dot(GF.r), h = v1.dot(GF.u), T = Math.tan(cam.fov * Math.PI / 360), ml = .35 + .6 * T * cam.aspect, mt = .3 + .6 * T, z = p.zones && p.zones.length && (p.zoneAt(at, 'glide') || p.zoneAt(at, 'drop')), lo = z ? 8 : 4.4, hi = z ? 11 : 6, a = clamp((h - lo + 1.5) / 1.5, 0, 1), b = clamp((h - hi) / 1.5, 0, 1), ll = Math.min(LB.l0, LB.l1), rr = Math.min(LB.r0, LB.r1), k = dt > 0 ? 1 - Math.exp(-2.2 * dt) : 1;
     const l = lerp(lerp(LB.l0, ll, a), LB.l1, b), r = lerp(lerp(LB.r0, rr, a), LB.r1, b); CLI.l = l < CLI.l ? l : lerp(CLI.l, l, k); CLI.r = r < CLI.r ? r : lerp(CLI.r, r, k);
-    let nx = CLI.l + CLI.r < 2 * ml ? (CLI.r - CLI.l) / 2 : clamp(x, -CLI.l + ml, CLI.r - ml); const hw = PATHHW(p, clamp(at, 0, p.len)), t = lerp(LB.t0, LB.t1, clamp((Math.abs(nx) - hw * .36) / (hw * .22), 0, 1)); CLI.t = t < CLI.t ? t : lerp(CLI.t, t, k);
+    let nx = CLI.l + CLI.r < 2 * ml ? (CLI.r - CLI.l) / 2 : clamp(x, -CLI.l + ml, CLI.r - ml); const hw = p.kind === 'rail' ? 6 : PATHHW(p, clamp(at, 0, p.len)), t = lerp(LB.t0, LB.t1, clamp((Math.abs(nx) - hw * .36) / (hw * .22), 0, 1)); CLI.t = t < CLI.t ? t : lerp(CLI.t, t, k);
     /* sopra il labbro delle rampe e le onde ci passa sopra, mai attraverso */
     const g = p.kind === 'rail' ? 0 : Math.max(0, p.ground(at, nx, track.now), p.ground(at + 1.2, nx, track.now)); CLI.g = g > CLI.g ? lerp(CLI.g, g, dt > 0 ? 1 - Math.exp(-30 * dt) : 1) : lerp(CLI.g, g, dt > 0 ? 1 - Math.exp(-5 * dt) : 1); const gm = Math.max(g, CLI.g);
     const nh = Math.max(gm > .3 ? gm + mt : Math.min(h, .9), Math.min(h, CLI.t - mt)); if (nx !== x || nh !== h) P.addScaledVector(GF.r, nx - x).addScaledVector(GF.u, nh - h);
   }
+  /* ultima sicurezza: se la tabella dice che fra il rider e la camera c'è qualcosa di grosso, la camera si avvicina al rider fin davanti a quell'oggetto */
+  let vic = 40; function accosta(r, P, dt, avanti) {
+    const d0 = track.libero && track.libero(r.path, r.s, LB) ? avanti ? LB.a : LB.b : 40; vic = d0 < vic ? d0 : lerp(vic, d0, dt > 0 ? 1 - Math.exp(-3 * dt) : 1); v1.copy(r.w).addScaledVector(r.u, .9); v2.subVectors(P, v1); const d = v2.length(), m = Math.max(1.9, vic); if (d > m) P.copy(v1).addScaledVector(v2, m / d);
+  }
+  /* piano vicino: largo all'aperto (profondità più precisa lontano), corto in galleria, sulle strade figlie e accanto alle pareti, dove taglierebbe gli oggetti */
+  const vicino = (p, s) => { const ok = p === track.main && !lookBack && track.libero && track.libero(p, s, LB) && Math.min(LB.t0, LB.t1) > 12 && Math.min(LB.l0, LB.r0) > PATHHW(p, s) + 1; cam.near = ok ? .6 : .35; };
   /* quanto conviene accorciare la distanza: 1 = libero, .66 = volta bassa o passaggio stretto */
   function stretta(p, s, h) { if (!track.libero || !track.libero(p, s, LB)) return 1; return clamp(Math.min((LB.t0 - 1.1) / Math.max(1, h), (LB.l0 + LB.r0) / 8.5), .66, 1); }
   function camera(dt) {
@@ -198,11 +204,11 @@
          Verticale e orizzontale hanno tarature diverse: in verticale si vede poco di lato (campo più alto, meno scarto in curva), in orizzontale poco sopra (più bassa, più anticipo) */
       if (cam.view && cam.view.enabled) cam.clearViewOffset(); const V = port ? CP : CL, md = r.mode, zz = r.zone, in_ = zz && (zz.k === 'indoor' || zz.k === 'under') || r.path.zoneAt && r.path.zones && r.path.zones.length && (r.path.zoneAt(r.s, 'indoor') || r.path.zoneAt(r.s, 'under')), Q = md === 'tuffo' ? V.tuffo : md === 'volo' ? V.volo : md === 'acqua' ? V.acqua : in_ ? V.interno : V.strada, dz = clamp(window.__cam || 1, .7, 1.5);
       const bo = r.boost > 0 ? 1 : 0, E = FX.events(dt, r, true), p = r.path, W = Math.min(PATHHW(p, r.s), PATHHW(p, p.closed ? r.s - cd2 : Math.max(0, r.s - cd2))); spd = damp(spd, clamp((r.v - 27) / 47, 0, 1.12), 4.5, dt);
-      cx = damp(cx, r.x, 6.5 + spd * 2, dt); if (Math.abs(cx - r.x) > 4.5) cx = damp(cx, r.x, 14, dt); ch = damp(ch, Math.max(-3, r.h), r.glide ? 3.6 : r.air ? 9 : 7, dt); cd2 = damp(cd2, (Q[0] - spd * .6 + bo * .5 + (r.air && !r.glide ? .8 : 0)) * dz * stretta(p, r.s - cd2 * .6, Q[1] * dz + Math.max(0, r.h) * .8), 4, dt); hgt = damp(hgt, (Q[1] - spd * .45) * (.45 + .55 * dz), 3, dt); cz = damp(cz, r.glide ? clamp(r.vy * .11, -1.6, 1.2) : 0, 3, dt);
+      cx = damp(cx, r.x, 6.5 + spd * 2, dt); if (Math.abs(cx - r.x) > 4.5) cx = damp(cx, r.x, 14, dt); ch = damp(ch, Math.max(-3, r.h), r.glide ? 3.6 : r.air ? 9 : 7, dt); if (r.glide) ch = Math.max(ch, r.h - 1.6); cd2 = damp(cd2, (Q[0] - spd * .6 + bo * .5 + (r.air && !r.glide ? .8 : 0)) * dz * stretta(p, r.s - cd2 * .6, Q[1] * dz + Math.max(0, r.h) * .8), 4, dt); hgt = damp(hgt, (Q[1] - spd * .45) * (.45 + .55 * dz), 3, dt); cz = damp(cz, r.glide ? clamp(r.vy * .11, -1.6, 1.2) : 0, 3, dt);
       p.at(r.s + 16, F2); kf = damp(kf, clamp(F2.k * r.v * 1.7, -1, 1), 3.2, dt); cr = damp(cr, r.th * .5 + r.drift * .07 + kf * .07, 4, dt);
       const lat = clamp(cx * (r.glide ? .7 : .93), -Math.max(1, W - 1.3), Math.max(1, W - 1.3));
       if (lookBack) { // sguardo indietro: davanti al rider, girati verso chi insegue
-        p.at(r.s + 4.6 * dz + 1, F); p.at(r.s - 9, F2); camP.copy(F.p).addScaledVector(F.r, lat + (port ? .5 : 1.3)).addScaledVector(F.u, Math.min(in_ && !track.libero ? (in_.h || 6.5) - .9 : 99, 2.1 + ch)).add(r.off); tieni(p, r.s + 4.6 * dz + 1, camP, dt, port); camL.copy(F2.p).addScaledVector(F2.r, cx * .9).addScaledVector(F2.u, 1 + ch * .9).addScaledVector(r.off, .7); cam.position.copy(camP); cam.up.copy(F.u); cam.lookAt(camL); wasBack = true; fov = damp(fov, port ? 68 : 54, 9, dt); FX.step(dt, r, st, now, 0, 0); cam.fov = fov; inquadra(r, port);
+        p.at(r.s + 4.6 * dz + 1, F); p.at(r.s - 9, F2); camP.copy(F.p).addScaledVector(F.r, lat + (port ? .5 : 1.3)).addScaledVector(F.u, Math.min(in_ && !track.libero ? (in_.h || 6.5) - .9 : 99, 2.1 + ch)).add(r.off); tieni(p, r.s + 4.6 * dz + 1, camP, dt, port); accosta(r, camP, dt, true); camL.copy(F2.p).addScaledVector(F2.r, cx * .9).addScaledVector(F2.u, 1 + ch * .9).addScaledVector(r.off, .7); cam.position.copy(camP); cam.up.copy(F.u); cam.lookAt(camL); wasBack = true; fov = damp(fov, port ? 68 : 54, 9, dt); FX.step(dt, r, st, now, 0, 0); cam.fov = fov; inquadra(r, port);
       } else {
         p.at(r.s - cd2 - E.lurch, F); p.at(r.s + 9, F2); const bend = smooth((.985 - F.u.dot(F2.u)) / .12); lk = damp(lk, 4.5 + (V.avanti + spd * 3) * smooth((F.u.dot(F2.u) - .72) / .26), 7, dt); { const m = Math.max(6, .85 / Math.max(.001, Math.abs(F2.k))); if (lk > m) p.at(r.s + m, F2); else p.at(r.s + lk, F2); } // nei tornanti si guarda più vicino
         const top = in_ && !track.libero ? (in_.h || in_.H || 6.5) - .9 : 99; v1.copy(F.p).addScaledVector(F.r, lat).addScaledVector(F.u, Math.min(top, Math.max(.7, hgt + ch * (r.glide ? .97 : .84) + (r.glide ? 1.3 : 0) + E.dip - cz * .7))).add(r.off);
@@ -210,10 +216,11 @@
         v2.copy(F2.p).addScaledVector(F2.r, cx * (r.glide ? .62 : .82) + r.th * 3 + kf * V.curva).addScaledVector(F2.u, Q[2] + ch * (r.glide ? .8 : .7) + cz + E.dip * .35).addScaledVector(r.off, .6);
         if (!camP.lengthSq() || wasBack) { camL.copy(v2); wasBack = false; } camP.copy(v1); camL.lerp(v2, 1 - Math.exp(-20 * dt)); if (camL.distanceToSquared(v2) > 60) camL.copy(v2);
         cam.up.copy(F.u).lerp(F2.u, .3).multiplyScalar(.45).addScaledVector(r.u, .75).addScaledVector(F.r, reduce ? cr * .4 : cr * V.piega).normalize(); cam.position.copy(camP); shake = Math.max(shake, FX.takeShake());
-        if (!reduce) { const sk = window.__shake ?? 1; shT += dt * (24 + spd * 20); const a = (shake * shake * .2 + shake * .05) * sk, b = ((spd > .5 && !r.air ? (spd - .5) * .022 : 0) + bo * .008 + (r.dive ? .02 : 0)) * sk; cam.position.addScaledVector(F.r, (Math.sin(shT * 1.7) + Math.sin(shT * 2.9 + 1)) * a + Math.sin(shT * 2.3) * b * .6).addScaledVector(F.u, (Math.sin(shT * 2.1 + 2) + Math.sin(shT * 3.3)) * a + Math.sin(shT * 3.1) * b); } tieni(p, r.s - cd2 - E.lurch, cam.position, dt, port); cam.lookAt(camL);
+        if (!reduce) { const sk = window.__shake ?? 1; shT += dt * (24 + spd * 20); const a = (shake * shake * .2 + shake * .05) * sk, b = ((spd > .5 && !r.air ? (spd - .5) * .022 : 0) + bo * .008 + (r.dive ? .02 : 0)) * sk; cam.position.addScaledVector(F.r, (Math.sin(shT * 1.7) + Math.sin(shT * 2.9 + 1)) * a + Math.sin(shT * 2.3) * b * .6).addScaledVector(F.u, (Math.sin(shT * 2.1 + 2) + Math.sin(shT * 3.3)) * a + Math.sin(shT * 3.1) * b); } tieni(p, r.s - cd2 - E.lurch, cam.position, dt, port); accosta(r, cam.position, dt, false); cam.lookAt(camL);
         fov = damp(fov, V.fov + Q[3] + (reduce ? spd * 6 : spd * V.vel) + (reduce ? 0 : bend * 5 + r.drift * r.drift * 1.5), 5, dt); FX.step(dt, r, st, now, spd, bend); cam.fov = fov + E.fov; inquadra(r, port);
       }
     }
+    if (st === 'race') vicino(r.path, r.s); else cam.near = .35;
     if (st === 'menu' || st === 'end') { FX.events(dt, null, false); FX.step(dt, null, st, now, 0, 0); cam.fov = fov; } lastDt = dt;
     shake = Math.max(0, shake - dt * 1.8); cam.updateProjectionMatrix();
   }

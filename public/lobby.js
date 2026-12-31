@@ -57,11 +57,11 @@ function inRoom(R){
     b.type='button';b.dataset.i=i;b.disabled=R.racing||(!host&&!c.vote);b.setAttribute('aria-pressed',String(on));if(vt[j])b.setAttribute('aria-label',`${trackName(i)}, voti ${vt[j]}`);return b;
   }));
   if(!c.vote&&host&&shown!==R.track){shown=R.track;const q=T.children[R.track];if(q)T.scrollLeft=q.offsetLeft-T.offsetLeft-60}
-  const O=$('lbOpt');O.inert=!host||R.racing;
+  const O=$('lbOpt');O.hidden=!host;O.inert=R.racing;
   fill('lbOpt',[c.vote,c.laps,c.bot,host],()=>[['vote','Mappa',c.vote?'Si vota':host?'Scelgo io':"Sceglie l'host"],['laps','Giri',c.laps||'Standard'],['bot','Bot',BOT[c.bot]]].map(([k,a,b])=>{const e=el('button',null,'sec');e.type='button';e.dataset.k=k;e.append(el('small',a),document.createTextNode(b));return e}));
-  go.disabled=R.racing;go.classList.toggle('rd',!host&&!!mine.rd);
+  go.disabled=R.racing;go.classList.toggle('rd',!host&&!!mine.rd);go.classList.toggle('gs',!host);
   text('lbStart',host?'Via!':mine.rd?'Pronto':'Sono pronto');go.setAttribute('aria-pressed',String(!!mine.rd));
-  text('lbWait',R.racing?'Gara in corso, entri alla prossima':!others.length?'Invita gli amici o parti contro i bot':host?rd===others.length?'Tutti pronti':`Pronti ${rd} su ${others.length}`:c.vote&&mine.v==null?'Vota una mappa':"Appena l'host parte, si corre");
+  text('lbWait',R.racing?'Gara in corso, entri alla prossima':!others.length?'Invita gli amici o parti contro i bot':host?rd===others.length?'Tutti pronti':`Pronti ${rd} su ${others.length}`:c.vote&&mine.v==null?'Vota una mappa':`Giri: ${c.laps||'standard'}, bot: ${BOT[c.bot].toLowerCase()}. Il via lo dà l'host`);
 }
 const on=(id,fn)=>$(id).addEventListener('click',e=>{const N=net();if(N){fn(N,e);render()}});
 const saveName=N=>{const n=$('nick').value.trim().slice(0,12);N.setName(n);if(n&&window.Account&&Account.save&&n!==Account.user.name){const q=Account.save({name:n});q&&q.catch&&q.catch(()=>{})}};

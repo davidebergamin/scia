@@ -63,7 +63,7 @@ const Garage = window.Garage = (() => {
     const S = C()[3], G = $('gSub'); G.hidden = S.length < 2; G.classList.toggle('few', S.length < 6); G.replaceChildren(...S.map(([q, n]) => { const b = H('button', '', n); b.dataset.k = q; mark(b, q === k); b.onclick = () => { if (part() === q) return; sub[cat] = q; Snd.play(q === 'wings' ? 'wings' : q === 'water' ? 'splash' : 'tap'); paint(); }; return b; })); center(G);
     O.className = 'sc c-' + k; $('gBd').hidden = cat !== 'tavola'; $('gCol').hidden = cat === 'tavola';
     if (cat === 'tavola') paintBd(O); else if (!OKA) O.replaceChildren(H('p', '', 'Il creatore non è disponibile.')); else if (k === 'cos') paintCos(O); else if (k === 'sl') paintSl(O); else paintPart(O, k);
-    { const q = !keep && O.querySelector('.on'), b = q && q.offsetTop + q.offsetHeight - O.clientHeight + 16; O.scrollTop = keep ? y : b > 0 ? b : 0; } Stage.mode(k === 'wings' || k === 'water' ? k : null); Stage.focus(FOC[k] || 'head'); stage();
+    { const q = !keep && O.querySelector('.on'), b = q && q.offsetTop + q.offsetHeight - O.clientHeight + 16; O.scrollTop = keep ? y : b > 36 ? b : 0; } Stage.mode(k === 'wings' || k === 'water' ? k : null); Stage.focus(FOC[k] || 'head'); stage();
   }
   /* voci di una parte: quelle curate, più quella addosso se arriva da un look vecchio o da un costume */
   const list = k => { const S = AVATAR.show[k] || P[k].items.map((_, i) => i), v = dec()[k]; return S.includes(v) ? S : [v, ...S]; };
