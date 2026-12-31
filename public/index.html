@@ -251,7 +251,7 @@ svg,img{display:block}
 #hKmh{position:absolute;left:0;right:0;top:30%;font-size:calc(29*var(--u));line-height:1;font-style:italic;font-weight:800;font-variant-numeric:tabular-nums;transition:color .2s}#spd.hot #hKmh{color:var(--sun)}#spd>small{position:absolute;left:0;right:0;top:62%;font-size:calc(11*var(--u));line-height:1;font-weight:600;opacity:.8}#zIc{position:absolute;left:50%;bottom:0;translate:-50% 12%;width:calc(24*var(--u));height:calc(24*var(--u));padding:4px;border-radius:50%;background:var(--ink);fill:var(--air)}#zIc:empty{display:none}
 #chips{position:absolute;left:0;top:calc(100% + 10px);display:flex;gap:4px}.cp{position:relative;width:26px;height:26px;border-radius:50%;background:#0c1c24b8;box-shadow:inset 0 0 0 2px var(--cc);animation:cpi .28s var(--pop)}.cp svg{width:26px;height:26px;padding:5px;fill:var(--cc)}.cp em{position:absolute;right:-7px;top:-5px;min-width:15px;height:15px;border-radius:8px;background:var(--cc);color:var(--ink);font:800 11px/15px Kanit,Arial,sans-serif;text-align:center;padding:0 3px}.cp.out{opacity:0;scale:.6;transition:opacity .2s,scale .2s}@keyframes cpi{from{scale:.2;rotate:-60deg}}
 /* secondo tasto a sinistra: guarda dietro, sopra il tachimetro */
-#bBack{width:42px;height:42px;left:calc(12px + var(--sl) + 44*var(--u) - 21px);bottom:calc(36px + 88*var(--u) + var(--sb))}#bBack svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#bBack.dn{background:#fff;color:var(--ink)}#bBack::before{content:"";position:absolute;inset:-7px;border-radius:50%}.lh #bBack{left:auto;right:calc(12px + var(--sr) + 44*var(--u) - 21px)}
+#bBack{width:max(38px,calc(44*var(--u)));height:max(38px,calc(44*var(--u)));inset-inline-end:calc(44*var(--u) + var(--se));bottom:calc(234*var(--u) + var(--sb));opacity:.8}#bBack svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#bBack.dn{background:#fff;color:var(--ink)}#bBack::before{content:"";position:absolute;inset:-7px;border-radius:50%}
 /* pulsanti: il contenitore si specchia per i mancini */
 #btns{position:absolute;inset:0;pointer-events:none;direction:ltr;--se:var(--sr);--u:calc(var(--u0)*var(--bz,1)*.89)}
 .b{position:absolute;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:1px;color:#ffffffd9;font-weight:800;font-style:italic;background:#0c1c2470;line-height:1;isolation:isolate;box-shadow:0 0 0 2px #0c1c2499,inset 0 0 0 2px #ffffff4d;transition:background .15s,color .15s,scale .1s}.b.dn{background:#0c1c24d9;color:#fff}.gi{width:46%;aspect-ratio:1;fill:currentColor;filter:drop-shadow(0 1px 0 #0c1c2480)}.nolab .tx1{display:none}.nolab .gi{width:54%}.nolab #iIc{width:calc(42*var(--u))!important;height:calc(42*var(--u))!important}.tx1{font-size:max(12px,calc(13*var(--u)))}.nolab #bItem.nw #iTx{display:block}.nolab #bItem.nw #iIc{width:calc(33*var(--u))!important;height:calc(33*var(--u))!important}#iQ{position:absolute;right:-2px;top:-2px;min-width:22px;height:22px;border-radius:11px;background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--ink);font-size:13px;line-height:22px;text-align:center;padding:0 4px;font-style:normal}.it{display:none}.air .it{display:block}.air .ij{display:none}.b>span{direction:ltr}
@@ -265,7 +265,7 @@ svg,img{display:block}
 #bDrift.l1{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #58c8ff}#bDrift.l2{box-shadow:0 0 0 3px var(--ink),0 0 0 8px #ff9a1f}#bDrift.l3{box-shadow:0 0 0 3px var(--ink),0 0 0 10px #ff4fd0}
 .lh #btns{direction:rtl;--se:var(--sl)}
 @media (min-aspect-ratio:1/1){#posB{font-size:calc(58*var(--u))}.mid,#lights,#fin{top:calc(14px + var(--st))}#coach,#coach.les{top:calc(62px + var(--st))}#msg{font-size:36px}}
-@media (max-height:480px){#map{width:84px;height:84px}#feed{top:calc(100px + var(--st))}#btns{--u:calc(var(--u0)*var(--bz,1)*.86)}#spd{--g:74px}#bBack{bottom:calc(112px + var(--sb));left:calc(30px + var(--sl))}.lh #bBack{right:calc(30px + var(--sr))}#warn{bottom:calc(20px + var(--sb))!important}}
+@media (max-height:480px){#map{width:84px;height:84px}#feed{top:calc(100px + var(--st))}#btns{--u:calc(var(--u0)*var(--bz,1)*.86)}#spd{--g:74px}#warn{bottom:calc(20px + var(--sb))!important}}
 </style>
 <section id="race" class="scr" aria-label="Gara">
   <div id="pad"></div><div id="stick"><div id="knob"></div></div>
@@ -402,6 +402,7 @@ svg,img{display:block}
 <script src="fx.js"></script>
 <script src="play.js"></script>
 <script src="audio.js"></script>
+<script src="musica.js"></script>
 <script src="ui.js"></script>
 <script src="intro.js"></script>
 <script src="stage.js"></script>

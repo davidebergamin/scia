@@ -15,8 +15,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/audio.js": {
-  "hash": "5e54d1102eaa25732cf789f1c8655172",
-  "size": 36190,
+  "hash": "756ed2ccf16246184acffe41d048c10f",
+  "size": 22429,
   "type": "text/javascript; charset=utf-8"
  },
  "/avatar.js": {
@@ -40,8 +40,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "c8281c7a49535076dce37b6d2f6c4bcd",
-  "size": 46661,
+  "hash": "cb9e464b594f60988f8bf9f57ee095e4",
+  "size": 46647,
   "type": "text/javascript; charset=utf-8"
  },
  "/garage.js": {
@@ -65,8 +65,8 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "583d5a0e6c668f8dae772ef875ca0b09",
-  "size": 78109,
+  "hash": "a7f86e6f2d557bda54d2305c0fa4d429",
+  "size": 78028,
   "type": "text/html; charset=utf-8"
  },
  "/intro.js": {
@@ -120,8 +120,13 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/neon.js": {
-  "hash": "8b937bf65eec530c89599a1279fa2213",
-  "size": 84456,
+  "hash": "d2a20f184b97575fcf5b5c4a0dace3c7",
+  "size": 84457,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/musica.js": {
+  "hash": "388de850b1f47a469a36391259865d96",
+  "size": 21560,
   "type": "text/javascript; charset=utf-8"
  },
  "/net.js": {
@@ -130,8 +135,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/play.js": {
-  "hash": "c1007c5e8a346ac08b223672b992fb6c",
-  "size": 106143,
+  "hash": "b333d27159c0195a4c77fb924558dbd6",
+  "size": 106300,
   "type": "text/javascript; charset=utf-8"
  },
  "/preview/baia.mp4": {

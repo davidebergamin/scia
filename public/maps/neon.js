@@ -1,7 +1,7 @@
 (() => {
 /* Metropoli Zero: un giro in verticale dentro una città che non ha un piano terra.
    Ritmo: 128 bpm. La musica parte 4,12 s prima del via, quindi la battuta si calcola dal tempo di gara. */
-const BAR = 240 / 128, OFF = 4.12, CI = 0x29f0ff, MA = 0xff3d9a, AM = 0xffb03a, RO = 0xff4a3a;
+const BAR = 2 * 240 / 172, OFF = 0, CI = 0x29f0ff, MA = 0xff3d9a, AM = 0xffb03a, RO = 0xff4a3a;
 /* fase dei ponti in cambi di lato: uno ogni 4 battiti, ogni 2 all'ultimo giro. Tl = istante in cui comincia
    l'ultimo giro: da lì la musica corre del 7% (con 0,12 s già in coda), e i ponti con lei */
 const beatK = (t, Tl) => { if (Tl == null || t < Tl) return (t + OFF) / BAR; const T = Tl + .12; return ((Math.min(t, T) + OFF) / BAR + Math.max(0, t - T) * 1.07 / BAR) * 2; };

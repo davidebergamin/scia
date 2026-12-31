@@ -203,8 +203,8 @@ function makePlay(X) {
     puff(r, 8 + l * 5, [[0, 0x35d0ff, 0xffb11f, 0xff3fb0][l], 0xffffff], 14);
   }
   function drifting(r, steer, dt, lim) {
-    const c = r.c, k = A.k; if (!r.drift) { if (c.drift && !r.dbtn) r.dhop = Math.max(r.dhop, .2); if (c.drift && !r.air && Math.abs(c.steer) > .18 && r.v > 24) startDrift(r, Math.sign(c.steer)); r.dbtn = c.drift; return; } r.dbtn = c.drift;
-    if (!c.drift || r.v < 20) return endDrift(r, true); r.dt += dt;
+    const c = r.c, k = A.k; if (!r.drift) { if (c.drift && !r.dbtn) r.dhop = Math.max(r.dhop, .2); r.dbt = c.drift ? (r.dbt || 0) + dt : 0; const d = Math.abs(c.steer) > .05 ? Math.sign(c.steer) : r.dbt > .1 ? Math.abs(k) > .0025 ? Math.sign(k) : Math.abs(r.lv) > 1.5 ? Math.sign(r.lv) : 0 : 0; if (c.drift && !r.air && d && r.v > 18) startDrift(r, d); r.dbtn = c.drift; return; } r.dbtn = c.drift;
+    if (!c.drift || r.v < 14) return endDrift(r, true); r.dt += dt;
     if (c.steer * r.drift < -.55 && k * r.drift < .004) { r.ds += dt; if (r.ds > .16) { startDrift(r, -r.drift, r.dl * .8); stat('cambio'); return; } } else r.ds = 0;
     if (r.air) return; const a = r.dl | 0, turn = clamp(k * r.drift * 42, 0, 1), inn = clamp(r.x * r.drift / lim, 0, 1);
     r.dl = Math.min(3, r.dl + dt * (r.dl < 1 ? 1.45 : 1) * (.34 + .95 * turn + .45 * inn * turn + .2 * Math.max(0, steer * r.drift) * turn)); if ((r.dl | 0) > a) { stat('livello' + (r.dl | 0)); r.dlT = .3; if (mine(r)) { snd('drift' + (r.dl | 0)); X.vib(10 + 5 * (r.dl | 0)); } }
