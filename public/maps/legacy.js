@@ -192,7 +192,7 @@ Object.assign(SCENES, {
     props: [['ledge', .8, -4, 24], ['kicker', 3.4, 4], ['box', 6.5, 4, 16], ['kicker', 10.6, -4], ['ledge', 12.4, 4, 26], ['kicker', 16.2, -4]]
   },
   {
-    id: 'neon', name: 'Notte Elettrica', sub: 'Skatepark sotto la pioggia al neon', level: 'Medio', blurb: 'Half-pipe, muretti e kicker: qui si vive di trick',
+    id: 'neon_v2', name: 'Notte Elettrica', sub: 'Skatepark sotto la pioggia al neon', level: 'Medio', blurb: 'Half-pipe, muretti e kicker: qui si vive di trick',
     pal: { top: 0x070614, mid: 0x2a1257, hor: 0xc2308f, sun: 0xff9ad8, fog: 0x3b1a66, road: '#1b1a2b', road2: '#242238', line: '#29f0ff', alt: '#ff2fa0', alt2: '#c81a7c', trim: 0x29f0ff, trim2: 0xff2fa0, body: 0x1a1730, sea1: 0x3a2a86, sea2: 0x0b0820, planet1: 0xff5fc0, planet2: 0xffd0f0, ring: 0xffffff, light: 0xb9b0ff, hemi: 0x7a6cff, ground: 0xc2308f, rim: 0x5fe8ff },
     sunDir: [.3, .25, .9], sea: 'grid', seaY: -40, scene: 'neon', road: 'asphalt', gloss: .75, sky: { cloud: .5, stars: 0, ridge: 2, ridgeC: 0x1a1140 }, planets: [], air: { n: 420, col: 0xa8d8ff, rain: 1, v: [4, -46, 0] },
     music: { bpm: 140, root: 41, prog: [0, 3, 6, 5], minor: true },

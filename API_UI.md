@@ -16,3 +16,8 @@
 - `Snd.play(nome, pan)`: tutti i nomi di prima + drift, drift1, drift2, drift3, driftGo, splash, dive, surface, wings, wingsIn, ring, updraft, wind, checkpoint, secret, cannon, bubble, bonk, roar, monkey, gem, bell, creak, train, laser, trickland, dodge, block, pickup, throw, explode, splat, near, tick, emote, vote, ready, unlock.
 - `Snd.zone(k)`: 'water','glide','under','indoor','ice',null: filtri e ambienti. La UI lo chiama già in hud.frame dalla zona corrente.
 - `music.style`: 'caraibi','castello','miniera','cyber','giungla','cosmo','lunapark','ghiaccio' (+ quelli vecchi).
+## Anteprime, regia, note
+- `UI.shot(def,n,{ol})` = foto vera preview/<id>_n.jpg (se manca: tinta + sagoma); video preview/<id>.mp4 solo nella scheda attiva. `UI.outline(def)` sagoma SVG. `UI.wipe(fn,def?)` tendina fra le schermate.
+- I passaggi segreti si scoprono da soli: quando il mio rider entra in un kid `secret:true` la UI lo registra, suona 'secret' e lo mostra in Profilo e nelle schede. Sulla minimappa i segreti non si vedono.
+- `sel.mode` può valere anche 'week' (gara normale con `sel.mod` = purezza|lunare|nebbia|folle|acrobata|vento, da applicare in FISICA).
+- Classi globali da non riusare: `.st` (gradino del podio), `.v`, `.b`, `.k`, `.op`.

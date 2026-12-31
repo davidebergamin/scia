@@ -16,18 +16,18 @@ BOARDS.by = id => BOARDS.find(b => b.id === id) || BOARDS[0];
 BOARDS.valid = id => BOARDS.some(b => b.id === id);
 
 const BOARD_KIT = (() => {
-const T3 = THREE, W0 = 29, GR = 35; // ossa: ali 29-31 sinistra 32-34 destra, assetto acqua 35-36
+const T3 = THREE, W0 = 29; // ossa: ali 29-31 sinistra 32-34 destra; surf 35-36 e 45-47
 const BIND = {
-  saetta: { x: [.2, .72, 1.3], y: .0, z: .25, fold: 'z', eng: [.15, .12, .86, .062], gear: 'foil', dih: .1 },
-  marea: { x: [.22, .85, 1.45], y: .02, z: .05, fold: 'y', eng: [.13, .02, .98, .05], gear: 'fins', dih: .22 },
-  costole: { x: [.18, .8, 1.35], y: .04, z: -.05, fold: 'y', eng: [.12, .1, .84, .07], gear: 'foil', dih: .2 },
-  domenica: { x: [.24, .85, 1.4], y: .06, z: -.1, fold: 'z', eng: [.17, .13, .9, .082], gear: 'floats', dih: .06 },
-  prisma: { x: [.24, .8, 1.35], y: .04, z: .15, fold: 'y', eng: [.14, .1, .84, .06], gear: 'fins', dih: .16 },
-  gemella: { x: [.36, .92, 1.45], y: .06, z: .1, fold: 'z', eng: [.29, .1, .92, .07], gear: 'floats', dih: .05 },
-  squama: { x: [.24, .78, 1.3], y: .06, z: -.1, fold: 'y', eng: [.16, .1, .84, .066], gear: 'fins', dih: .26 },
-  gru: { x: [.2, .8, 1.35], y: .05, z: 0, fold: 'y', eng: [.13, .08, .86, .045], gear: 'floats', dih: .3 },
-  manta: { x: [.4, .9, 1.4], y: .0, z: .0, fold: 'y', eng: [.18, .06, .8, .055], gear: 'fins', dih: .16 },
-  rottame: { x: [.3, .85, 1.35], y: .04, z: .05, fold: 'z', eng: [.2, .17, .82, .09], gear: 'floats', dih: .08 } };
+  saetta: { x: [.2, .72, 1.3], y: .0, z: .25, fold: 'z', eng: [.15, .12, .86, .062], dih: .1 },
+  marea: { x: [.22, .85, 1.45], y: .02, z: .05, fold: 'y', eng: [.13, .02, .98, .05], dih: .22 },
+  costole: { x: [.18, .8, 1.35], y: .04, z: -.05, fold: 'y', eng: [.12, .1, .84, .07], dih: .2 },
+  domenica: { x: [.24, .85, 1.4], y: .06, z: -.1, fold: 'z', eng: [.17, .13, .9, .082], dih: .06 },
+  prisma: { x: [.24, .8, 1.35], y: .04, z: .15, fold: 'y', eng: [.14, .1, .84, .06], dih: .16 },
+  gemella: { x: [.36, .92, 1.45], y: .06, z: .1, fold: 'z', eng: [.29, .1, .92, .07], dih: .05 },
+  squama: { x: [.24, .78, 1.3], y: .06, z: -.1, fold: 'y', eng: [.16, .1, .84, .066], dih: .26 },
+  gru: { x: [.2, .8, 1.35], y: .05, z: 0, fold: 'y', eng: [.13, .08, .86, .045], dih: .3 },
+  manta: { x: [.4, .9, 1.4], y: .0, z: .0, fold: 'y', eng: [.18, .06, .8, .055], dih: .16 },
+  rottame: { x: [.3, .85, 1.35], y: .04, z: .05, fold: 'z', eng: [.2, .17, .82, .09], dih: .08 } };
 
 function geo(b, id, catm, bind) {
   const bd = BOARDS.by(id), B = BIND[bd.id], [A, W, D, G] = bd.c, V = T3.Vector3; b.k = 1; b.oy = 0;
@@ -51,7 +51,7 @@ function geo(b, id, catm, bind) {
     bind[27 + s].set(k * tx, ty, tz + .2); } };
   const wb = s => s < 0 ? W0 : W0 + 3, [x0, x1, x2] = B.x, sst = (a, c, x) => { x = clamp((x - a) / (c - a), 0, 1); return x * x * (3 - 2 * x); };
   const soft = s => x => { x = Math.abs(x); const o = wb(s), t1 = sst(x1 - .14, x1 + .14, x), t2 = sst(x2 - .14, x2 + .14, x); return t2 > 0 ? [o + 1, 1 - t2, o + 2, t2] : [o, 1 - t1, o + 1, t1]; };
-  for (const s of [-1, 1]) { const o = wb(s), d = B.dih; bind[o].set(s * x0, B.y, B.z); bind[o + 1].set(s * x1, B.y + (x1 - x0) * d, B.z); bind[o + 2].set(s * x2, B.y + (x2 - x0) * d, B.z); bind[GR + (s > 0 ? 1 : 0)].set(s * .2, -.06, 0); }
+  for (const s of [-1, 1]) { const o = wb(s), d = B.dih; bind[o].set(s * x0, B.y, B.z); bind[o + 1].set(s * x1, B.y + (x1 - x0) * d, B.z); bind[o + 2].set(s * x2, B.y + (x2 - x0) * d, B.z); }
   const Y = x => B.y + (x - x0) * B.dih, hinge = (s, i, r, l, col = D) => b.add(Cy(r, r, l, 8), col, { w: wb(s) + i, spec: .6, r: [1.5708, 0, 0], t: [s * B.x[i], Y(B.x[i]), B.z] });
 
   ({
@@ -142,12 +142,36 @@ function geo(b, id, catm, bind) {
         tube([s * (x0 - .05), Y(x0) - .03, .05], [s * x1, Y(x1) - .03, .05], .025, D, { w: o }); tube([s * x1, Y(x1) - .03, .05], [s * x2, Y(x2) - .03, .05], .022, D, { w: o + 1 }); hinge(s, 1, .045, .5, 0xb8562e); hinge(s, 2, .04, .45, 0xb8562e); }
     }
   })[bd.id]();
-  /* assetto acqua: galleggianti, foil o pinne, una coppia che scende e si allarga */
-  for (const s of [-1, 1]) { const w = GR + (s > 0 ? 1 : 0), E = .34, C = bd.id === 'marea' ? 0xff7a5c : A;
-    if (B.gear === 'floats') { tube([s * .2, -.06, -.3], [s * (E + .12), -.16, -.3], .024, D, { w, n: 5 }); tube([s * .2, -.06, .35], [s * (E + .12), -.16, .35], .024, D, { w, n: 5 }); b.loft([[-.85, .012, .015, 0, .09], [-.62, .06, .055, 0, .02], [.3, .075, .065], [.62, .05, .045, 0, .02]], 8, W, { ax: 'z', w, t: [s * (E + .14), -.18, 0], spec: .7, col: (i, j) => j < 4 ? W : C }).add(Bx(.014, .02, .8), G, { w, t: [s * (E + .22), -.17, -.1], glow: 1.1, out: 0 }); }
-    else if (B.gear === 'foil') { for (const z of [-.45, .5]) { tube([s * .16, -.05, z], [s * .34, -.26, z + .05], .024, D, { w, n: 5 }); slab(s, [[.2, -.24, z + .04, .1, .016], [.62, -.25, z + .16, .035, .008]], z < 0 ? W : C, { w, n: 6 }); slab(s, [[.2, -.24, z + .15, .014, .014], [.6, -.25, z + .2, .012, .01]], G, { w, n: 4, glow: 1, out: 0 }); } }
-    else { for (const [z, h] of [[-.55, .38], [.08, .48], [.62, .38]]) { b.loft([[0, .024, .17], [h * .6, .018, .12, 0, .1], [h, .006, .035, 0, .24]], 6, z === .1 ? W : C, { t: [s * .22, -.03, z], r: [0, 0, s * (3.1416 - .95)], w, spec: .6 }); } b.add(Bx(.02, .02, 1.2), G, { t: [s * .3, -.05, .1], w, glow: 1.1, out: 0 }); } }
+  /* ----- tavola da surf: guscio in cinque pezzi che si apre sotto l'hoverboard (mezzo scafo sx/dx 35-36, prua 45, coda 46, chiglia e pinne 47) ----- */
+  const Q = HULL[bd.id], [hA, hW, hD] = Q.c, z0 = Q.p[0][0], zt = Q.p[Q.p.length - 1][0], CV = catm(Q.p, 48), at = z => { let i = 0; while (i < 47 && CV[i + 1][0] < z) i++; const a = CV[i], c = CV[i + 1], t = clamp((z - a[0]) / (c[0] - a[0]), 0, 1); return [z, Math.max(.008, a[1] + (c[1] - a[1]) * t), a[2] + (c[2] - a[2]) * t]; };
+  const ZA = -.72, ZB = .66, huv = (x, y, z) => [(4 + 152 * clamp(.5 + x / .78, 0, 1)) / 1024, 1 - clamp((z - z0) / (zt - z0), .004, .996)], flat = Q.flat ? { hj: k => k } : { hj: k => k < 4 ? 1 : 0 }; bind[35].set(0, -.08, 0); bind[36].set(0, -.08, 0); bind[45].set(0, -.02, ZA); bind[46].set(0, -.02, ZB); bind[47].set(0, -.06, .5);
+  const dk = Q.deck, edge = { fl: -.25, glow: .9, out: 0 }, HF = [[0, .055], [.45, .06], [.86, .058], [1, .03], [.96, -.015], [.7, -.062], [.35, -.085], [0, -.1]];
+  const row = (z, th = 1) => { const [, w, y] = at(z); return [z, w, .35 + .65 * Math.min(1, w / .16) * th, 0, y]; };
+  for (const s of [-1, 1]) { const sec = HF.map(e => [e[0] * s, e[1]]), S = [ZA, -.36, 0, .36, ZB].map(z => row(z)); b.loft(S, 0, hA, { ax: 'z', sec, w: s < 0 ? 35 : 36, spec: Q.spec ?? .9, ...flat, tex: (i, k) => !dk && k < 2 ? huv : null, col: (i, k) => k === 7 ? D : k < 2 ? (dk || hW) : k < 3 ? hA : k === 3 ? hW : k < 5 ? hA : hD }); }
+  const FULL = [...HF.slice(0, 7).map(e => [e[0], e[1]]), ...HF.slice(1).reverse().map(e => [-e[0], e[1]])], fc = (i, k) => k < 2 || k > 11 ? (dk || hW) : k === 2 || k === 11 ? hA : k === 3 || k === 10 ? hW : k === 4 || k === 9 ? hA : hD, end = (zs, w) => b.loft(zs.map(z => row(z)), 0, hA, { ax: 'z', sec: FULL, w, spec: Q.spec ?? .9, hj: Q.flat ? k => k : k => k < 2 || k > 11 ? 1 : 0, tex: (i, k) => !dk && (k < 2 || k > 11) ? huv : null, col: fc });
+  end([0, .25, .5, .72, .9, 1].map(t => z0 + (ZA - z0) * t), 45); if (Q.tail !== 'swallow') end([0, .4, .75, 1].map(t => ZB + (zt - ZB) * t), 46);
+  else for (const s of [-1, 1]) b.loft([ZB, (ZB + zt) / 2, zt, zt + .16].map((z, i) => { const [, w, y] = at(Math.min(z, zt)); return [z, w * [.5, .42, .3, .03][i], .9, s * w * [.5, .55, .7, .86][i], y]; }), 0, hA, { ax: 'z', sec: FULL.map(e => [e[0], e[1]]), w: 46, spec: .9, col: fc });
+  /* bordo che si accende: colore del liquido, incandescente nel magma */
+  for (const s of [-1, 1]) { const L = (zs, w) => b.loft(zs.map(z => { const [, W1, y] = at(z); return [z, .024, .024, s * (W1 * 1.01), y + .006]; }), 4, G, { ax: 'z', w, ...edge, cap: [0, 0] }); L([ZA, -.36, 0, .36, ZB], s < 0 ? 35 : 36); L([.04, .3, .55, .8, 1].map(t => z0 + (ZA - z0) * t), 45); if (Q.tail !== 'swallow') L([0, .5, 1].map(t => ZB + (zt - ZB) * t), 46); }
+  b.loft([[-.55, .012, .02, 0, .0], [.1, .022, .05, 0, -.03], [.62, .012, .02, 0, .0]], 5, D, { ax: 'z', t: [0, -.1, 0], w: 47, spec: .8 }); // chiglia
+  for (const [x, z, h, l, sw, rz, c] of Q.fins) { b.loft([[0, .02, l / 2], [h * .45, .017, l * .42, 0, sw * .45], [h * .82, .011, l * .25, 0, sw * .9], [h, .004, l * .08, 0, sw * 1.2]], 6, [hA, hW, G, D][c], { t: [x, -.08, z], r: [0, 0, Math.PI - rz], w: 47, spec: .8 }); b.loft([[h * .2, .008, .012, 0, sw * .2 + l * .46], [h * .8, .006, .01, 0, sw * .9 + l * .25], [h, .003, .006, 0, sw * 1.2 + l * .07]], 4, G, { t: [x, -.08, z], r: [0, 0, Math.PI - rz], w: 47, ...edge, cap: [0, 0] }); }
+  if (Q.extra) Q.extra({ b, A, W, D, G, Sp, To, Cy, Bx, tube, shard, poly, fin, at, z0, zt, edge });
 }
+
+/* gusci da surf: p profilo [z, mezza larghezza, quota] dalla prua alla coda; fins [x, z, altezza, lunghezza, freccia, apertura, colore]; c [bordo, coperta, fondo] */
+const HULL = {
+  saetta: { c: [0xff4a2e, 0xfff0dc, 0x2b2036], p: [[-2.05, .01, .46], [-1.7, .09, .25], [-1.2, .2, .07], [-.5, .285, .0], [.2, .28, 0], [.8, .19, .01], [1.4, .02, .07]], fins: [[0, .95, .34, .34, .2, 0, 0], [.17, .62, .24, .26, .16, .35, 2], [-.17, .62, .24, .26, .16, -.35, 2]] },
+  marea: { c: [0x18b8c4, 0xfff6e6, 0xff7a5c], p: [[-1.95, .1, .4], [-1.8, .22, .29], [-1.3, .33, .1], [-.5, .375, 0], [.3, .35, 0], [.95, .25, .02], [1.32, .13, .07]], fins: [[0, .85, .5, .42, .26, 0, 0]], extra: ({ b, D, tube }) => { tube([-.03, .12, -1.5], [.03, .12, -1.5], .02, D, { w: 45 }); } },
+  costole: { c: [0xf1ead8, 0x2a2438, 0x8f5bff], deck: 0x2a2438, spec: .4, p: [[-2.0, .02, .42], [-1.6, .13, .22], [-1.0, .26, .04], [-.3, .31, 0], [.4, .29, 0], [.95, .17, .03], [1.42, .03, .12]], fins: [[.16, .5, .3, .2, .2, .4, 0], [-.16, .5, .3, .2, .2, -.4, 0], [.12, .95, .24, .16, .18, .3, 0], [-.12, .95, .24, .16, .18, -.3, 0]],
+    extra: ({ b, A, G, Sp, tube, at }) => { for (let i = 0; i < 9; i++) { const z = -1.45 + i * .3, [, w, y] = at(z), o = { w: z < -.72 ? 45 : z > .66 ? 46 : 0, n: 5 }; for (const s of [-1, 1]) tube([0, y + .06, z - .05], [s * w * .96, y + .045, z + .05], .02, A, { ...o, w: o.w || (s < 0 ? 35 : 36), tp: .6 }); } b.add(Sp(.12, 11, 7), A, { w: 45, t: [0, .4, -1.86], s: [.9, .8, 1.3] }); for (const s of [-1, 1]) b.add(Sp(.034, 7, 5), G, { w: 45, t: [s * .06, .43, -1.97], glow: 1.3, out: 0 }); } },
+  domenica: { c: [0xb5642c, 0xf6e6c6, 0x4a2a1c], p: [[-1.95, .12, .42], [-1.8, .23, .32], [-1.3, .32, .11], [-.5, .35, 0], [.3, .34, 0], [.95, .27, .02], [1.25, .2, .06]], fins: [[0, .8, .44, .5, .12, 0, 1]], extra: ({ b, G, Cy, Bx, To }) => { b.add(To(.12, .02, 4, 12, 3.14), 0xe8eef2, { w: 45, t: [0, .4, -1.78], r: [.5, 0, 0], spec: 1 }); for (const s of [-1, 1]) b.add(Cy(.045, .045, .05, 10), 0xfff0b0, { w: 45, t: [s * .13, .4, -1.76], r: [1.4, 0, 0], glow: 1 }); } },
+  prisma: { c: [0xb48cff, 0xe6d6ff, 0x6a3fd0], deck: 0xcdb0ff, flat: 1, p: [[-2.0, .01, .5], [-1.45, .16, .17], [-.75, .31, .01], [.2, .29, 0], [.85, .2, .02], [1.35, .02, .14]], fins: [[0, .9, .4, .2, .16, 0, 2], [.18, .55, .3, .16, .12, .45, 0], [-.18, .55, .3, .16, .12, -.45, 0]], extra: ({ shard, G, W }) => { for (const [x, z, l, rx, rz, w, c] of [[0, -1.5, .3, -.9, 0, 45, G], [.1, -1.2, .2, -.8, -.5, 45, W], [-.1, -1.2, .2, -.8, .5, 45, W], [0, 1.02, .36, .8, 0, 46, G], [.12, .9, .24, .8, -.5, 46, W], [-.12, .9, .24, .8, .5, 46, W]]) shard([[0, .035, .035], [l * .6, .05, .05], [l, .003, .003]], 5, c, { t: [x, z < -.8 ? .2 : .05, z], r: [rx, 0, rz], w, glow: .4 }); } },
+  gemella: { c: [0xff8a1f, 0x1d3354, 0xf4f7fa], tail: 'swallow', p: [[-1.7, .06, .36], [-1.5, .22, .22], [-1.0, .36, .04], [-.3, .42, 0], [.4, .4, 0], [.9, .33, .02], [1.15, .29, .04]], fins: [[.26, .72, .36, .5, .14, .12, 0], [-.26, .72, .36, .5, .14, -.12, 0]] },
+  squama: { c: [0x1f9a5a, 0x2fbf6e, 0xffc93a], p: [[-1.8, .05, .36], [-1.5, .16, .2], [-1.0, .27, .04], [-.4, .33, 0], [.3, .31, 0], [.9, .19, .03], [1.6, .015, .26]], fins: [[0, .95, .36, .3, .24, 0, 1], [.18, .5, .3, .24, .22, .5, 2], [-.18, .5, .3, .24, .22, -.5, 2]],
+    extra: ({ b, A, W, G, D, Sp, fin }) => { b.loft([[-.34, .05, .03, 0, -.03], [-.26, .1, .07], [-.06, .12, .1, 0, .02], [.14, .14, .08]], 9, A, { ax: 'z', w: 45, t: [0, .42, -1.72], spec: .5 }); for (const s of [-1, 1]) b.add(Sp(.036, 8, 6), W, { w: 45, t: [s * .1, .5, -1.76], glow: 1 }).loft([[0, .035, .035], [.14, .025, .025, 0, .05], [.3, .003, .003, 0, .18]], 6, W, { w: 45, t: [s * .08, .48, -1.62], r: [.9, 0, -s * .4] }); for (let i = 0; i < 3; i++) fin(0, .08 + i * .07, .95 + i * .2, .15 - i * .025, .15, W, 0, .1, 0, 46); } },
+  gru: { c: [0xe8364a, 0xfdf8ee, 0xefe4d2], flat: 1, spec: .05, p: [[-1.95, .01, .62], [-1.3, .16, .17], [-.6, .31, .01], [.3, .29, 0], [.9, .15, .06], [1.5, .01, .42]], fins: [[0, .85, .36, .4, .2, 0, 0], [.17, .5, .22, .26, .14, .4, 1], [-.17, .5, .22, .26, .14, -.4, 1]], extra: ({ poly }) => { for (const s of [-1, 1]) { poly([[[0, .74, -1.9], [s * .07, .6, -1.84], [0, .56, -2.24]]], 0xe8364a, { w: 45 }); poly([[[0, .74, -1.9], [0, .5, -1.6], [s * .07, .6, -1.84]]], 0xfdf8ee, { w: 45 }); } } },
+  manta: { c: [0x28348f, 0x141a48, 0xbfe9ff], p: [[-1.6, .1, .28], [-1.4, .26, .18], [-.95, .42, .04], [-.4, .47, 0], [.2, .42, 0], [.8, .24, .02], [1.5, .02, .16]], fins: [[.2, .6, .34, .34, .26, .55, 0], [-.2, .6, .34, .34, .26, -.55, 0]], extra: ({ b, A, W, G, Sp }) => { for (const s of [-1, 1]) { b.loft([[0, .05, .035], [.2, .04, .03, s * -.02], [.36, .01, .01, s * -.08]], 6, A, { w: 45, t: [s * .17, .3, -1.5], r: [-1.35, 0, 0], spec: .6 }).add(Sp(.05, 8, 6), W, { w: 45, t: [s * .29, .24, -1.2] }).add(Sp(.03, 7, 5), G, { w: 45, t: [s * .31, .255, -1.24], glow: 1.2, out: 0 }); for (let i = 0; i < 4; i++) b.add(Sp(.026, 6, 4), G, { w: s < 0 ? 35 : 36, t: [s * (.36 - i * .03), .06, -.45 + i * .3], s: [1, .4, 1], glow: 1.2, out: 0 }); } } },
+  rottame: { c: [0xf2b81f, 0x9fb2b8, 0xb8562e], spec: .35, p: [[-1.75, .16, .4], [-1.6, .25, .31], [-1.1, .33, .09], [-.4, .36, 0], [.4, .35, 0], [.95, .3, .02], [1.15, .27, .05]], fins: [[.24, .7, .36, .36, .1, .1, 1], [-.24, .7, .36, .36, .1, -.1, 2], [0, .9, .42, .2, .1, 0, 0]], extra: ({ b, D, W, G, Sp, Cy, Bx, tube }) => { for (const s of [-1, 1]) { tube([s * .2, .08, .8], [s * .24, .34, .98], .04, W, { w: 46 }); b.add(Sp(.034, 6, 5), G, { w: 46, t: [s * .242, .36, .99], glow: 1.1, out: 0 }); } b.add(Bx(.34, .13, .03), 0xd83a2e, { w: 45, t: [0, .47, -1.72], r: [-.5, 0, .05] }).add(Bx(.22, .035, .035), 0xffffff, { w: 45, t: [0, .475, -1.727], r: [-.5, 0, .05], out: 0 }); for (const s of [-1, 1]) for (const z of [-.6, -.2, .2, .55]) b.add(Sp(.02, 5, 3), D, { w: s < 0 ? 35 : 36, t: [s * .3, .055, z], out: 0 }); } } };
 
 /* grafica del piano (0..160) e del fondo (160..320), 512 px di lunghezza, prua in alto */
 const cache = {};
@@ -170,5 +194,5 @@ function art(id) {
   })[bd.id](); g.restore();
   g.save(); g.beginPath(); g.rect(160, 0, 160, 512); g.clip(); R(D, 160, 0, 160, 512); P(A, 240, 0, 320, 90, 320, 150, 240, 60, 160, 150, 160, 90); P(G, 240, 130, 310, 215, 310, 232, 240, 150, 170, 232, 170, 215); T(bd.name.toUpperCase(), 240, 320, 46, W, -1.57); R(A, 160, 470, 160, 24); g.restore(); return c;
 }
-return { geo, art, BIND };
+return { geo, art, BIND, HULL };
 })();

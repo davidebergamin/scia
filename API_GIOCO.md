@@ -22,3 +22,11 @@ Slot: {o,ri,nm,av,bd}; `Net.setLook(av,bd)`; `Net.room.players[i]` ha av, bd. Gi
 - Onde: per far decollare servono salite sopra ~3,6 m/s verticali (onda alta 1,5 m e lunga 40 m va bene).
 - zona 'dim': rule {grav, topMult, timeScale}. zona 'railnet': track.nets[{a,b,zone,rails:[path|indice kid]}] e track.nextRail(path,s,dir) -> path oppure {path,s}. zona 'drop': {top, w} come il volo, più veloce.
 - kid.open(lap,time) e zona.when(lap,time) sono rispettati da urti, IA e aggancio.
+## Aggiunte (consegna 2)
+- Liquidi: zona `water` con `fluid:'acqua'|'magma'|'birra'|'cioccolata'|'melma'|'soda'`. Le onde spostano di lato, scendere un'onda accelera e risalirla frena; atterrare sul lato che scende dà turbo, di petto si perde il 14%. Corrente laterale che serpeggia; `flow` = m/s in più in avanti (vale anche per conveyor). Magma: `r.heat` 0..1 sale sotto 47 m/s o prendendo l'onda di petto, a 1 brucia. Birra: chiazze di schiuma che frenano. Soda: bolle che lanciano quando scoppiano (posizioni automatiche ogni 27-32 m).
+- Rider: `r.surf` 0..1, `r.fluid`, `r.heat`, `r.hk` ('spin'|'bounce'|'launch'|'slow'|'emp'), `r.hitT`. In pose(): `surf, fluid, hitk, water`.
+- Discese: la pendenza dà fino al +22% di velocità massima e accelerazione extra, la salita toglie fino al 9%; `flow` moltiplica. Tetto 82 m/s.
+- `__g.loadAsync(i)` -> Promise<bool>; `__g.start()` è immediato se la pista è già caricata, altrimenti restituisce una Promise (stato 'load'). Nei test sincroni chiamare prima `__g.loadTrack(i)`.
+- Vetri delle scorciatoie eliminati: `glass` nelle mappe viene ignorato.
+- Sfida settimanale: sel.mode==='week' con sel.week e sel.mod (purezza, lunare, nebbia, folle, acrobata, vento).
+- resO(): anche `tricks`, `dist`. Account.result lo chiama solo la UI, dentro UI.results, a gara online ancora attiva.

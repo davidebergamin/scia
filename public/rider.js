@@ -12,8 +12,8 @@ const RiderMesh = (() => {
 const BUILD = [{ sh: .185, ch: .165, wa: .13, hp: .132, ar: .05, lr: .075 }, { sh: .205, ch: .178, wa: .138, hp: .145, ar: .056, lr: .083 }, { sh: .238, ch: .2, wa: .165, hp: .155, ar: .068, lr: .093 }, { sh: .222, ch: .215, wa: .225, hp: .182, ar: .078, lr: .102 }, { sh: .31, ch: .292, wa: .275, hp: .222, ar: .09, lr: .124 }];
 const TALL = [[.82, .82, 1.56], [.92, .9, 1.42], [1, .97, 1.32], [1.05, 1.02, 1.26], [1.13, .98, 1.2]];
 const bodyOf = a => { const [H, lg, hd] = TALL[a.ht]; return { ...BUILD[a.bd], H, lg: lg * (a.bd === 4 ? .94 : 1), hd, m: a.gu ? 1 : -1 }; };
-/* ossa: 0 tavola 1 bacino 2 petto 3 testa, braccia 4+4, gambe 12+3, catene 18-21 22-24 39-41, lembi 25-26, fiamme 27-28, ali 29-34, assetto acqua 35-36, compagno 37 (parte mobile 38), alucce 42-43, girella 44 */
-const BN = 45, bA = s => 4 + s * 4, bL = s => 12 + s * 3, bCA = 18, bCB = 22, bJ = 25, bF = 27, bW = 29, bG = 35, bPE = 37, bCC = 39, bFL = 42, bSP = 44;
+/* ossa: 0 tavola 1 bacino 2 petto 3 testa, braccia 4+4, gambe 12+3, catene 18-21 22-24 39-41, lembi 25-26, fiamme 27-28, ali 29-34, assetto acqua 35-36, compagno 37 (parte mobile 38), alucce 42-43, girella 44, surf: prua 45 coda 46 chiglia 47 */
+const BN = 48, bA = s => 4 + s * 4, bL = s => 12 + s * 3, bCA = 18, bCB = 22, bJ = 25, bF = 27, bW = 29, bG = 35, bPE = 37, bCC = 39, bFL = 42, bSP = 44;
 const L1 = .4, L2 = .4, A1 = .27, A2 = .25, ANK = .1, DECK = .055;
 const sst = (a, b, x) => { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 
@@ -206,16 +206,16 @@ function riderGeo(a, C, bdId) {
 function lodGeo(g, B) {
   const bd = g.userData.bind, hc = bd[3].y + .2 * g.userData.q.H * g.userData.q.hd, best = [], deck = new THREE.Color(B.id === 'marea' ? B.c[1] : B.id === 'costole' ? B.c[2] : B.c[0]); // vince il vertice più esterno: sotto i cappelli non spunta la pelle
   const P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, U = g.attributes.uv.array, M = g.attributes.mt.array, SI = g.attributes.skinIndex.array, SW = g.attributes.skinWeight.array, n = P.length / 3, id = new Map(), mp = new Uint32Array(n), rep = [], sum = [];
-  for (let i = 0; i < n; i++) { const o = SI[i * 4], fl = M[i * 4 + 2] > 0, c = fl ? .3 : o === 0 || o > 28 && o < 37 ? .16 : o > 6 && o < 12 && (o & 3) > 1 ? .12 : .104, k = o * 4096 * 4096 + (Math.round(P[i * 3] / c) + 64) * 65536 + (Math.round(P[i * 3 + 1] / c) + 64) * 256 + Math.round(P[i * 3 + 2] / c) + 64; let j = id.get(k); if (j === undefined) { id.set(k, j = rep.length); rep.push(i); best.push(-1); sum.push([0, 0, 0, 0, 0, 0, 0]); } const e = o === 0 ? P[i * 3 + 1] + 9 : o === 3 ? Math.hypot(P[i * 3], P[i * 3 + 1] - hc, P[i * 3 + 2]) : Math.hypot(P[i * 3] - bd[o].x, P[i * 3 + 2] - bd[o].z); if (e > best[j]) { best[j] = e; rep[j] = i; } mp[i] = j; const s = sum[j]; for (let q = 0; q < 3; q++) { s[q] += P[i * 3 + q]; s[q + 3] += N[i * 3 + q]; } s[6]++; }
+  for (let i = 0; i < n; i++) { const o = SI[i * 4], fl = M[i * 4 + 2] > 0, c = fl ? .3 : o === 0 || o > 28 && o < 37 || o > 44 ? .185 : o > 6 && o < 12 && (o & 3) > 1 ? .12 : .104, k = o * 4096 * 4096 + (Math.round(P[i * 3] / c) + 64) * 65536 + (Math.round(P[i * 3 + 1] / c) + 64) * 256 + Math.round(P[i * 3 + 2] / c) + 64; let j = id.get(k); if (j === undefined) { id.set(k, j = rep.length); rep.push(i); best.push(-1); sum.push([0, 0, 0, 0, 0, 0, 0]); } const e = o === 0 ? P[i * 3 + 1] + 9 : o === 3 ? Math.hypot(P[i * 3], P[i * 3 + 1] - hc, P[i * 3 + 2]) : Math.hypot(P[i * 3] - bd[o].x, P[i * 3 + 2] - bd[o].z); if (e > best[j]) { best[j] = e; rep[j] = i; } mp[i] = j; const s = sum[j]; for (let q = 0; q < 3; q++) { s[q] += P[i * 3 + q]; s[q + 3] += N[i * 3 + q]; } s[6]++; }
   const I = g.index.array, seen = new Set(), ix = []; for (let i = 0; i < I.length; i += 3) { const a = mp[I[i]], b = mp[I[i + 1]], c = mp[I[i + 2]]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((x, y) => x - y), h = k[0] * 67108864 + k[1] * 8192 + k[2]; if (seen.has(h)) continue; seen.add(h); ix.push(a, b, c); }
   const R = rep.length, G = new THREE.BufferGeometry(), f = (nm, k, T, fn) => { const A = new T(R * k); for (let j = 0; j < R; j++) for (let q = 0; q < k; q++) A[j * k + q] = fn(j, rep[j], q); G.setAttribute(nm, new THREE.BufferAttribute(A, k)); }, F = Float32Array;
-  f('position', 3, F, (j, i, q) => sum[j][q] / sum[j][6]); f('normal', 3, F, (j, i, q) => sum[j][q + 3] / (Math.hypot(sum[j][3], sum[j][4], sum[j][5]) || 1)); f('color', 3, F, (j, i, q) => SI[i * 4] === 0 && U[i * 2] >= 0 && U[i * 2] < .157 ? (q ? q > 1 ? deck.b : deck.g : deck.r) : C[i * 3 + q]); f('uv', 2, F, (j, i, q) => M[i * 4 + 2] > 0 ? U[i * 2 + q] : -1); f('mt', 4, F, (j, i, q) => q === 2 ? Math.max(0, M[i * 4 + 2]) : M[i * 4 + q]); f('skinIndex', 4, Uint16Array, (j, i, q) => SI[i * 4 + q]); f('skinWeight', 4, F, (j, i, q) => SW[i * 4 + q]); G.setIndex(ix); G.boundingSphere = g.boundingSphere; return G;
+  f('position', 3, F, (j, i, q) => sum[j][q] / sum[j][6]); f('normal', 3, F, (j, i, q) => sum[j][q + 3] / (Math.hypot(sum[j][3], sum[j][4], sum[j][5]) || 1)); f('color', 3, F, (j, i, q) => SI[i * 4] === 0 && U[i * 2] >= 0 && U[i * 2] < .157 ? (q ? q > 1 ? deck.b : deck.g : deck.r) : C[i * 3 + q]); f('uv', 2, F, (j, i, q) => M[i * 4 + 2] > 0 ? U[i * 2 + q] : -1); f('mt', 4, F, (j, i, q) => q === 2 ? M[i * 4 + 2] < -.5 ? 0 : M[i * 4 + 2] : M[i * 4 + q]); f('skinIndex', 4, Uint16Array, (j, i, q) => SI[i * 4 + q]); f('skinWeight', 4, F, (j, i, q) => SW[i * 4 + q]); G.setIndex(ix); G.boundingSphere = g.boundingSphere; return G;
 }
 
 /* ---------- materiali ---------- */
 const rT = { value: 0 };
 function riderMats(tex) {
-  const uF = { value: new THREE.Vector2() }, uni = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]); uni.map = { value: tex }; uni.uF = uF; uni.uT = rT; uni.uH = { value: 0 };
+  const uF = { value: new THREE.Vector2() }, uni = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]); uni.map = { value: tex }; uni.uF = uF; uni.uT = rT; uni.uH = { value: 0 }; uni.uL = { value: new THREE.Vector4(1, 1, 1, 0) };
   const vs = (out) => `#include <common>
 #include <skinning_pars_vertex>
 #include <fog_pars_vertex>
@@ -233,7 +233,7 @@ ${out ? 'float px=.0046*min(1.,.25+7./max(1.,-mvPosition.z));vec2 e=vN.xy/max(.3
   const fs = `#include <common>
 #include <lights_pars_begin>
 #include <fog_pars_fragment>
-uniform sampler2D map;uniform float uT,uH;varying vec3 vN,vP,vC;varying vec2 vU;varying vec4 vM;
+uniform sampler2D map;uniform float uT,uH;uniform vec4 uL;varying vec3 vN,vP,vC;varying vec2 vU;varying vec4 vM;
 void main(){vec3 c=vC;
 if(vM.z>.01){float v=1.-vU.y,a=vU.x*6.2832,n=.5+.25*sin(a*3.+uT*31.+v*7.)+.25*sin(a*2.-uT*47.+v*13.);if(v>.42+.6*n)discard;gl_FragColor=vec4(mix(vec3(1.),mix(c*1.35,c*c*.9,v*v),smoothstep(.0,.35,v+(1.-vM.z)*.4)),1.);
 #include <colorspace_fragment>
@@ -252,7 +252,7 @@ vec3 sat=c*c/max(.04,max(c.r,max(c.g,c.b))),sh=mix(c,sat,.45)*mix(vec3(.5,.46,.7
 vec3 o=mix(sh*mix(.68,1.,b),c*mix(vec3(1.),lc,.55)*1.08,a);
 float up=smoothstep(-.2,.6,N.y+N.x*.0),rw=fwidth(nv)+.01,rim=smoothstep(.36+rw,.36-rw,nv)*up;o+=mix(hc,vec3(1.),.45)*rim*(.2+.25*a)*(.35+c);
 if(vM.y>.01){vec3 h=normalize(L+V);float s=dot(N,h),sw=fwidth(s)+.002,t=mix(.9,.965,vM.y);o+=smoothstep(t-sw,t+sw,s)*vM.y*.75;float ry=reflect(-V,N).y,yw=fwidth(ry)+.01;o+=(smoothstep(.3-yw,.3+yw,ry)-smoothstep(.52-yw,.52+yw,ry))*vM.y*vM.y*.28;}
-o=mix(o,c*1.25+.06,min(1.,vM.x));o=mix(o,vec3(1.,.9,.85),uH);
+o=mix(o,c*1.25+.06,min(1.,vM.x));if(vM.z<-.1&&vM.z>-.4){float k=.72+.28*sin(uT*9.+vP.x*5.+vP.y*4.);o=mix(o,mix(uL.rgb,vec3(1.),max(0.,k-.75)*1.6)*(.85+.5*k),min(1.,uL.w));}else if(uL.w>1.){float q=smoothstep(.62,.1,nv);o=mix(o,uL.rgb*(1.05+.25*sin(uT*7.+vP.y*6.)),q*(uL.w-1.)*.85);}o=mix(o,vec3(1.,.9,.85),uH);
 gl_FragColor=vec4(o,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -261,7 +261,7 @@ gl_FragColor=vec4(o,1.);
   const mat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: vs(false), fragmentShader: fs, lights: true, fog: true, vertexColors: true, side: THREE.DoubleSide });
   const uo = THREE.UniformsUtils.clone(THREE.UniformsLib.fog); uo.uF = uF;
   const omat = new THREE.ShaderMaterial({ uniforms: uo, vertexShader: vs(true), fragmentShader: '#include <common>\n#include <fog_pars_fragment>\nvarying vec3 vN,vP,vC;varying vec2 vU;varying vec4 vM;void main(){gl_FragColor=vec4(vC*vC*.16+vec3(.012,.01,.03),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <fog_fragment>\n}', fog: true, vertexColors: true, side: THREE.BackSide });
-  return { mat, omat, uF, uH: uni.uH };
+  return { mat, omat, uF, uH: uni.uH, uL: uni.uL };
 }
 
 /* ---------- canali di posa ----------
@@ -291,11 +291,22 @@ const TRK = {
   handplant: keys([0, wind], [.28, { hy: .55, cp: -.05, cr: -.25, FG: 1, Ff: .27, Fy: .03, Fa: .28, cF: 1, Rf: .02, Ry: 1.2, Ra: -.12, cR: -.3, kp: -.5, bw: .2 }], [.68, { hy: .5, cp: -.1, cr: -.3, FG: 1, Ff: .27, Fy: .03, Fa: .28, cF: 1, Rf: .02, Ry: 1.22, Ra: -.12, cR: -.3, kp: -.5, bw: .45, br: .2 }], [.88, open], [1, {}]),
   mctwist: keys([0, X(wind, { cw: 1.4 })], [.22, { hy: .42, cp: 1.0, hp: .6, FG: 1, Ff: .27, Fy: .03, Fa: .2, cF: 1, Rf: -.3, Ry: .8, Ra: -.4, kw: -.5 }], [.7, { hy: .4, cp: 1.1, hp: .6, FG: 1, Ff: .27, Fy: .03, Fa: .2, cF: 1, Rf: -.35, Ry: .9, Ra: -.3, kw: -.5, br: .3 }], [.88, open], [1, {}])
 };
+const NEWT = {
+  onefoot: keys([0, wind], [.24, { hy: .56, ha: .12, hf: -.05, cp: .7, bp: .3, by: .12, qD: 1, qf: -.62, qy: .42, qa: -.62, FG: 1, Ff: -.2, Fy: .03, Fa: .6, cF: 1, Rf: .5, Ry: .95, Ra: -.4, cR: -.3 }], [.72, { hy: .58, ha: .14, hf: -.05, cp: .75, bp: .38, by: .16, qD: 1, qf: -.74, qy: .52, qa: -.7, FG: 1, Ff: -.2, Fy: .03, Fa: .6, cF: 1, Rf: .5, Ry: 1.0, Ra: -.4, cR: -.3 }], [.88, open], [1, {}]),
+  nosemanual: keys([0, wind], [.22, { hy: .52, ha: .34, bp: -.62, by: .18, cp: .2, hp: .1, qD: 1, qf: .1, qy: .55, qa: -.75, Ff: -.68, Fy: .5, Fa: .1, Rf: .7, Ry: .5, Ra: .05 }], [.74, { hy: .55, ha: .36, bp: -.7, by: .2, cp: .12, hp: .1, qD: 1, qf: .1, qy: .62, qa: -.8, Ff: -.7, Fy: .56, Fa: .1, Rf: .72, Ry: .44, Ra: .05 }], [.9, open], [1, {}]),
+  darkslide: keys([0, wind], [.2, { hy: .92, cp: .4, pD: 1, pf: .1, py: .5, pa: .1, qD: 1, qf: -.05, qy: .5, qa: -.05, Ff: -.66, Fy: .6, Fa: .2, Rf: .66, Ry: .6, Ra: -.2 }], [.36, { hy: .46, cp: .55, cr: .2, bw: 1.45, pD: 1, py: .06, pa: -.36, pf: .36, qD: 1, qy: .06, qa: .4, qf: -.36, Ff: -.7, Fy: .3, Fa: .1, Rf: .5, Ry: .95, Ra: -.2 }], [.7, { hy: .42, cp: .6, cr: .25, bw: 1.5, pD: 1, py: .06, pa: -.36, pf: .36, qD: 1, qy: .06, qa: .4, qf: -.36, Ff: -.7, Fy: .26, Fa: .1, Rf: .5, Ry: 1.0, Ra: -.2 }], [.84, { hy: .9, cp: .3, pD: 1, py: .45, qD: 1, qy: .45, Ff: -.66, Fy: .6, Fa: .2, Rf: .66, Ry: .6, Ra: -.2 }], [1, { hy: .46 }]),
+  nocomply: keys([0, { hy: .42, cp: .8, cw: 1.1, Ff: -.4, Fy: .1, Fa: .3, Rf: .4, Ry: .1, Ra: -.4 }], [.2, { hy: .74, hf: .1, ha: .2, cp: .2, by: .26, pD: 1, pf: .62, py: -.12, pa: -.02, qD: 1, qf: .02, qy: .62, qa: .1, kp: .5, Ff: -.55, Fy: .3, Fa: .5, Rf: .45, Ry: 1.05, Ra: -.2 }], [.68, { hy: .78, hf: .12, ha: .2, cp: .25, by: .3, pD: 1, pf: .7, py: -.18, pa: -.02, qD: 1, qf: .02, qy: .72, qa: .12, kp: .6, Ff: -.6, Fy: .3, Fa: .5, Rf: .45, Ry: 1.1, Ra: -.2 }], [.86, { hy: .66, cp: .5, kp: .5, Ff: -.6, Fy: .4, Fa: .3, Rf: .6, Ry: .4, Ra: -.3 }], [1, { hy: .46 }]),
+  impossible: keys([0, X(wind, { ha: -.1 })], [.18, { hy: .92, ha: .1, cp: .3, pD: 1, pf: .02, py: .52, pa: .0, qD: 1, qf: .5, qy: .4, qa: -.75, kp: .6, Ff: -.68, Fy: .62, Fa: .2, Rf: .6, Ry: .8, Ra: -.3 }], [.7, { hy: .95, ha: .1, cp: .4, pD: 1, pf: .02, py: .54, pa: .0, qD: 1, qf: .55, qy: .46, qa: -.75, kp: .8, Ff: -.7, Fy: .72, Fa: .2, Rf: .6, Ry: .9, Ra: -.3 }], [.86, open], [1, { hy: .46 }]),
+  christair: keys([0, wind], [.22, { hy: 1.12, hp: 0, hw: .1, cp: -.12, cw: .0, kp: -.35, kw: 0, bf: .6, by: 1.28, bp: 0, br: 0, ba: 0, pD: 1, pf: .06, py: .36, pa: -.02, qD: 1, qf: -.06, qy: .34, qa: -.06, Ff: -.72, Fy: .44, Fa: .02, cF: -.4, Rf: .72, Ry: .44, Ra: .02, cR: .6, bw: 0 }], [.72, { hy: 1.16, hp: 0, hw: .05, cp: -.2, cw: .0, kp: -.45, kw: 0, bf: .6, by: 1.32, bp: 0, br: 0, ba: 0, pD: 1, pf: .06, py: .38, pa: -.02, qD: 1, qf: -.06, qy: .36, qa: -.06, Ff: -.72, Fy: .5, Fa: .02, cF: -.4, Rf: .72, Ry: .5, Ra: .02, cR: .6, bw: 0 }], [.88, open], [1, { hy: .46 }]),
+  cutback: keys([0, { hy: .3, cp: .8, Ff: -.4, Fy: .1, Fa: .4, Rf: .7, Ry: -.3, Ra: 0 }], [.3, { hy: .3, hf: -.16, cp: .1, cw: 1.7, kw: 1.6, Ff: -.1, Fy: .8, Fa: .7, Rf: .1, Ry: .1, Ra: -.75, bp: .22, cR: -.4 }], [.68, { hy: .34, hf: .18, cp: .7, cw: -.2, kw: -.6, Ff: -.75, Fy: .55, Fa: .1, Rf: .78, Ry: -.25, Ra: .1, bp: -.05, cR: -.5 }], [1, {}]),
+  aerial: keys([0, X(wind, { cw: 1.4 })], [.22, X(indy, { hy: .38, br: .3, by: .14, Ff: -.5, Fy: .95, Fa: .3 })], [.72, X(indy, { hy: .38, br: .45, by: .18, Ff: -.5, Fy: 1.05, Fa: .3 })], [.88, open], [1, {}]),
+  floater: keys([0, { hy: .32, cp: .8 }], [.24, { hy: .72, ha: -.12, cp: .05, bw: 1.25, bp: .1, Ff: -.62, Fy: .86, Fa: .2, Rf: .62, Ry: .86, Ra: -.1, cF: -.4, cR: -.4 }], [.72, { hy: .68, ha: -.1, cp: .1, cr: .15, bw: 1.4, bp: .06, Ff: -.66, Fy: .8, Fa: .2, Rf: .66, Ry: .92, Ra: -.1, cF: -.4, cR: -.4 }], [.86, { hy: .32, cp: .9, Ff: -.5, Fy: .1, Fa: .4, Rf: .5, Ry: .1, Ra: -.4 }], [1, {}]) }; Object.assign(TRK, NEWT);
 const GRD = {
   '50-50': keys([0, { hy: .56, cp: .4, Ff: .05, Fy: .5, Fa: .64, Rf: .05, Ry: .55, Ra: -.64 }]),
   nosegrind: keys([0, { hy: .54, ha: .24, bp: -.34, by: .1, cp: .45, cr: .15, hr: .2, Ff: .3, Fy: .22, Fa: .5, Rf: -.15, Ry: .85, Ra: -.6 }]),
   boardslide: keys([0, { hy: .5, hf: -.12, bw: 1.45, hw: .2, cw: -.35, cp: .4, kw: 0, Ff: .3, Fy: .42, Fa: .6, Rf: -.3, Ry: .6, Ra: -.5 }]),
-  tailslide: keys([0, { hy: .5, ha: -.2, bw: 1.0, bp: .3, by: .08, hw: .5, cw: 0, cp: .5, cr: -.2, Ff: .1, Fy: .66, Fa: .66, Rf: -.2, Ry: .3, Ra: -.6 }]) };
+  tailslide: keys([0, { hy: .5, ha: -.2, bw: 1.0, bp: .3, by: .08, hw: .5, cw: 0, cp: .5, cr: -.2, Ff: .1, Fy: .66, Fa: .66, Rf: -.2, Ry: .3, Ra: -.6 }]),
+  darkslide: { t: [0], c: NEWT.darkslide.c, v: [NEWT.darkslide.v[3]], w: [NEWT.darkslide.w[3]] }, nosemanual: { t: [0], c: NEWT.nosemanual.c, v: [NEWT.nosemanual.v[2]], w: [NEWT.nosemanual.w[2]] } };
 /* impennate leggibili: presa di velocità, colpi, oggetti, volo, surf, sguardo indietro, emote */
 const pz = o => keys([0, o]);
 const DRV = {
@@ -315,6 +326,9 @@ const GEST = {
 const USE = { throw: 'throw', drop: 'drop', self: 'self', blast: 'blast', impulso: 'throw', dischi: 'throw', scudo: 'self', turbo3: 'self', calamita: 'self', tamburo: 'blast', fumo: 'drop', nuvola: 'self', stella: 'self' };
 const GLIDE = pz({ hy: .58, hf: 0, hp: .75, hw: .3, hr: 0, cp: 1.0, cw: .04, cr: 0, kp: .12, Ff: -.74, Fy: .34, Fa: .3, Rf: .74, Ry: .34, Ra: .3, cF: .8, cR: .8 });
 const SURF = pz({ hy: .44, hf: -.12, hp: .35, cp: .42, cw: .75, kp: 0, Ff: -.46, Fy: .3, Fa: .5, Rf: .52, Ry: .7, Ra: -.36, cF: -.2, cR: -.2 });
+/* take-off: mani sulla tavola mentre si trasforma, balzo in piedi */
+const POPUP = keys([0, { hy: .5, cp: .8 }], [.28, { hy: .2, ha: -.1, hp: 1.0, cp: 1.25, kp: -.5, FG: 1, Ff: -.2, Fy: .02, Fa: .42, RG: 1, Rf: .2, Ry: .02, Ra: .3 }], [.5, { hy: .22, ha: -.06, hp: .9, cp: 1.1, kp: -.4, FG: 1, Ff: -.2, Fy: .02, Fa: .42, RG: 1, Rf: .2, Ry: .02, Ra: .3 }], [.76, { hy: .6, cp: .3, Ff: -.5, Fy: .62, Fa: .45, Rf: .55, Ry: .8, Ra: -.35 }], [1, {}]);
+const LIQ = { acqua: [.45, 1, .95, 0], magma: [1, .36, .06, 1], birra: [1, .78, .2, 0], soda: [1, .4, .75, 0], melma: [.6, 1, .2, 0], cioccolata: [1, .75, .5, 0], latte: [1, 1, 1, 0], mercurio: [.85, .92, 1, 0], neon: [.85, .3, 1, 0] };
 const BACK = pz({ hy: .5, hp: .3, cp: .42, cw: 2.0, kw: 2.95, kp: -.05, kr: 0, Ff: .3, Fy: .24, Fa: .3, Rf: -.1, Ry: .3, Ra: -.62 });
 const STAND = { hy: .78, hw: .75, cw: .6, cp: .02, kp: 0 }, EM = {
   wave: [.9, keys([0, X_({ Ff: -.02, Fy: .8, Fa: .78, cF: -.4, Rf: .1, Ry: .03, Ra: -.34, cR: .5, cr: -.12, kr: .1 })], [.5, X_({ Ff: -.02, Fy: .98, Fa: .46, cF: -.4, Rf: .1, Ry: .03, Ra: -.34, cR: .5, cr: -.02, kr: -.08 })], [1, X_({ Ff: -.02, Fy: .8, Fa: .78, cF: -.4, Rf: .1, Ry: .03, Ra: -.34, cR: .5, cr: -.12, kr: .1 })])],
@@ -360,19 +374,24 @@ const outBack = x => { x = clamp(x, 0, 1) - 1; return 1 + 2.6 * x * x * x + 1.6 
 /* ---------- posa ---------- */
 const _p = Array.from({ length: 10 }, () => new V3()), _q = Array.from({ length: 6 }, () => new THREE.Quaternion()), _eu = new THREE.Euler(0, 0, 0, 'YXZ'), TG = new Float32Array(NC), _bx = new V3(), _by = new V3(), _bz = new V3(), _jn = new V3(), _ax = new V3(), _w0 = new V3(), _w1 = new V3(), _w2 = new V3(), _wq = new THREE.Quaternion(), _wr = new THREE.Quaternion(), _iq = new THREE.Quaternion();
 const RGEO = new Map(); // geometrie e texture condivise per av+bd, con conteggio; si tengono le ultime 14 non in uso
-const freeOld = () => { let n = 0; for (const K of RGEO.values()) if (!K.refs) n++; for (const [k, K] of RGEO) { if (n <= 14) break; if (!K.refs) { K.geo.dispose(); K.lod && K.lod.dispose(); K.tex.dispose(); RGEO.delete(k); n--; } } };
+const freeOld = () => { let n = 0; for (const K of RGEO.values()) if (!K.refs) n++; for (const [k, K] of RGEO) { if (n <= 14) break; if (!K.refs) { K.geo.dispose(); K.va.forEach(q => q.dispose()); K.lv && K.lv.forEach(q => q.dispose()); K.tex.dispose(); RGEO.delete(k); n--; } } };
+/* tre indici sugli stessi vertici: a terra (senza ali né guscio), in volo (con le ali), sull'acqua (col guscio): si disegna solo ciò che si vede */
+function variants(g) {
+  const I = g.index.array, S = g.attributes.skinIndex.array, W = [], H = [], N = []; for (let i = 0; i < I.length; i += 3) { const o = S[I[i] * 4]; (o > 28 && o < 35 ? W : o === 35 || o === 36 || o > 44 ? H : N).push(I[i], I[i + 1], I[i + 2]); }
+  return [[], W, H, W.concat(H)].map(x => { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(N.concat(x)); q.boundingSphere = g.boundingSphere; return q; });
+}
 class RiderMesh {
   constructor(d) {
     const def = d.st && d.glow !== undefined && d.av && BOARDS.valid(d.bd) ? d : riderDef(d), av = AVATAR.valid(def.av), key = av + '|' + def.bd, a = AVATAR.decode(av); let K = RGEO.get(key);
-    if (!K) { const c = AVATAR.colors(a, BOARDS.by(def.bd).c[3]); RGEO.set(key, K = { geo: riderGeo(a, c, def.bd), tex: riderAtlas(a, c, def.bd), lod: null, refs: 0 }); } else { RGEO.delete(key); RGEO.set(key, K); } K.refs++; freeOld();
+    if (!K) { const c = AVATAR.colors(a, BOARDS.by(def.bd).c[3]); RGEO.set(key, K = { geo: riderGeo(a, c, def.bd), tex: riderAtlas(a, c, def.bd), lv: null, refs: 0 }); K.va = variants(K.geo); } else { RGEO.delete(key); RGEO.set(key, K); } K.refs++; freeOld();
     const M = riderMats(K.tex), U = K.geo.userData; this.K = K; this.d = def; this.q = U.q; this.bd = U.bind; this.CH = U.CH; this.wd = BOARD_KIT.BIND[def.bd]; this.off = false; this.far = 0; let hs = 0; for (const ch of av) hs = hs * 31 + ch.charCodeAt(0) >>> 0; this.sty = STY.includes(def.id) ? def.id : STY[hs % 8];
-    this.root = new THREE.Group(); this.root.matrixAutoUpdate = false; this.tilt = new THREE.Group(); this.rig = new THREE.Group(); this.root.add(this.tilt); this.tilt.add(this.rig); this.mat = M.mat; this.omat = M.omat; this.uF = M.uF.value; this.uH = M.uH;
+    this.root = new THREE.Group(); this.root.matrixAutoUpdate = false; this.tilt = new THREE.Group(); this.rig = new THREE.Group(); this.root.add(this.tilt); this.tilt.add(this.rig); this.mat = M.mat; this.omat = M.omat; this.uF = M.uF.value; this.uH = M.uH; this.uL = M.uL.value;
     const bones = Array.from({ length: BN }, () => new THREE.Bone()), sk = this.sk = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); sk.update = function () { if (this.boneTexture !== null) this.boneTexture.needsUpdate = true; };
-    this.mesh = new THREE.SkinnedMesh(K.geo, this.mat); this.out = new THREE.SkinnedMesh(K.geo, this.omat); for (const o of [this.mesh, this.out]) { o.bindMode = 'detached'; o.bind(sk, new THREE.Matrix4()); o.frustumCulled = false; this.rig.add(o); }
-    this.x = new Float32Array(NC); this.vx = new Float32Array(NC); this.t = (hs % 900) / 100; this.ch = new Float32Array(17 * 3); this.cv = new Float32Array(17 * 3); this.pp = new V3(); this.first = true; this.s = { L: 0, dr: 0, bo: 0, sp: 0, air: 0, wl: 0, hitT: 9, hk: 'spin', push: 9, blink: 2, lvy: 0, wasAir: false, wasHit: false, wasIdle: false, pit: 0, hr: 0, wg: 0, wa: 0, bk: 0, use: 0, ui: null, em: '', et: 0, land: 9 };
+    this.mesh = new THREE.SkinnedMesh(K.va[0], this.mat); this.out = new THREE.SkinnedMesh(K.va[0], this.omat); this.vr = 0; for (const o of [this.mesh, this.out]) { o.bindMode = 'detached'; o.bind(sk, new THREE.Matrix4()); o.frustumCulled = false; this.rig.add(o); }
+    this.x = new Float32Array(NC); this.vx = new Float32Array(NC); this.t = (hs % 900) / 100; this.ch = new Float32Array(17 * 3); this.cv = new Float32Array(17 * 3); this.pp = new V3(); this.first = true; this.s = { L: 0, dr: 0, bo: 0, sp: 0, air: 0, wl: 0, hitT: 9, hk: 'spin', push: 9, blink: 2, lvy: 0, wasAir: false, wasHit: false, wasIdle: false, pit: 0, hr: 0, wg: 0, wa: 0, pop: 9, wvu: 0, bk: 0, use: 0, ui: null, em: '', et: 0, land: 9 };
   }
   /* 0 vicino (contorno e dettagli), 1 lontano (< 2500 triangoli, senza contorno) */
-  setLod(n) { n = n ? 1 : 0; if (n === this.far) return; this.far = n; if (n && !this.K.lod) this.K.lod = lodGeo(this.K.geo, BOARDS.by(this.d.bd)); this.mesh.geometry = n ? this.K.lod : this.K.geo; this.out.visible = !n; }
+  setLod(n) { n = n ? 1 : 0; if (n === this.far) return; this.far = n; if (n && !this.K.lv) this.K.lv = variants(lodGeo(this.K.geo, BOARDS.by(this.d.bd))); this.mesh.geometry = n ? this.K.lv[this.vr] : this.K.va[this.vr]; this.out.visible = !n; }
   /* scrive l'osso i: base (x,y,z), punto p, scala, meno il punto di riposo */
   wr(i, X, Y, Z, p, sx = 1, sy = 1, sz = 1) { const m = this.sk.boneMatrices, o = i * 16, b = this.bd[i], a0 = X.x * sx, a1 = X.y * sx, a2 = X.z * sx, b0 = Y.x * sy, b1 = Y.y * sy, b2 = Y.z * sy, c0 = Z.x * sz, c1 = Z.y * sz, c2 = Z.z * sz; m[o] = a0; m[o + 1] = a1; m[o + 2] = a2; m[o + 3] = 0; m[o + 4] = b0; m[o + 5] = b1; m[o + 6] = b2; m[o + 7] = 0; m[o + 8] = c0; m[o + 9] = c1; m[o + 10] = c2; m[o + 11] = 0; m[o + 12] = p.x - a0 * b.x - b0 * b.y - c0 * b.z; m[o + 13] = p.y - a1 * b.x - b1 * b.y - c1 * b.z; m[o + 14] = p.z - a2 * b.x - b2 * b.y - c2 * b.z; m[o + 15] = 1; }
   wq(i, q, p, sx, sy, sz) { this.wr(i, _bx.set(1, 0, 0).applyQuaternion(q), _by.set(0, 1, 0).applyQuaternion(q), _bz.set(0, 0, 1).applyQuaternion(q), p, sx, sy, sz); }
@@ -386,7 +405,7 @@ class RiderMesh {
     dt = Math.min(dt, .05); const s = this.s, x = this.x, v = this.vx, g = TG, q = this.q, menu = !!o.menu, idle = !!o.idle, m = menu ? -1 : q.m, H = q.H, sty = this.sty, t = this.t += dt, old = o.trick, TR = old && typeof old === 'object' ? old : old >= 0 && typeof old === 'number' ? { t: old, ax: 0, dir: 1 } : null; rT.value = performance.now() * .001 % 100;
     const tid = TR ? (TRK[TR.id] ? TR.id : TR.ax === 1 ? (TR.dir < 0 ? 'frontflip' : 'backflip') : TR.ax === 2 ? 'barrel' : 'spin360') : null, dir = TR ? TR.dir < 0 ? -1 : 1 : 1, tt = TR ? clamp(TR.t, 0, 1) : 0;
     s.L = damp(s.L, clamp(o.steer || 0, -1.2, 1.2), 9, dt); s.dr = damp(s.dr, o.drift || 0, 11, dt); s.bo = damp(s.bo, o.boost ? 1 : 0, o.boost ? 14 : 5, dt); s.sp = damp(s.sp, idle ? 0 : clamp((o.v === undefined ? 40 : o.v) / 70, 0, 1.3), 5, dt); s.air = damp(s.air, o.air ? 1 : 0, 10, dt); s.wl = damp(s.wl, o.wall || 0, 9, dt);
-    const go = (c, z, r) => c + clamp((z === true ? 1 : +z || 0) - c, -r * dt, r * dt); s.wg = go(s.wg, o.wing, 2.9); s.wa = go(s.wa, o.water === undefined ? o.mode === 'acqua' : o.water, 3.4); s.bk = damp(s.bk, o.back ? 1 : 0, 16, dt);
+    const go = (c, z, r) => c + clamp((z === true ? 1 : +z || 0) - c, -r * dt, r * dt); s.wg = go(s.wg, o.wing, 2.9); const sf = o.surf !== undefined ? o.surf : o.water !== undefined ? o.water : o.mode === 'acqua', w0 = s.wa; s.wa = go(s.wa, sf, 2.5); if (s.wa > w0 && w0 <= .02) s.pop = 0; s.pop += dt; { const Z = LIQ[o.liq] || LIQ.acqua; this.uL.set(Z[0], Z[1], Z[2], s.wa * (Z[3] ? 2 : 1)); } s.bk = damp(s.bk, o.back ? 1 : 0, 16, dt);
     if (o.hit && !s.wasHit) { s.hitT = 0; s.hk = { spin: 'spin', bounce: 'bounce', launch: 'launch', push: 'bounce', slow: 'shake', emp: 'shake' }[o.hitk] || (o.emp ? 'shake' : 'spin'); s.hr = s.hr > 0 ? -1 : 1; } s.hitT += dt; if (s.wasIdle && !idle && !o.air) s.push = 0; s.push += dt; const hitting = s.hitT < 1.05 && (o.hit || s.hitT < .5), hk = s.hk;
     const us = o.use; if (us && us !== s.ui && typeof us === 'object') { s.ui = us; s.uk = GEST[USE[us.id] || 'throw']; s.use = us.t || 0; } if (!us) s.ui = null; if (s.uk) { s.use += dt; if (s.use > s.uk[0]) s.uk = null; }
     const eo = o.emote, en = eo ? (z => ALIAS[z] || z)(typeof eo === 'string' ? eo : eo.id) : o.lose || o.win < 0 ? 'lose' : ''; if (en !== s.em) { s.em = en; s.et = 0; } s.et += dt; const E = EM[en], win = o.win > 0 && !E;
@@ -399,7 +418,11 @@ class RiderMesh {
     g[I.Ff] = -.32 - S * .22; g[I.Fy] = .26 + S * .2 + s.air * .3 - c * .06; g[I.Fa] = .42; g[I.Rf] = .44 - S * .24; g[I.Ry] = .32 - S * .2 + s.air * .34; g[I.Ra] = -.42; // braccia aperte di lato: da dietro si legge la sagoma
     if (idle) { g[I.Ff] = -.1; g[I.Rf] = .34; } g[I.cF] = .35; g[I.cR] = .35;
     if (bo > .01) { const w = bo * (1 - s.air * .5); g[I.Ff] = lerp(g[I.Ff], -.4, w); g[I.Fy] = lerp(g[I.Fy], .22, w); g[I.Fa] = lerp(g[I.Fa], -.25, w); g[I.Rf] = lerp(g[I.Rf], .42, w); g[I.Ry] = lerp(g[I.Ry], .34, w); g[I.Ra] = lerp(g[I.Ra], -.62, w); g[I.cR] = lerp(.35, 1, w); }
-    if (s.wa > .01 && !o.air) { applyKeys(SURF, 0, g, s.wa * (1 - ad * .7)); const w = s.wa, y = Math.sin(t * 1.9); g[I.cr] += y * .1 * w; g[I.ha] += y * .03 * w; g[I.hy] += Math.sin(t * 2.7) * .03 * w; g[I.Ff] -= S * .3 * w; g[I.Rf] -= S * .4 * w; g[I.hf] += S * .08 * w; }
+    /* surf: ginocchia e braccia larghe; in curva bottom turn con la mano interna che riga l'onda; sulla cresta take-off */
+    if (s.wa > .01 && !o.air) { applyKeys(SURF, 0, g, s.wa); const w = s.wa * (1 - ad), y = Math.sin(t * 1.9), P = (n, z, k) => { g[n] = lerp(g[n], z, k); }, bt = sst(.25, .95, Math.abs(L)) * w, sd = S > 0 ? 1 : -1; g[I.cr] += y * .12 * w; g[I.ha] += y * .05 * w; g[I.hy] += Math.sin(t * 2.7) * .035 * w; g[I.Fy] += y * .07 * w; g[I.Ry] -= y * .07 * w;
+      if (bt > .01) { P(I.hy, .27, bt); P(I.hf, sd * .2, bt); P(I.hp, sd > 0 ? .7 : .15, bt); P(I.cp, sd > 0 ? .7 : .1, bt); P(I.kr, -L * .3, bt); if (sd > 0) { P(I.Rf, .8, bt); P(I.Ry, -.42 + y * .04, bt); P(I.Ra, -.05, bt); P(I.cR, -.5, bt); P(I.Ff, -.3, bt); P(I.Fy, .62, bt); P(I.Fa, .62, bt); } else { P(I.cw, .4, bt); P(I.Ff, -.8, bt); P(I.Fy, -.42 + y * .04, bt); P(I.Fa, .16, bt); P(I.cF, -.5, bt); P(I.Rf, .5, bt); P(I.Ry, .74, bt); P(I.Ra, -.4, bt); } }
+      const up = sst(.06, .22, o.pit || 0) * w; if (up > .01) { P(I.hy, .36, up); P(I.ha, .16, up); P(I.cp, .95, up); P(I.Fy, .5, up); P(I.Fa, .7, up); P(I.Ry, .9, up); P(I.bp, .1, up); }
+      if (s.pop < .62) applyKeys(POPUP, s.pop / .62, g, .9); }
     /* derapata: seduto sull'interno, mano interna a sfiorare terra, braccio esterno alto dietro, sguardo in uscita */
     if (ad > .02 && !TR && !o.air) { const w = Math.min(1, ad * 1.15), sd = DS > 0 ? 1 : -1, P = (n, z) => { g[n] = lerp(g[n], z, w); }; P(I.hy, .3); P(I.hf, sd * .2); P(I.ha, -.08); P(I.hp, sd > 0 ? .15 : .75); P(I.cp, sd > 0 ? .55 : .3); P(I.cr, -.12); if (sd > 0) { P(I.Rf, .78); P(I.Ry, -.5); P(I.Ra, -.16); P(I.cR, -.5); P(I.Ff, -.42); P(I.Fy, .86); P(I.Fa, .42); P(I.cF, -.3); } else { P(I.cw, .5); P(I.Ff, -.78); P(I.Fy, -.5); P(I.Fa, .16); P(I.cF, -.5); P(I.Rf, .46); P(I.Ry, .88); P(I.Ra, -.3); P(I.cR, -.3); } P(I.kr, -dr * .28); g[I.bw] += DS * m * -.0; }
     if (s.air > .05 && !TR && o.air) { const f = clamp((o.vy || 0) * .05, -1, 1); g[I.hy] += f * .06 + .02; g[I.Fy] -= f * .2; g[I.Ry] -= f * .2; g[I.kp] -= f * .1; g[I.bp] = f * .1; }
@@ -413,7 +436,7 @@ class RiderMesh {
     /* ---- molle ---- */
     const fast = TR || hitting || s.uk || E || s.bk > .1 ? 1.9 : 1; for (let i = 0; i < NC; i++) { if (this.first) { x[i] = g[i]; v[i] = 0; continue; } const w = OM[i] * (i === I.sq ? 1 : fast), z = ZE[i], f = 1 + 2 * dt * z * w, oo = w * w, h = 1 / (f + dt * dt * oo), nx = (f * x[i] + dt * v[i] + dt * dt * oo * g[i]) * h; v[i] = (v[i] + dt * oo * (g[i] - x[i])) * h; x[i] = nx; }
     /* ---- rotazione di tutto il corpo ---- */
-    const R = this.rig, Q = R.quaternion.identity(), q1 = _q[0], cy = .72 * H, e = spinE(tt), PI2 = Math.PI * 2; let flipR = 0, flipY = 0;
+    const R = this.rig, Q = R.quaternion.identity(), q1 = _q[0], cy = .72 * H, e = spinE(tt), PI2 = Math.PI * 2; let flipR = 0, flipY = 0, flipP = 0; if (o.grind && o.grind.id === 'darkslide') flipR = Math.PI;
     if (TR) {
       const w = -.2 * Math.sin(Math.PI * clamp(tt / .16, 0, 1)); // anticipo: un filo al contrario
       const y = a => q1.setFromAxisAngle(_ax.set(0, 1, 0), a), xr = a => q1.setFromAxisAngle(_ax.set(1, 0, 0), a);
@@ -426,6 +449,12 @@ class RiderMesh {
       else if (tid === 'method') { const h = sst(0, .28, tt) * sst(1, .74, tt); Q.multiply(y(-m * h * .7)); Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), m * h * -.55)); }
       else if (tid === 'indy') { const h = sst(0, .28, tt) * sst(1, .74, tt); Q.multiply(xr(h * .5)); Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), m * h * .5)); }
       else if (tid === 'superman') Q.multiply(xr(Math.sin(Math.PI * tt) * .12));
+      else if (tid === 'cutback') { const h = Math.sin(PI2 * clamp(tt * 1.05, 0, 1)); Q.multiply(y(dir * h * 1.15)); Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), dir * h * .75)); }
+      else if (tid === 'aerial') { Q.setFromAxisAngle(_ax.set(.25, dir, dir * .3).normalize(), dir * dir * (e * PI2 + w)); }
+      else if (tid === 'floater') Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), dir * -.22 * Math.sin(Math.PI * tt)));
+      else if (tid === 'christair') Q.multiply(xr(sst(0, .3, tt) * sst(1, .76, tt) * .12));
+      else if (tid === 'onefoot') { const h = sst(0, .28, tt) * sst(1, .74, tt); Q.multiply(y(dir * h * .75)); Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), dir * -.3 * h)); }
+      if (tid === 'darkslide') flipR = Math.PI * (sst(.06, .3, tt) + sst(.7, .92, tt)); if (tid === 'nocomply') flipY = -m * PI2 * sst(.12, .8, tt); if (tid === 'impossible') flipP = -PI2 * sst(.12, .78, tt); if (tid === 'christair') flipP = Math.PI * .5 * sst(.02, .22, tt) * sst(.98, .8, tt);
       if (tid === 'kickflip') flipR = -m * PI2 * sst(.1, .76, tt); if (tid === 'shuvit') flipY = dir * PI2 * sst(.1, .78, tt);
     }
     let hop = 0; if (hitting) { const h = clamp(s.hitT / 1.0, 0, 1), k = 1 - (1 - h) ** 2.4, P = Math.sin(Math.PI * clamp(s.hitT / .8, 0, 1));
@@ -434,14 +463,15 @@ class RiderMesh {
       else if (hk === 'launch') { Q.multiply(q1.setFromAxisAngle(_ax.set(1, 0, s.hr * .45).normalize(), sst(.05, .85, h) * PI2)); hop = P * .9; }
       else R.position.x = 0; }
     if (ad > .01) Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), -dr * .2)); if (menu) Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), Math.sin(t * .95) * .025));
-    if (s.wa > .01 && !TR) Q.multiply(q1.setFromAxisAngle(_ax.set(1, 0, .4).normalize(), Math.sin(t * 2.7) * .05 * s.wa));
+    if (s.wa > .01 && !TR) Q.multiply(q1.setFromAxisAngle(_ax.set(1, 0, .4).normalize(), Math.sin(t * 2.7) * .06 * s.wa)); if (s.wa > .01 && !TR && !o.air) Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), -L * .2 * s.wa));
     if (win && sty === 'nova' || en === 'dance') Q.multiply(q1.setFromAxisAngle(_ax.set(0, 1, 0), sst(.62, .98, (en ? s.et / 6.4 : t / 3.6) % 1) * PI2));
     R.position.set(0, cy, 0).sub(_p[0].set(0, cy, 0).applyQuaternion(Q)); R.position.y += hop; if (hitting && hk === 'shake') R.position.x += Math.sin(t * 75) * .035 * (1 - s.hitT); if (win && sty === 'lira') R.position.y += Math.max(0, Math.sin((t / .7 % 1) * Math.PI)) * .25;
     const sq = clamp(x[I.sq] + (o.air ? clamp((o.vy || 0) * .003, -.05, .06) : 0) + bo * -.02 - (hitting && hk === 'bounce' ? Math.max(0, .3 - s.hitT * 2) : 0), -.3, .18); R.scale.set(1 - sq * .5, 1 + sq, 1 - sq * .5 + bo * .05);
     /* ---- tavola ---- */
-    const bp = _p[1].set(-m * x[I.bf], x[I.by] + rum + (tid === 'kickflip' || tid === 'shuvit' ? Math.sin(Math.PI * sst(.08, .78, tt)) * .16 : 0), -x[I.ba]), bq = _q[1].setFromEuler(_eu.set(x[I.bp], m * x[I.bw] + flipY, -m * x[I.br] + flipR + (idle ? Math.sin(t * 1.3) * .02 : 0))); this.wq(0, bq, bp);
+    const bp = _p[1].set(-m * x[I.bf], x[I.by] + rum + (tid === 'kickflip' || tid === 'shuvit' ? Math.sin(Math.PI * sst(.08, .78, tt)) * .16 : 0), -x[I.ba]), bq = _q[1].setFromEuler(_eu.set(x[I.bp] + flipP, m * x[I.bw] + flipY, -m * x[I.br] + flipR + (idle ? Math.sin(t * 1.3) * .02 : 0))); if (tid === 'impossible' && flipP) { const F = _p[2].set(0, .42, -.36), h = sst(.1, .2, tt) * sst(.92, .8, tt); bp.lerp(_p[3].set(0, -.02, .02).applyQuaternion(bq).multiplyScalar(-1).add(F).sub(_p[4].set(0, 0, -.36).applyQuaternion(bq)), h); } this.board(bq, bp);
     const fl = idle ? .26 : .34 + sp * .3 + bo * .95; for (let k = 0; k < 2; k++) { const n = Math.sin(t * 53 + k * 2) * .06 + Math.sin(t * 31 + k) * .06, w = 1 + bo * .45 + n; const p = _p[2].copy(this.bd[bF + k]).applyQuaternion(bq).add(bp); this.wq(bF + k, bq, p, w, w, Math.max(.05, fl * (1 + n * 1.4))); }
-    this.wings(bq, bp, L * sp, clamp((o.vy || 0) * .02, -.25, .25), t); this.gear(bq, bp);
+    const vr = (s.wg > 0 ? 1 : 0) + (s.wa > 0 ? 2 : 0); if (vr !== this.vr) { this.vr = vr; this.out.geometry = this.K.va[vr]; this.mesh.geometry = (this.far ? this.K.lv : this.K.va)[vr]; }
+    this.wings(bq, bp, L * sp, clamp((o.vy || 0) * .02, -.25, .25), t); 
     /* ---- bacino, petto, testa ---- */
     const hip = _p[3].set(-m * x[I.hf], DECK + x[I.hy] * H * (.3 + .7 * q.lg), -x[I.ha]), hq = _q[2].setFromEuler(_eu.set(-x[I.hp], m * x[I.hw], -m * x[I.hr])); this.wq(1, hq, _p[2].set(0, .05 * H, 0).applyQuaternion(hq).add(hip));
     const cp = _p[4].set(0, .18 * H, 0).applyQuaternion(hq).add(hip), cq = _q[3].setFromEuler(_eu.set(-x[I.cp], m * x[I.cw], -m * x[I.cr])), bre = 1 + br * .012 * (1 - sp); this.wq(2, cq, cp, 1, 1, bre);
@@ -486,8 +516,12 @@ class RiderMesh {
       zf ? rot(sg * (-2.95 * a2 + fx * 1.3), 0) : rot(sg * (-.2 * a2 + fx * 1.3), -sg * 2.7 * a2); this.wq(i + 2, _wq, _w2, sc, sc, sc);
     }
   }
-  gear(bq, bp) { // assetto acqua: scende, si allarga e si blocca
-    const u = this.s.wa, a = 1 - outBack(u), sc = sst(0, .3, u); for (let k = 0; k < 2; k++) { const sg = k ? 1 : -1; if (u <= .001) { this.wq(bG + k, bq, bp, 0, 0, 0); continue; } _w0.copy(this.bd[bG + k]); _w0.x -= sg * .2 * a; _w0.y += .1 * a; _w0.applyQuaternion(bq).add(bp); _wq.copy(bq).multiply(_wr.setFromEuler(_eu.set(0, 0, -sg * 1.3 * a))); this.wq(bG + k, _wq, _w0, sc, sc, sc); }
+  /* hoverboard -> surf in .4 s: il corpo si ripiega, il guscio si apre a libro da sotto, prua e coda ruotano fuori, chiglia e pinne scattano giù */
+  board(bq, bp) {
+    const u = this.s.wa, B = this.bd, S = [bG, bG + 1, 45, 46, 47]; if (u <= .001) { this.wq(0, bq, bp); for (const i of S) this.wq(i, bq, bp, 0, 0, 0); return; }
+    const k = 1 - sst(.22, .6, u); this.wq(0, bq, bp, k, k * k, k); const E = (a, d) => outBack((u - a) / d), a0 = 1 - E(.05, .5), a1 = 1 - E(.3, .5), a2 = 1 - E(.42, .5), a3 = E(.62, .38), sc = sst(0, .22, u);
+    const put = (i, rx, rz, y, sx, sy, sz) => { _w0.copy(B[i]); _w0.y += y; _w0.applyQuaternion(bq).add(bp); _wq.copy(bq).multiply(_wr.setFromEuler(_eu.set(rx, 0, rz))); this.wq(i, _wq, _w0, sx, sy, sz); };
+    put(bG, 0, 1.5 * a0, -.05 * a0, sc, sc, sc); put(bG + 1, 0, -1.5 * a0, -.05 * a0, sc, sc, sc); const n = sst(.26, .42, u), q = sst(.38, .54, u); put(45, -2.8 * a1, 0, -.1 * Math.max(0, a1), n, n, n); put(46, 2.8 * a2, 0, -.1 * Math.max(0, a2), q, q, q); const f = sst(.6, .7, u); put(47, 0, 0, 0, f, Math.max(.01, a3), f);
   }
   soft(o, i0, c, F, dt, hq, cq, kq, hip, cp, hp, sp) {
     const P = this.ch, V = this.cv, pq = c.b === 3 ? kq : c.b === 2 ? cq : hq, pb = c.b === 3 ? hp : c.b === 2 ? cp : hip, B = this.bd, A = _p[2].copy(B[i0]).sub(c.b === 1 ? _p[7].set(0, B[bL(0)].y, 0) : B[c.b]).applyQuaternion(pq).add(pb), rd = _p[6].set(c.r[0], c.r[1], c.r[2]).normalize().applyQuaternion(pq), n = c.n, l = c.l; if (this.first) { for (let i = 0; i <= n; i++) { P[(o + i) * 3] = A.x + rd.x * l * i; P[(o + i) * 3 + 1] = A.y + rd.y * l * i; P[(o + i) * 3 + 2] = A.z + rd.z * l * i; } }
@@ -509,6 +543,6 @@ class RiderMesh {
   }
   dispose() { if (this.off) return; this.off = true; this.mat.dispose(); this.omat.dispose(); this.sk.dispose(); this.K.refs--; freeOld(); } // geometria e texture restano in cache: si riusano a ogni gara
 }
-RiderMesh.USE = USE; RiderMesh.EMOTES = [['wave', 'Saluta'], ['dance', 'Balla'], ['flex', 'Muscoli'], ['sit', 'Siediti'], ['point', 'Indica'], ['laugh', 'Ridi']].map(([id, name]) => ({ id, name }));
+RiderMesh.USE = USE; RiderMesh.LIQ = LIQ; RiderMesh.TRICKS = [['onefoot', 'One foot', 'aria', .95], ['nosemanual', 'Nose manual', 'aria rail', .9], ['darkslide', 'Darkslide', 'aria rail', 1], ['nocomply', 'No comply', 'aria', .8], ['impossible', 'Impossible', 'aria', .85], ['christair', 'Christ air', 'aria', 1.1], ['cutback', 'Cutback', 'acqua', .8], ['aerial', 'Aerial', 'acqua', .95], ['floater', 'Floater', 'acqua', .85]].map(([id, name, dove, d]) => ({ id, name, dove, d })); RiderMesh.EMOTES = [['wave', 'Saluta'], ['dance', 'Balla'], ['flex', 'Muscoli'], ['sit', 'Siediti'], ['point', 'Indica'], ['laugh', 'Ridi']].map(([id, name]) => ({ id, name }));
 return RiderMesh;
 })();

@@ -39,7 +39,7 @@
   const icons = im(new THREE.PlaneGeometry(1.35, 1.35), FX.iconMat(boltTex), 60), boxes = im(boxG, FX.glassMat(), 60), orbs = im(new Geo().add(new THREE.OctahedronGeometry(.42), 0x2ff0c8, { s: [.85, 1.35, .85] }).build(), FX.gemMat(), 260); icons.renderOrder = 2; boxes.renderOrder = 2.5;
   const mineG = new Geo(); mineG.add(new THREE.SphereGeometry(.7, 12, 9), 0x2a2430).add(new THREE.TorusGeometry(.75, .12, 6, 18), 0xff2f4f, { glow: 1.2, r: [1.57, 0, 0] }); for (let i = 0; i < 6; i++) { const a = i * 1.047; mineG.add(new THREE.ConeGeometry(.16, .5, 5), 0xff2f4f, { glow: .5, r: [0, 0, a], t: [-Math.sin(a) * .85, Math.cos(a) * .85, 0] }); }
   const mines = im(mineG.build(), bodyMat, 24), shots = im(new Geo().add(new THREE.SphereGeometry(.55, 12, 9), 0x6ff5ff, { glow: 1 }).add(new THREE.TorusGeometry(.95, .1, 6, 20), 0xffffff, { glow: 1 }).build(), bodyMat, 12);
-  const shields = im(new THREE.IcosahedronGeometry(1.6, 4), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying float f;void main(){vec4 m=modelViewMatrix*instanceMatrix*vec4(position,1.);vec3 n=normalize(mat3(modelViewMatrix)*mat3(instanceMatrix)*normal);f=1.-abs(dot(n,normalize(-m.xyz)));gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float f;void main(){gl_FragColor=vec4(mix(vec3(.05,.95,.62),vec3(1.),f*f*f)*1.15,.07+pow(f,2.4)*.85);\n#include <colorspace_fragment>\n}' }), N);
+  const shields = im(new THREE.IcosahedronGeometry(1.6, 4), FX.bubbleMat(), N); shields.renderOrder = 4.6;
   scene.add(cam);
 
   /* ---------- stato ---------- */
@@ -49,16 +49,26 @@
   /* regole di gioco: vedi play.js */
   const play = makePlay({
     get riders() { return riders; }, get me() { return me; }, get time() { return time; }, get now() { return now; }, get st() { return st; }, get shake() { return shake; }, set shake(v) { shake = v; }, get flash() { return flash; }, set flash(v) { flash = v; },
-    dt: .016, fx, net, scene, cam, get mode() { return net.on ? 'online' : sel.mode; }, say: (t, c) => say(t, c), vib: n => vib(n), hudItem: () => hudItem(), onLap: r => onLap(r), smash: (r, k) => smash(r, k), switchTo: (...a) => switchTo(...a), mainS: r => mainS(r), resetCam() { camP.set(0, 0, 0); }
+    dt: .016, fx, net, scene, cam, get mod() { return !net.on && sel.mode === 'week' && sel.week ? sel.mod || '' : ''; }, get mode() { return net.on ? 'online' : sel.mode; }, say: (t, c) => say(t, c), vib: n => vib(n), hudItem: () => hudItem(), onLap: r => onLap(r), switchTo: (...a) => switchTo(...a), mainS: r => mainS(r), resetCam() { camP.set(0, 0, 0); }
   });
   boxL = play.vBox; mineL = play.vMine; shotL = play.vShot;
   function mkRider(d, i, human) {
     return { d, i, human, av: d.av, bd: d.bd, st: play.statOf(d.bd), mesh: new RiderMesh(d), path: track.main, s: 0, x: 0, h: 0, v: 0, vy: 0, g: 0, air: false, th: 0, lap: 0, en: 40, boost: 0, bk: 1, ch: 0, held: false, drift: 0, dl: 0, trick: null, tn: 0, chain: 0, stun: 0, inv: 0, fall: false, slip: 0, item: null, shield: 0, emp: 0, fin: 0, prog: 0, roll: 0, off: new V3(), w: new V3(), f: new V3(0, 0, 1), u: new V3(0, 1, 0), rt: new V3(1, 0, 0), hist: [], c: { steer: 0, sy: 0, jump: false, je: false, drift: false, be: false, ie: false }, ai: { x: (i % 4 - 1.5) * 4, t: 0, kid: -1, it: 3 + Math.random() * 4, sk: 0, plan: {} }, tq: new THREE.Quaternion(), dbg: 0, ...play.fields() };
   }
   function clearRace() { for (const r of ghR ? [...riders, ghR] : riders) { scene.remove(r.mesh.root); r.mesh.dispose(); } ghR = null; riders = []; results = null; }
-  function loadTrack(i) {
-    if (track && track.def === TRACKS[i]) return; if (world) { scene.remove(world.group); world.dispose(); }
-    track = buildTrack(TRACKS[i]); track.now = 0; LAPS = track.laps || TRACKS[i].laps || 3; world = buildWorld(track); scene.add(world.group); const p = TRACKS[i].pal; scene.fog = new THREE.Fog(p.fog, 170, 1250); ren.setClearColor(p.mid); FX.setTrack(TRACKS[i]);
+  /* niente vetri: le scorciatoie sono libere */
+  const isOn = i => track && world && track.def === TRACKS[i]; let loadId = 0;
+  function unload() { if (world) { clearRace(); scene.remove(world.group); world.dispose(); world = null; } }
+  const mkTrack = i => { for (const k of TRACKS[i].kids || []) delete k.glass; return buildTrack(TRACKS[i]); };
+  function loadTrack(i) { if (isOn(i)) return; loadId++; unload(); const t = mkTrack(i); install(i, t, buildWorld(t)); }
+  /* a rate, senza bloccare il telefono; se nel frattempo si sceglie un'altra pista vince l'ultima. true = pista pronta */
+  async function loadAsync(i) {
+    if (isOn(i)) return true; if (typeof buildWorldAsync !== 'function') { loadTrack(i); return true; } const id = ++loadId, el = $('load'), tx = $('loadT'), tm = setTimeout(() => { if (id === loadId && document.body.dataset.s === 'race') { if (tx) tx.textContent = 'Preparo ' + TRACKS[i].name; el.hidden = false; } }, 160);
+    try { unload(); await 0; const t = mkTrack(i), w = await buildWorldAsync(t, () => { }); if (id !== loadId) { w.dispose(); return false; } install(i, t, w); try { ren.compile(scene, cam); } catch { } return true; } finally { clearTimeout(tm); if (id === loadId && booted) el.hidden = true; }
+  }
+  let booted = false;
+  function install(i, t, w) {
+    track = t; world = w; track.now = 0; LAPS = track.laps || TRACKS[i].laps || 3; scene.add(world.group); const p = TRACKS[i].pal; scene.fog = new THREE.Fog(p.fog, 170, 1250); ren.setClearColor(p.mid); FX.setTrack(TRACKS[i]);
     play.load(track, scene);
     orbL = []; const L = track.main.len, no = s => { const z = track.main.zoneAt ? track.main.zoneAt(s) : null; return track.main.hole(s) || z && /glide|drop|railnet/.test(z.k); }; for (let a = 60; a < L - 60 && orbL.length < 200; a += Math.max(92, L / 40)) { const W = PATHHW(track.main, a) - 2, x = Math.sin(a * .7) * W * .7; for (let j = 0; j < 5; j++) if (!no(a + j * 6)) orbL.push({ path: track.main, s: a + j * 6, x: clamp(x + j * Math.cos(a) * 1.2, -W, W), t: 0 }); }
     for (const k of track.main.kids) if (k.kind !== 'rail') for (let j = 0; j < 9 && orbL.length < 258; j++) orbL.push({ path: k, s: k.len * (.25 + j * .06), x: Math.sin(j) * Math.min(2.4, k.hw - 1), t: 0 });
@@ -66,31 +76,29 @@
   }
   const gx = (i, s) => (i % 2 ? 1 : -1) * Math.min(3.6, PATHHW(track.main, s) * .42);
   function grid(preview) {
-    clearRace(); LAPS = !preview && sel.laps || track.laps || track.def.laps || 3; const solo = sel.mode === 'time' && !preview, order = [...RIDERS.keys()].filter(i => i !== sel.rider); order.splice(5, 0, sel.rider); const from = Math.random() * 97 | 0;
+    if (!world) return;    clearRace(); LAPS = !preview && sel.laps || track.laps || track.def.laps || 3; const solo = sel.mode === 'time' && !preview, order = [...RIDERS.keys()].filter(i => i !== sel.rider); order.splice(5, 0, sel.rider); const from = Math.random() * 97 | 0;
     order.forEach((ri, i) => { const h = ri === sel.rider; if ((solo || preview) && !h) return; const r = mkRider(h ? mine() : lookOf(ri, null, hasBd() ? BOARDS[(from + i * 3) % BOARDS.length].id : null), solo || preview ? 0 : i, h); r.s = track.len - 8 - r.i * 5.5; r.lap = -1; r.x = solo ? 0 : gx(i, r.s); scene.add(r.mesh.root); riders.push(r); if (h) me = r; });
     if (preview) { me.s = track.len - 22; me.x = 0; }
-    play.reset(preview ? 1 : Math.random() * 4294967295);  orbL.forEach(b => b.t = 0); track.main.kids.forEach(k => { if (k.glass) { k.glass.broken = 0; k.glass.mesh.visible = true; } }); for (const r of riders) place3D(r, .016);
+    play.reset(preview ? 1 : Math.random() * 4294967295);  orbL.forEach(b => b.t = 0); for (const r of riders) place3D(r, .016);
   }
 
   function gridNet(slots, my) {
     clearRace(); LAPS = clamp(net.laps | 0, 0, 9) || track.laps || track.def.laps || 3; slots.forEach((q, i) => { const r = mkRider(lookOf(q.ri, q.av, q.bd), i, i === my); r.nm = q.nm; r.own = q.o; r.s = track.len - 8 - i * 5.5; r.lap = -1; r.x = gx(i, r.s); r.prog = r.lap * track.len + r.s; scene.add(r.mesh.root); riders.push(r); if (i === my) me = r; });
-    play.reset(net.seed); orbL.forEach(b => b.t = 0); track.main.kids.forEach(k => { if (k.glass) { k.glass.broken = 0; k.glass.mesh.visible = true; } }); for (const r of riders) place3D(r, .016);
+    play.reset(net.seed); orbL.forEach(b => b.t = 0); for (const r of riders) place3D(r, .016);
   }
 
   /* ---------- movimento lungo i percorsi ---------- */
   const worldOf = (r, out) => { r.path.at(r.s, F3); return out.copy(F3.p).addScaledVector(F3.r, r.x).addScaledVector(F3.u, r.h); };
   function switchTo(r, path, s, x, h) { worldOf(r, v1); r.path = path; r.s = s; r.x = x; r.h = h; worldOf(r, v2); r.off.add(v1).sub(v2); if (r.off.lengthSq() > 900) r.off.set(0, 0, 0); r.g = 0; }
-  function smash(r, k, quiet) { if (!quiet) net.ev({ k: 'g', i: track.main.kids.indexOf(k), r: r.i }); k.glass.broken = 9; k.glass.mesh.visible = false; k.at(k.glass.s, F3); v1.copy(F3.p).addScaledVector(F3.u, 2); fx.burst(v1, 46, [0xd9fff6, 0xffffff, 0x8ff0dc], 24, .7, 1, 22, v2.copy(F3.t).multiplyScalar(r.v * .7)); if (r.boost <= 0) { r.v *= .5; if (r === me) say('Serve il turbo', 'bad'); } if (r === me) { Snd.play('glass'); shake = .6; if (r.boost > 0) say('Sfondato', 'good'); } }
   function onLap(r) { if (r.lap === 0) return; if (r.lap >= LAPS) { if (!r.fin) { r.fin = time; if (r === me) finish(); } return; } if (r === me) { Snd.play('lap'); say(r.lap === LAPS - 1 ? 'Ultimo giro!' : 'Giro ' + (r.lap + 1), 'big'); if (r.lap === LAPS - 1) Snd.play('go'); } }
   const mainS = r => { const p = r.path, L = track.main.len; if (p === track.main) return r.s; return p.s0 + ((p.s1 - p.s0) % L + L) % L * r.s / p.len; };
 
   /* ---------- IA ---------- */
-  const hurt = play.hurt, step = play.step, think = (r, dt) => play.think(r, dt, DIFF[net.on && net.diff >= 0 ? net.diff : sel.diff]);
+  const wm = () => !net.on && sel.mode === 'week' && sel.week ? sel.mod || '' : '', hurt = play.hurt, step = play.step, think = (r, dt) => play.think(r, dt, wm() === 'folle' ? DIFF[2] : DIFF[net.on && net.diff >= 0 ? net.diff : sel.diff]);
 
   /* ---------- interazioni ---------- */
   function interact(dt) {
     play.interact(dt); for (const o of orbL) { if (o.t > 0) { o.t -= dt; continue; } if (o.path === me.path && Math.abs(o.s - me.s) < 2.2 && Math.abs(o.x - me.x) < 1.7 && me.h < 2.4) { o.t = 9; me.en = Math.min(100, me.en + 3); Snd.play('orb'); fx.burst(me.w, 4, 0x2ff0c8, 5, .35, .3, 0, v1.copy(me.f).multiplyScalar(me.v)); } }
-    for (const k of track.main.kids) if (k.glass && k.glass.broken) { k.glass.broken -= dt; if (k.glass.broken <= 0) { k.glass.broken = 0; k.glass.mesh.visible = true; } }
     [...riders].sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog).forEach((r, i) => r.pl = i + 1);
   }
 
@@ -105,17 +113,8 @@
     const g = r.path.ground(r.s, r.x, time), slope = !r.air && g > .02 ? .27 * Math.sqrt(g / 2.4) : r.glide ? clamp(r.vy * .032, -.5, .36) : r.air ? clamp(r.vy * .02, -.3, .35) : r.mode === 'acqua' ? clamp((r.gr || 0) * .035, -.2, .3) : 0; r.pit = damp(r.pit || 0, slope, 10, dt);
     m.tilt.quaternion.setFromEuler(_e.set(r.pit, -r.th * 1.25 - r.yw - fk * .5, r.roll - fk * .4)); m.tilt.position.set(0, 0, 0);
     /* tutta l'acrobazia (rotazioni, prese, ruzzoloni) la fa RiderMesh.pose */
-    const po = r.po || (r.po = {}); po.steer = clamp(r.th / .27, -1.2, 1.2); po.mode = r.mode; po.wing = r.wing; po.use = r.use; po.dl = r.dl; po.flick = r.flick; po.back = r === me && lookBack; po.item = r.item; po.crouch = r.held ? r.ch : 0; po.air = r.air; po.boost = r.boost > 0 ? 1 : 0; po.drift = r.drift; po.trick = r.trick; po.grind = r.grind || null; po.wall = r.wall || 0; po.hit = stn; po.emp = r.emp > 0; po.win = st === 'end' && r === me && r.pl <= 3 ? 1 : 0; po.vy = r.vy; po.v = r.v; po.pit = r.pit; po.win = po.win || (st !== 'menu' && r !== me && r.fin && r.pl <= 3 ? 1 : 0); po.idle = st === 'menu' || st === 'count'; po.menu = st === 'menu'; po.water = r.mode === 'acqua' ? 1 : 0; po.hitk = r.hk || (r.stun > 0 && r.air && r.vy > 5 ? 'launch' : 'spin'); po.emote = r.emote || null; po.lose = st === 'end' && r === me && r.pl > 3; if (r !== me) { const q = r.w.distanceToSquared(cam.position); m.setLod(st !== 'menu' && q > (m.far ? 1300 : 1800)); } m.pose(po, dt);
+    const po = r.po || (r.po = {}); po.steer = clamp(r.th / .27, -1.2, 1.2); po.mode = r.mode; po.wing = r.wing; po.use = r.use; po.dl = r.dl; po.flick = r.flick; po.back = r === me && lookBack; po.item = r.item; po.crouch = r.held ? r.ch : 0; po.air = r.air; po.boost = r.boost > 0 ? 1 : 0; po.drift = r.drift; po.trick = r.trick; po.grind = r.grind || null; po.wall = r.wall || 0; po.hit = stn || r.hitT > 0; po.surf = r.surf; po.liq = r.fluid || po.liq || 'acqua'; po.fluid = r.fluid; po.emp = r.emp > 0; po.win = st === 'end' && r === me && r.pl <= 3 ? 1 : 0; po.vy = r.vy; po.v = r.v; po.pit = r.pit; po.win = po.win || (st !== 'menu' && r !== me && r.fin && r.pl <= 3 ? 1 : 0); po.idle = st === 'menu' || st === 'count'; po.menu = st === 'menu'; po.water = r.mode === 'acqua' ? 1 : 0; po.hitk = r.hk || 'spin'; po.emote = r.emote || null; po.lose = st === 'end' && r === me && r.pl > 3; if (r !== me) { const q = r.w.distanceToSquared(cam.position); m.setLod(st !== 'menu' && q > (m.far ? 1300 : 1800)); } m.pose(po, dt);
     if (st !== 'menu') m.root.visible = !(r.inv > 0 && r.inv < 1.9 && Math.sin(now * 40) > .2); m.root.matrixWorldNeedsUpdate = true;
-    /* particelle */
-    if (r.v > 20 && r.mesh.root.visible) {
-      const bx = r.w.x - r.f.x * 1.1, by = r.w.y - r.f.y * 1.1, bz = r.w.z - r.f.z * 1.1, near = r === me || r.w.distanceToSquared(cam.position) < 3600;
-      if (near) {
-        if (r.boost > 0 && Math.random() < .8) fx.emit(bx, by, bz, r.f.x * r.v * .55, r.f.y * r.v * .55, r.f.z * r.v * .55, r.d.glow, .42, .26);
-        if (r.drift && !r.air) for (let i = 0; i < 2; i++) { const cc = [0xffffff, 0x35d0ff, 0xffb11f, 0xff3fb0][clamp(r.dl | 0, 0, 3)]; const q = -r.drift * .5; fx.emit(bx + r.rt.x * q, by + r.rt.y * q - .3 * r.u.y, bz + r.rt.z * q, r.f.x * r.v * .7 - r.rt.x * r.drift * 9 * Math.random(), 3 + Math.random() * 4, r.f.z * r.v * .7 - r.rt.z * r.drift * 9 * Math.random(), cc, .3 + r.dl * .13, .32, 14); }
-        if (r.path.kind === 'rail' || r.scr > 0) for (let i = 0; i < 2; i++) fx.emit(r.w.x - r.u.x * .3 + r.rt.x * (r.scr > 0 ? Math.sign(r.x) * .7 : 0), r.w.y - r.u.y * .3, r.w.z - r.u.z * .3 + r.rt.z * (r.scr > 0 ? Math.sign(r.x) * .7 : 0), r.f.x * r.v * .75 + (Math.random() - .5) * 11, 4 + Math.random() * 6, r.f.z * r.v * .75 + (Math.random() - .5) * 11, i ? 0xffe14d : 0xffffff, .28, .35, 22);
-      }
-    }
     /* scia */
     const H = r.hist; r.hd = (r.hd || 0) + dt; if (!H.length || r.hd > .022) { r.hd = 0; const e = H.length >= TR ? H.pop() : { p: new V3(), r: new V3() }; e.p.copy(r.w).addScaledVector(r.f, -1).addScaledVector(r.u, -.12); e.r.copy(r.rt); H.unshift(e); } else { H[0].p.copy(r.w).addScaledVector(r.f, -1).addScaledVector(r.u, -.12); H[0].r.copy(r.rt); }
     const cl = r.cl || (r.cl = new THREE.Color(r.d.glow)), al = clamp((r.v - 20) / 38, 0, 1) * (r === me && r.slip < .5 ? .55 : .75) * (st === 'menu' ? 0 : 1); let o = r.i * TR * 2;
@@ -125,8 +124,8 @@
   function drawObjects() {
     /* chi passa a filo della camera non copre la visuale */
     if (st === 'race') for (const r of riders) if (r !== me && r.w.distanceToSquared(cam.position) < 9) r.mesh.root.visible = false;
-    play.draw(); if (world.wake) for (const r of riders) if (r.mode === 'acqua' && !r.air && r.v > 12) world.wake(r.i, r.w.x, r.w.y, r.w.z, clamp(r.v / 130 + Math.abs(r.lv) * .02, 0, .8));
-    let n = 0; for (const r of riders) { FX.rider(r, lastDt, st); if (r.mesh.root.visible && !r.fall && !(r.path.kind === 'rail') && !r.glide && !r.path.hole(r.s)) { r.path.at(r.s, F); const g = r.path.ground(r.s, r.x, time), hh = Math.max(0, r.h - g), k = clamp(1 - hh * .05, .4, 1); basis(mat, F, r.x, g + .1, k); shadows.setMatrixAt(n, mat); const c = r.cl, q = (r.boost > 0 ? .95 : .3 + clamp(r.v / 75, 0, 1) * .3) / (1 + hh * .7); shadows.gl.setXYZW(n++, c.r * q, c.g * q, c.b * q, clamp(1 - hh * .11, .25, 1)); } } shadows.count = n; shadows.instanceMatrix.needsUpdate = shadows.gl.needsUpdate = true;
+    play.draw(); FX.items(play, lastDt); if (world.wake) for (const r of riders) if (r.mode === 'acqua' && !r.air && r.v > 12) world.wake(r.i, r.w.x, r.w.y, r.w.z, clamp(r.v / 130 + Math.abs(r.lv) * .02, 0, .8));
+    let n = 0; for (const r of riders) { FX.rider(r, lastDt, st); if (r.mesh.root.visible && !r.fall && !(r.path.kind === 'rail') && !r.glide && !r.path.hole(r.s)) { r.path.at(r.s, F); const g = r.path.ground(r.s, r.x, time), hh = Math.max(0, r.h - g), k = clamp(1 - hh * .05, .4, 1); basis(mat, F, r.x, g + .1, k); shadows.setMatrixAt(n, mat); const c = r.cl, q = (r.boost > 0 ? .95 : .3 + clamp(r.v / 75, 0, 1) * .3) / (1 + hh * .7); FX.shadow(shadows, n, r, F, hh); shadows.gl.setXYZW(n++, c.r * q, c.g * q, c.b * q, clamp(1 - hh * .11, .25, 1)); } } shadows.count = n; shadows.instanceMatrix.needsUpdate = shadows.gl.needsUpdate = true;
     n = 0; for (const r of riders) if (r.shield > 0) { mat.makeTranslation(r.w.x + r.u.x * .8, r.w.y + r.u.y * .8, r.w.z + r.u.z * .8); shields.setMatrixAt(n++, mat); } shields.count = n; shields.instanceMatrix.needsUpdate = true;
     const put = (m, L, h, rot, sc = 1) => { let n = 0; for (const o of L) { if (o.t > 0 && !o.o) continue; o.path.at(o.s, F); const e = F.p; if (e.distanceToSquared(cam.position) > 90000) continue; basis(mat, F, o.x, (o.h || 0) + h, sc); mat.multiply(_rx.makeRotationY(rot + o.s)); m.setMatrixAt(n++, mat); if (n >= m.instanceMatrix.count) break; } m.count = n; m.instanceMatrix.needsUpdate = true; };
     put(boxes, boxL, 1.75 + Math.sin(now * 2.6) * .16, now * 1.5); icons.count = boxes.count; icons.instanceMatrix.array.set(boxes.instanceMatrix.array); icons.instanceMatrix.needsUpdate = true; boxes.material.uniforms.t.value = orbs.material.uniforms.t.value = now % 600; put(orbs, orbL, 1.1 + Math.sin(now * 3.4) * .1, now * 3); put(mines, mineL, .85, now * 1.5, 1 + Math.max(0, Math.sin(now * 9)) * .16); put(shots, shotL, 1, now * 14);
@@ -195,9 +194,12 @@
 
   /* ---------- schermate ---------- */
   const show = s => { document.body.dataset.s = s; };
-  function menu() { st = 'menu'; Snd.stop(); Snd.engine(0, 0, 0); loadTrack(sel.track); grid(true); camP.set(0, 0, 0); show('menu'); UI.menu(); }
+  const preview = () => loadAsync(sel.track).then(ok => { if (ok && st === 'menu') { grid(true); camP.set(0, 0, 0); } }, e => console.error(e));
+  function menu() { st = 'menu'; Snd.stop(); Snd.engine(0, 0, 0); show('menu'); UI.menu(); return preview(); }
   const paintMenu = () => UI.paint();
-  function start(e, slots, mine) { if (net.on && !slots) return; if (st === 'pause') st = 'menu'; Snd.ctx && Snd.ctx.state === 'suspended' && Snd.ctx.resume(); if (slots) UI.leaveCup(); Snd.init(); loadTrack(sel.track); UI.accent(track.def); slots ? gridNet(slots, mine) : grid(false); time = track.now = 0; lookBack = false; hs.lag = 0; ghost(); cd = 3.6; cdN = 9; st = 'count'; lapT.n = lapT.t = lapT.best = 0; UI.hud.reset(me); cx = me.x; ch = 0; cz = kf = 0; camP.set(0, 0, 0); fov = 100; show('race'); UI.coach(!store.get('seen2', 0)); store.set('seen2', 1); store.set('seen', 1); Snd.music(UI.tune(track.def)); interact(0); drawHud(0); drawMap(); }
+  function start(e, slots, mine) { if (net.on && !slots) return; if (st === 'pause') st = 'menu'; Snd.ctx && Snd.ctx.state === 'suspended' && Snd.ctx.resume(); if (slots) UI.leaveCup(); Snd.init(); if (isOn(sel.track)) return go(slots, mine); st = 'load'; show('race');
+    return loadAsync(sel.track).then(ok => { if (!ok || st !== 'load') return false; go(slots, mine); return true; }, e => { console.error(e); if (st === 'load') menu(); return false; }); }
+  function go(slots, mine) { UI.accent(track.def); slots ? gridNet(slots, mine) : grid(false); time = track.now = 0; lookBack = false; hs.lag = 0; ghost(); cd = 3.6; cdN = 9; st = 'count'; lapT.n = lapT.t = lapT.best = 0; UI.hud.reset(me); cx = me.x; ch = 0; cz = kf = 0; camP.set(0, 0, 0); fov = 100; show('race'); UI.coach(!store.get('seen2', 0)); store.set('seen2', 1); store.set('seen', 1); Snd.music(UI.tune(track.def)); interact(0); drawHud(0); drawMap(); }
   $('again').onclick = start; $('restart').onclick = start; $('nextT').onclick = () => net.on ? net.back() : UI.next(resO()); $('toMenu').onclick = $('quit').onclick = () => { if (net.on) net.quit(); else menu(); }; $('resume').onclick = () => pause(false); $('bPause').onclick = () => pause(true);
   for (const b of document.querySelectorAll('.snd')) b.onclick = () => { const o = Snd.toggle(); document.querySelectorAll('.snd').forEach(q => { q.textContent = o ? 'Audio: sì' : 'Audio: no'; q.setAttribute('aria-pressed', o); }); };
   /* foto ai rider per menu e classifica: un modello alla volta, solo mentre si è fermi nel menu */
@@ -211,7 +213,7 @@
   let prevSt; function pause(on) { if (net.on) { if (on && document.hidden) return; if (st === 'race' || st === 'count') show(on ? 'pause' : 'race'); return; } if (on && (st === 'race' || st === 'count')) { prevSt = st; st = 'pause'; show('pause'); Snd.ctx && Snd.ctx.suspend(); } else if (!on && st === 'pause') { st = prevSt; show('race'); Snd.ctx && Snd.ctx.resume(); lastT = 0; } }
   document.addEventListener('visibilitychange', () => document.hidden && pause(true));
   function finish() { st = 'end'; me.human = false; place = me.pl; lapMark(me.fin); const id = track.def.id, b = store.get('best.' + id, 0), rec = !b || me.fin < b; if (rec && LAPS === (track.laps || track.def.laps || 3)) store.set('best.' + id, me.fin); saveGhost(); say(place === 1 ? 'Vittoria!' : place <= 3 ? 'Sul podio!' : 'Arrivo!', 'big'); Snd.play('win'); orbit = 0; for (let i = 0; i < 80; i++) fx.emit(me.w.x + (Math.random() - .5) * 12, me.w.y + 4 + Math.random() * 5, me.w.z + (Math.random() - .5) * 12, me.f.x * 40, Math.random() * 6, me.f.z * 40, [0xff5436, 0xffd21f, 0x2ff0c8, 0xffffff][i % 4], .6, 2, 7); results = { rec, t: 2.2 }; }
-  const resO = () => ({ me, riders, place, rec: !!(results && results.rec), lap: lapT.best, time, net: net.on, track: track.def, laps: LAPS, secrets: [...me.secs], ghost: ghD });
+  const resO = () => ({ me, riders, place, rec: !!(results && results.rec), lap: lapT.best, time, net: net.on, track: track.def, laps: LAPS, tricks: play.myTricks || 0, dist: Math.round(track.len * LAPS), secrets: [...me.secs], ghost: ghD });
   const listResults = () => UI.list(resO());
   /* fantasma della prova a tempo: 6 campioni al secondo [percorso, s*10, x*10, h*10] */
   let listT = 0, ghR = null, ghP = null, ghD = null, ghS = [], ghT = 0; const GH = 1 / 6, gKey = () => 'fant.' + track.def.id + '.' + LAPS;
@@ -236,14 +238,14 @@
   function frame(t) { requestAnimationFrame(frame); draw(t); }
   const fo = {}, focus = () => { fo.path = me.path; fo.s = me.s; fo.lap = Math.max(0, me.lap); return fo; };
   function draw(t) {
-    window.__lf = t; const raw = lastT ? (t - lastT) / 1000 : .016; lastT = t; if (st === 'pause') return; const dt = clamp(raw, 0, .05) * FX.ts(raw, net.on); now += dt; if (window.__stage && st === 'menu') { window.__stage(dt); return; }
+    window.__lf = t; const raw = lastT ? (t - lastT) / 1000 : .016; lastT = t; if (st === 'pause') return; const dt = clamp(raw, 0, .05) * FX.ts(raw, net.on); now += dt; if (window.__stage && st === 'menu') { window.__stage(dt); return; } if (!world || !riders.length || st === 'load') return;
     /* risoluzione adattiva (prima del disegno, o il canvas ridimensionato resterebbe vuoto un fotogramma): se il telefono fatica, scende da sola; se respira, risale */
     if (st === 'race' && raw < .2) { acc += raw; if (++frames >= 45) { const a = acc / frames; if (a > .0215 && dpr > 1) { dpr = Math.max(1, dpr * .87); resize(); slow++; } else if (a > .0215 && FX.drop()) slow++; else if (a > .0215 && dpr > .85) { dpr = Math.max(.85, dpr * .87); resize(); slow++; } else if (a < .0172 && dpr < dprMax && slow < 3) { dpr = Math.min(dprMax, dpr * 1.06); resize(); } acc = frames = 0; } }
-    sim(dt); for (const r of riders) if (st !== 'menu' || r === me) place3D(r, dt); ghostStep(dt); camera(dt); fx.update(dt); drawObjects(); world.update(now, dt, cam, focus()); if (st === 'race' || st === 'count') drawHud(dt); else if (msgT > 0) { msgT -= dt; if (msgT <= 0) hud.msg.className = ''; }
+    sim(dt); for (const r of riders) if (st !== 'menu' || r === me) place3D(r, dt); ghostStep(dt); camera(dt); fx.update(dt); drawObjects(); if (wm() === 'nebbia') world.fogMul = .4; world.update(now, dt, cam, focus()); if (st === 'race' || st === 'count') drawHud(dt); else if (msgT > 0) { msgT -= dt; if (msgT <= 0) hud.msg.className = ''; }
     if (Snd.ctx && st !== 'menu') Snd.engine(st === 'end' ? me.v * .5 : me.v, me.boost > 0 ? 1 : 0, me.path.kind === 'rail' && me.h === 0);
     flash = Math.max(0, flash - dt * 1.6); $('flash').style.opacity = reduce ? 0 : flash; net.frame(now); FX.render(st === 'race' || st === 'count' ? camL : null, st === 'menu' ? null : me);
   }
-  window.__g = { portraits, play, lookOf, mine, avOk, bdOk, gridNet, camera, inp, readInput, get laps() { return LAPS; }, net, F, switchTo, smash, hurt, say, show, grid, store, clamp, damp, menuOnly: menu, tick: () => draw(performance.now()), draw, flash() { flash = .5; Snd.play('zap'); }, get now() { return now; }, vis: r => r.mesh.root.visible, get me() { return me; }, get riders() { return riders; }, get track() { return track; }, get st() { return st; }, get time() { return time; }, ren, scene, cam, sel, start, sim, step, think, fx, loadTrack, menu, setDpr(v) { dpr = dprMax = v; resize(); } };
-  const boot = () => { UI.mount({ sel, store, DIFF, show, menu, start: () => start(), grid: () => grid(true), preview: () => { loadTrack(sel.track); grid(true); }, quality(q) { dprMax = q === 'bassa' ? 1 : Math.min(devicePixelRatio || 1, q === 'alta' ? 2.5 : touch ? 1.75 : 2); dpr = dprMax; slow = 0; resize(); } }); menu(); requestAnimationFrame(frame); $('load').hidden = true; setTimeout(portraits, 400); };
+  window.__g = { portraits, play, lookOf, mine, avOk, bdOk, gridNet, camera, inp, readInput, get laps() { return LAPS; }, net, F, switchTo, hurt, say, show, grid, store, clamp, damp, menuOnly: menu, tick: () => draw(performance.now()), draw, flash() { flash = .5; Snd.play('zap'); }, get now() { return now; }, vis: r => r.mesh.root.visible, get me() { return me; }, get riders() { return riders; }, get track() { return track; }, get st() { return st; }, get time() { return time; }, ren, scene, cam, sel, start, sim, step, think, fx, loadTrack, menu, loadAsync, setDpr(v) { dpr = dprMax = v; resize(); } };
+  const boot = () => { UI.mount({ sel, store, DIFF, show, menu, start: () => start(), grid: () => grid(true), preview: () => preview(), quality(q) { dprMax = q === 'bassa' ? 1 : Math.min(devicePixelRatio || 1, q === 'alta' ? 2.5 : touch ? 1.75 : 2); dpr = dprMax; slow = 0; resize(); } }); menu(); booted = true; requestAnimationFrame(frame); $('load').hidden = true; setTimeout(portraits, 400); };
   (document.fonts && document.fonts.load ? Promise.race([document.fonts.load('italic 800 40px Kanit'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(boot, boot);
 }

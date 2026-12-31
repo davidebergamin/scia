@@ -1,7 +1,5 @@
-# STATO v3 (aggiornato dal coordinatore)
-Fase 1: ACCOUNT consegnato. In corso MOTORE, FISICA, AVATAR, UI + ASSET-AMBIENTI (assets_env.js), ASSET-CREATURE (assets_life.js), LUCE (fx.js)
-Fase 2: un agente per mappa (8), a gruppi di 4
-Fase 3: collaudo, bilanciamento, prestazioni, bug, pubblicazione
-Ramo git: v3 in /home/claude/scia3 (remote davidebergamin/scia). Deploy: import in Cloudflare Artifacts namespace scia (nuovo nome repo ogni volta), poi assets-upload-session + PUT script.
-Nota deploy account: creare D1 "scia", binding DB, modulo schema.sql text, run_worker_first /ws/* /api/*, _headers; nuovi id mappe e tempi minimi in src/tracks.js; modificatori settimanali in play.js.
-Hotfix v2.1 (pulsanti fine gara, tap.js) già online dal ramo main.
+# STATO v3 (coordinatore)
+Fase 1 consegnati: ACCOUNT, AVATAR (ora aggiunge surf), MOTORE. In corso: FISICA, UI, ASSET-AMBIENTI, ASSET-CREATURE, LUCE.
+Fase 2 in corso: autori baia, miniera, castello, neon. Da lanciare dopo: giungla, lunapark, ghiaccio, cosmo (istruzioni AUTORE.md + MAPPE.md; un agente per mappa, stesso prompt).
+Fase 3: togliere maps/legacy.js; id e tempi minimi in src/tracks.js; anteprime reali public/preview/<id>_1..4.jpg e <id>.mp4 (def.shots, ffmpeg); collaudo; bilanciamento; prestazioni; escludere _lab*, _prova; BUG.md; deploy (D1 "scia" binding DB; modulo schema.sql; run_worker_first /ws/* /api/*; _headers).
+Ramo git v3 in /home/claude/scia3. main = v2.1 online. Test Chrome sotto `flock /tmp/gl.lock`.
