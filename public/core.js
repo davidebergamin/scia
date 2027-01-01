@@ -272,8 +272,13 @@ function place(track) {
 }
 
 const _ao = { s: 0, x: 0, h: 0, ry: 0, rx: 0, rz: 0, sc: 1, on: true, path: null, tell: 1 };
+/* applica SNELLO alla definizione: meno zone, segreti con l'ingresso aperto e largo */
+function snella(def) {
+  const q = typeof SNELLO !== 'undefined' && SNELLO[def.id]; if (!q || def.q) return def;
+  return Object.assign(def, { zones: (def.zones || []).filter(z => !(q.via && q.via(z))), kids: (def.kids || []).map(k => k.secret && k.kind !== 'rail' ? { ...k, cover: null, coverOut: false, open: null, hw: Math.max(5.6, k.hw || 0) } : k), q });
+}
 function buildTrack(def) {
-  const main = buildMain(def);
+  def = snella(def); const main = buildMain(def);
   for (const r of def.ramps) {
     const s = main.sOf(r.u); main.ramps.push({ s, x: r.x || 0, hw: r.hw || main.hwAt(s) - .7, full: !r.hw });
     if (r.gap) main.gaps.push({ a: s + 1, b: s + 1 + r.gap });
@@ -287,6 +292,7 @@ function buildTrack(def) {
     const n = z.b - z.a; if (z.rings !== false) for (const [u, x, h, r] of z.rings || Array.from({ length: Math.max(2, Math.round(n / 46)) }, (_, i, m = Math.max(2, Math.round(n / 46))) => [lerp(z.ua, z.ub, (i + .8) / (m + .6)), Math.sin(i * 2.2) * z.w * .24, z.top * (.45 + .28 * Math.sin(i * 1.7))])) main.rings.push({ s: main.sOf(u), x, h, r: r || 4.2 });
     for (const [u, x, r, pow] of z.ups || []) main.ups.push({ s: main.sOf(u), x, r: r || 6, pow: pow || 1, top: z.top });
   }
+  if (typeof ANELLI !== 'undefined') { const o = []; for (const g of main.rings.sort((a, b) => a.s - b.s)) { const u = o[o.length - 1]; if (u && g.s - u.s < ANELLI.passo) continue; const k = .72; o.push({ ...g, x: g.x * k, h: Math.max(6, 9 + (g.h - 9) * k), r: Math.max(ANELLI.r, g.r) }); } main.rings = o; }
   /* reti di rail: linee scritte come [u, laterale, quota] nel riferimento della pista */
   const nets = (def.nets || []).map((n, ni) => {
     const net = { ...n, i: ni, s0: main.sOf(n.a), s1: main.sOf(n.b), rails: [] }, F = newFrame();
@@ -318,7 +324,7 @@ function buildTrack(def) {
     }
   }
   /* segreti: finché sono sopra la pista il loro nastro sta sotto il suo, così non si vede la deviazione */
-  for (const k of main.kids) if (k.secret && k.join) { k.sink = new Uint8Array(k.N); for (const J of [k.kind === 'high' ? null : k.join, k.exit]) if (J) for (let i = 0; i < k.N; i++) { const s = i * k.ds, n = J.ks.length; if (s < J.ks[0] - 1 || s > J.ks[n - 1] + 1) continue; let j = 0; while (j < n - 1 && J.ks[j + 1] < s) j++; if (Math.abs(J.lx[j]) - k.hw < main.hwAt(J.a + j * J.step) + .3) { k.sink[i] = 1; k.edge[0][i] = k.edge[1][i] = 1; } } }
+  for (const k of main.kids) if (!def.q && k.secret && k.join) { k.sink = new Uint8Array(k.N); for (const J of [k.kind === 'high' ? null : k.join, k.exit]) if (J) for (let i = 0; i < k.N; i++) { const s = i * k.ds, n = J.ks.length; if (s < J.ks[0] - 1 || s > J.ks[n - 1] + 1) continue; let j = 0; while (j < n - 1 && J.ks[j + 1] < s) j++; if (Math.abs(J.lx[j]) - k.hw < main.hwAt(J.a + j * J.step) + .3) { k.sink[i] = 1; k.edge[0][i] = k.edge[1][i] = 1; } } }
   const track = { def, main, paths: [main, ...main.kids], len: main.len, nets, nextRail, railNear, rings: main.rings, ups: main.ups, actors: [], mech: def.mech || null, events: def.events || [], laps: def.laps || 3,
     get now() { return main.clock.now; }, set now(t) { main.clock.now = t; },
     /* stato di un attore: oggetto riusato, da leggere subito */
@@ -696,7 +702,7 @@ function* worldGen(track) {
   for (const k of main.kids) if (k.kind === 'rail') railGeo(k, rails, p); else if (k.def.road || k.secret) { const rd = k.def.road || def.road, col = { ...p, alt: k.def.curb || hx(p.body), trim2: p.body }; ribbon(k, (g, bd) => { addRoad(one(g, topOf(rd, -1 - main.kids.indexOf(k) % 3 * .25)), { kid: k }); addRoad(one(bd.build(), bodyK), { kid: k }); }, col, CURB); } else ribbon(k, (g, bd) => { const o = alts.p.length / 3; for (const [a, n] of [['p', 'position'], ['n', 'normal'], ['uv', 'uv']]) for (const q of g.attributes[n].array) alts[a].push(q); for (const q of g.index.array) alts.i.push(q + o); const o2 = altB.p.length / 3; for (const a of ['p', 'n', 'c', 'g', 'b']) for (const q of bd[a]) altB[a].push(q); for (const q of bd.i) altB.i.push(q + o2); g.dispose(); }, p, CURB);
   if (alts.i.length) { addRoad(one(decalGeo(alts), wmat({ road: 1, k: 'alt', m: { map: altTex(p), side: THREE.DoubleSide, emissive: p.alt, emissiveIntensity: .12, ...strato(-1) } })), {}); addRoad(one(altB.build(), bodyK), {}); }
   if (rails.i.length) addRoad(one(rails.build(), body), {});
-  const pg = new Geo(); for (const q of main.props) propGeo(main, q, pg, p); if (pg.i.length) addRoad(one(pg.build(), body), {}); const vis = main.kids.filter(k => !k.secret && !k.net), n0 = G.children.length;
+  const pg = new Geo(); for (const q of main.props) propGeo(main, q, pg, p); if (pg.i.length) addRoad(one(pg.build(), body), {}); const vis = main.kids.filter(k => (!k.secret || def.q && k.kind !== 'rail') && !k.net), n0 = G.children.length;
 
   /* ---- pad, rampe, traguardo, frecce verso le scorciatoie ---- */
   const pads = newDecal(); for (const q of track.paths) for (const d of q.pads) decal(q, d.s + 5, d.x, 5, 10, () => .12, pads);
@@ -715,7 +721,7 @@ function* worldGen(track) {
   /* ---- cartelli delle scorciatoie: un solo atlante ---- */
   if (vis.length) {
     const n = vis.length, label = { rail: 'RAIL', road: 'TAGLIA', high: 'IN ALTO' }, sd = newDecal();
-    const tx = canvasTex(256, 160 * n, (g, w) => vis.forEach((k, i) => { const h = 160; g.save(); g.translate(0, i * h); g.fillStyle = '#12222a'; g.beginPath(); g.moveTo(24, 0); g.lineTo(w, 0); g.lineTo(w - 24, h); g.lineTo(0, h); g.fill(); g.fillStyle = k.kind === 'rail' ? '#ffcf2e' : p.alt === '#ffffff' ? '#ffe27a' : p.alt; g.beginPath(); g.moveTo(30, 7); g.lineTo(w - 9, 7); g.lineTo(w - 30, h - 7); g.lineTo(9, h - 7); g.fill(); g.fillStyle = k.kind === 'road' && p.alt !== '#ffffff' ? '#fff' : '#12222a'; g.font = 'italic 800 42px Kanit,Arial,sans-serif'; g.textAlign = 'center'; g.fillText(label[k.kind], w / 2, 52, w - 50); g.translate(w / 2, 106); g.rotate(k.kind === 'high' ? 0 : k.x0 < 0 ? -1.57 : 1.57); for (const y of [-34, 2, 38]) chevron(g, 0, y - 6, 34, 26, 20); g.restore(); }));
+    const tx = canvasTex(256, 160 * n, (g, w) => vis.forEach((k, i) => { const h = 160; g.save(); g.translate(0, i * h); g.fillStyle = '#12222a'; g.beginPath(); g.moveTo(24, 0); g.lineTo(w, 0); g.lineTo(w - 24, h); g.lineTo(0, h); g.fill(); g.fillStyle = k.kind === 'rail' ? '#ffcf2e' : p.alt === '#ffffff' ? '#ffe27a' : p.alt; g.beginPath(); g.moveTo(30, 7); g.lineTo(w - 9, 7); g.lineTo(w - 30, h - 7); g.lineTo(9, h - 7); g.fill(); g.fillStyle = k.kind === 'road' && p.alt !== '#ffffff' ? '#fff' : '#12222a'; g.font = 'italic 800 42px Kanit,Arial,sans-serif'; g.textAlign = 'center'; g.fillText(k.secret ? 'SEGRETO' : label[k.kind], w / 2, 52, w - 50); g.translate(w / 2, 106); g.rotate(k.kind === 'high' ? 0 : k.x0 < 0 ? -1.57 : 1.57); for (const y of [-34, 2, 38]) chevron(g, 0, y - 6, 34, 26, 20); g.restore(); }));
     vis.forEach((k, i) => { main.at(k.kind === 'high' ? k.ramp.s - 58 : k.s0 - 40, F); basis(M, F, k.kind === 'high' ? 0 : Math.sign(k.x0) * (main.hwAt(k.s0 - 40) + 4.4), k.kind === 'high' ? 10 : 5.4); const b = sd.p.length / 3; for (const [x, y] of [[-3.2, -2], [3.2, -2], [3.2, 2], [-3.2, 2]]) { v.set(x, y, 0).applyMatrix4(M); sd.p.push(v.x, v.y, v.z); sd.n.push(-F.t.x, -F.t.y, -F.t.z); sd.uv.push(x > 0 ? 1 : 0, 1 - (i + (y > 0 ? 0 : 1)) / n); } sd.i.push(b, b + 1, b + 2, b, b + 2, b + 3); });
     one(decalGeo(sd), new THREE.MeshBasicMaterial({ map: tx, alphaTest: .5, side: THREE.DoubleSide, fog: false }));
   }
@@ -905,7 +911,7 @@ function customKit(track, K) {
     /* gruppo di scenografia legato a un tratto: si vede solo se il giocatore è entro near metri */
     section(name, ua, ub, o, fn) { if (typeof o === 'function') { fn = o; o = {}; } if (typeof o === 'number') o = { near: o }; const g = new THREE.Group(); g.name = name; cur.g.add(g); const a = S(ua), b = S(ub), q = { g, a, b: b < a ? b + L : b, near: o.near == null ? 220 : o.near, tag: o.tag || name, dim: cur.sec ? cur.sec.dim : null }; secs.push(q); const old = cur; cur = { g, sec: q }; const r = fn(q); cur = old; return r || g; },
     /* mondo parallelo: tutto ciò che si crea in fn esiste solo dentro la zona {k:'dim',dim:name} */
-    dimension(name, o, fn) { const g = new THREE.Group(); g.name = 'dim:' + name; G.add(g); const q = { g, dim: name, all: 1, tag: name }; secs.push(q); dims[name] = { ...o, g }; const old = cur; cur = { g, sec: q }; fn(q); cur = old; return g; },
+    dimension(name, o, fn) { if (def.q && !zones.some(z => z.k === 'dim' && z.dim === name)) return new THREE.Group(); const g = new THREE.Group(); g.name = 'dim:' + name; G.add(g); const q = { g, dim: name, all: 1, tag: name }; secs.push(q); dims[name] = { ...o, g }; const old = cur; cur = { g, sec: q }; fn(q); cur = old; return g; },
     frame(s, x = 0, h = 0, o = {}) { const pa = o.path || main; pa.at(s, F); const m = new THREE.Matrix4(); if (o.up) { v2.set(F.t.x, 0, F.t.z).normalize(); v.crossVectors(v2, Y1).normalize(); m.makeBasis(v, Y1, v2.negate()); m.setPosition(F.p.x + F.r.x * x, F.p.y + F.r.y * x + h, F.p.z + F.r.z * x); } else basis(m, F, x, h); if (o.ry) m.multiply(M.makeRotationY(o.ry)); if (o.rx) m.multiply(M.makeRotationX(o.rx)); if (o.rz) m.multiply(M.makeRotationZ(o.rz)); if (o.sc) m.scale(Array.isArray(o.sc) ? v.set(...o.sc) : v.set(o.sc, o.sc, o.sc)); return m; },
     pos(s, x = 0, h = 0, pa = main) { pa.at(s, F); return new V3().copy(F.p).addScaledVector(F.r, x).addScaledVector(F.u, h); },
     /* elemento istanziato in coordinate mondo */
@@ -922,7 +928,7 @@ function customKit(track, K) {
     },
     /* disegna molte copie; le divide da solo in blocchi che spariscono fuori campo o lontano */
     inst(g, list, o = {}) {
-      if (!list || !list.length) return []; const geo = build(g), mt = mat(o.mat); if (!geo.boundingSphere) geo.computeBoundingSphere(); const gr = geo.boundingSphere.radius + geo.boundingSphere.center.length();
+      if (!list || !list.length || def.q && o.name && def.q.spoglio.test(o.name)) return []; const geo = build(g), mt = mat(o.mat); if (!geo.boundingSphere) geo.computeBoundingSphere(); const gr = geo.boundingSphere.radius + geo.boundingSphere.center.length();
       let far = o.far; if (!far) { let mx = 0; for (const q of list) mx = Math.max(mx, q.m.getMaxScaleOnAxis()); const r = gr * mx; far = r < 1.5 ? 150 : r < 4 ? 260 : r < 9 ? 420 : FAR; }
       const cell = o.cell || clamp(far * .9, 190, 480), B = new Map(), e = v; for (const q of list) { e.setFromMatrixPosition(q.m); const k = Math.floor(e.x / cell) + ',' + Math.floor(e.z / cell); let l = B.get(k); if (!l) B.set(k, l = []); l.push(q); }
       const out = []; for (const l of B.values()) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach((q, i) => { m.setMatrixAt(i, q.m); if (q.c || o.tint) m.setColorAt(i, q.c || HEYE); }); m.computeBoundingSphere(); m.boundingSphere.radius += (o.anim ? 6 : 2); m.name = o.name || ''; if (o.order != null) m.renderOrder = o.order; if (o.pass) m.userData.pass = 1; if (o.smart === false || o.anim) m.userData.dyn = 1; put(m); reg(m, m.boundingSphere.center.clone(), m.boundingSphere.radius, far); out.push(m); } return out;
@@ -999,13 +1005,14 @@ function customKit(track, K) {
     clue(kind, s, x, h = 0, o = {}) { const P = C.pos(s, x, h), put1 = (g, m, k) => C.inst(g, [{ m: C.frame(s, x, h, { sc: o.sc || 1, ry: o.ry || 0, up: 1 }), c: o.c != null ? col(o.c) : undefined }], { mat: m, name: 'indizio', far: 140, ...k }); const Q = { gull: () => put1(C.lib('bird'), wmat({}), {}), glow: () => C.glow([{ p: P, r: o.r || 1.6, c: o.c || 0x8affd0 }], .4), lantern: () => put1(new Geo().add(gC(.3, .34, .6, 6), 0x2a2622).add(gK(.45, .35, 6), 0x3a302a, { t: [0, .48, 0] }), wmat({})), flowers: () => C.inst(C.lib('flower', { h: .8, c: o.c || 0x9ad0ff }), Array.from({ length: 5 }, (_, i) => ({ m: C.frame(s + i * 1.1 - 2, x + Math.sin(i * 2) * .7, h, { up: 1, ry: i }) })), { mat: 'foliage', far: 140 }), scratches: () => put1(new Geo().add(gB(.12, .02, 5), 0x14181d, { r: [0, .25, 0] }).add(gB(.12, .02, 4), 0x14181d, { r: [0, .3, 0], t: [.6, 0, .4] }), wmat({})), drops: () => C.fall([{ x: P.x, y: P.y + (o.h || 5), z: P.z, w: .35, h: o.h || 5, ry: 0 }], { pass: 1 }), dust: () => C.beam([{ p: [P.x, P.y + 6, P.z], h: 6, r: 1.2, c: o.c || 0xfff0c0 }], .3) }[kind]; if (!Q) throw Error('indizio sconosciuto: ' + kind); return Q(); },
     /* creature e ostacoli deterministici */
     actor(o) {
-      const n = o.n || 1, a = { hit: 'bounce', r: 1.5, hgt: 3, sound: null, name: 'attore', far: 260, ...o, n, bump: new Float32Array(n).fill(-99) }; track.actors.push(a);
-      const mk = new THREE.InstancedMesh(build(o.geo), mat(o.mat || 'creature'), n); mk.frustumCulled = false; mk.name = a.name; mk.userData.actor = 1; if (o.c) for (let i = 0; i < n; i++) mk.setColorAt(i, col(typeof o.c === 'function' ? o.c(i) : o.c)); put(mk); a.mesh = mk;
+      const sq = def.q, am = sq && (sq.att || (sq.att = {})), no = sq && !(o.name in sq.attori); if (sq && !no) o = { ...o, n: Math.min(o.n || 1, sq.attori[o.name]) };
+      const n = o.n || 1, a = { hit: 'bounce', r: 1.5, hgt: 3, sound: null, name: 'attore', far: 260, ...o, n, bump: new Float32Array(n).fill(-99) }; if (!no) track.actors.push(a);
+      const mk = new THREE.InstancedMesh(build(o.geo), mat(o.mat || 'creature'), n); mk.frustumCulled = false; mk.name = a.name; mk.userData.actor = 1; if (o.c) for (let i = 0; i < n; i++) mk.setColorAt(i, col(typeof o.c === 'function' ? o.c(i) : o.c)); a.mesh = mk; if (no) return a; put(mk);
       if (o.tell !== false) { const t = o.tell || {}, r = t.r || a.r * 1.25, tm = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-1.571), matTell(t.c == null ? (a.hit === 'launch' || a.hit === 'push' ? 0x5affc0 : 0xff5a3a) : t.c, t.k || 'shadow'), n); tm.frustumCulled = false; tm.renderOrder = 3; tm.userData.pass = 1; put(tm); a.tellMesh = tm; a.tellR = r; a.tellL = t.len || r; }
       acts.push(a); return a;
     },
     /* scenografia che si muove: at(i,t,o) con o.wx,o.wy,o.wz (mondo) oppure o.s,o.x,o.h */
-    move(o) { const n = o.n || 1, mk = new THREE.InstancedMesh(build(o.geo), mat(o.mat || 'creature'), n); mk.frustumCulled = false; mk.name = o.name || 'mobile'; mk.userData.dyn = 1; if (o.pass) mk.userData.pass = 1; if (o.c) for (let i = 0; i < n; i++) mk.setColorAt(i, col(typeof o.c === 'function' ? o.c(i) : o.c)); put(mk); acts.push({ ...o, n, mesh: mk, deco: 1, far: o.far || 500, bump: null }); return mk; },
+    move(o) { const no = def.q && !def.q.mossi.test(o.name || ''), n = o.n || 1, mk = new THREE.InstancedMesh(build(o.geo), mat(o.mat || 'creature'), n); mk.frustumCulled = false; mk.name = o.name || 'mobile'; mk.userData.dyn = 1; if (o.pass) mk.userData.pass = 1; if (o.c) for (let i = 0; i < n; i++) mk.setColorAt(i, col(typeof o.c === 'function' ? o.c(i) : o.c)); if (no) return mk; put(mk); acts.push({ ...o, n, mesh: mk, deco: 1, far: o.far || 500, bump: null }); return mk; },
     /* banco di pesci (o uccelli, farfalle) che gira attorno a un punto: tutto nel vertex shader */
     school(o) { const n = o.n || 24, R = o.r || 14, c = o.at.isVector3 ? o.at : new V3(...o.at), k = 'school' + (R | 0) + '_' + (o.v || .3); if (!ANIM[k]) ANIM[k] = ANIM.swim + 'float oa=uT*' + (o.v || .3).toFixed(3) + '+sd*' + (o.spread || 1.8).toFixed(2) + ';float ss=length(instanceMatrix[0].xyz);float ca=cos(oa),sa=sin(oa);float or=' + R.toFixed(2) + '*(.8+.4*fract(sd*7.3))/ss;transformed.xz=mat2(ca,-sa,sa,ca)*transformed.xz;transformed.xz+=vec2(sa,-ca).yx*vec2(-1.,1.)*0.;transformed+=vec3(-ca*or,sin(uT*.7+sd*30.)*.8/ss,sa*or);'; return C.inst(o.geo || C.lib('fish', o.fish), Array.from({ length: n }, (_, i) => C.q(c.x + (rnd() - .5) * .8, c.y + (rnd() - .5) * (o.h || 5), c.z + (rnd() - .5) * .8, (o.sc || 1) * (.75 + rnd() * .5), 0, o.tint ? o.tint[i % o.tint.length] : undefined)), { mat: { anim: k }, cell: 1e4, far: o.far || 260, anim: 1, name: 'banco', pass: o.pass, tint: !!o.tint }).map(m => { m.boundingSphere.radius += R * 1.3; m.userData.dyn = 1; return m; }); },
     onUpdate(fn) { ups.push(fn); }, group: () => cur.g, add: m => put(m)

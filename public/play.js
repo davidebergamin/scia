@@ -239,7 +239,7 @@ function makePlay(X) {
   function tryJoin(r, dt) {
     if (r.jcd > 0 || r.fall || r.glide) return; const lim = limS(main, r.s);
     for (const k of main.kids) {
-      if (!near(k, r.s, nr) || !kidOpen(k, r)) continue; if (k.secret && !r.human && !r.wild && r.ai.want !== k) continue; const rel = r.x - nr.x, h = r.h - nr.y - rel * nr.r;
+      if (!near(k, r.s, nr) || !kidOpen(k, r)) continue; const rel = r.x - nr.x, h = r.h - nr.y - rel * nr.r;
       if (k.kind === 'rail') { if (r.stun > 0 || nr.s > k.len - 7 || Math.abs(rel) > (r.air ? 3.4 : 1.9)) continue; if (r.air ? (h < -2.4 || h > 4.5) : nr.y > 2.2 || nr.y < -2) continue; X.switchTo(r, k, nr.s, 0, Math.max(0, h * .3)); grindOn(r); r.h = 0; stat('rail'); return; }
       const inside = Math.abs(rel) < nr.w + .5, side = Math.sign(nr.x) || 1;
       if (nr.y > 1.4) { if (inside && r.air && h > -2 && h < 14 && (r.vy < 4 || h > 0)) { enter(r, k, rel, Math.max(0, h), true); return; } continue; } // strada alta: si sale da sopra, ovunque
@@ -251,7 +251,7 @@ function makePlay(X) {
     }
   }
   /* i passaggi segreti non si annunciano: solo un luccichio */
-  function enter(r, k, rel, h, air, muto) { const ok = sopra(k, r.s, r.x, nr), s = clamp(ok ? nr.s : nr.s + rel * nr.d, 0, k.len - 1), l = limS(k, s); X.switchTo(r, k, s, clamp(ok ? nr.k : rel * nr.c, -l, l), ok ? Math.max(0, r.h - nr.y) : h); r.air = air; r.jcd = .5; if (!air) r.h = r.g = ground(r); if (muto) return; if (k.secret) { r.sec++; const i = main.kids.indexOf(k); if (!r.secs.includes(i)) r.secs.push(i); stat('segreto'); puff(r, 6, [0xfff6c0, 0xffffff], 5); if (mine(r)) snd('secret'); return; } stat('strada'); if (mine(r)) X.say(k.kind === 'high' ? 'Strada alta' : 'Scorciatoia', 'good'); }
+  function enter(r, k, rel, h, air, muto) { const ok = sopra(k, r.s, r.x, nr), s = clamp(ok ? nr.s : nr.s + rel * nr.d, 0, k.len - 1), l = limS(k, s); X.switchTo(r, k, s, clamp(ok ? nr.k : rel * nr.c, -l, l), ok ? Math.max(0, r.h - nr.y) : h); r.air = air; r.jcd = .5; if (!air) r.h = r.g = ground(r); if (muto) return; if (k.secret) { r.sec++; const i = main.kids.indexOf(k); if (!r.secs.includes(i)) r.secs.push(i); stat('segreto'); puff(r, 6, [0xfff6c0, 0xffffff], 5); if (mine(r)) { snd('secret'); X.say('Passaggio segreto', 'good'); } return; } stat('strada'); if (mine(r)) X.say(k.kind === 'high' ? 'Strada alta' : 'Scorciatoia', 'good'); }
   function leaveRail(r, dir) {
     const p = r.path; if (!back(p, r.s, nr)) return false; const W = hwS(main, nr.s), toward = nr.x * dir < 0 || Math.abs(nr.x) < W; if (!toward || Math.abs(nr.x) > W + 6 || Math.abs(nr.y) > 11 || holeAt(main, nr.s, nr.x)) return false;
     toMain(r, nr, clamp(nr.x, -W + 1, W - 1), Math.max(.3, nr.y + r.h)); r.grind = null; fly(r, 9, true); r.lv = dir * 8; r.jcd = .6; r.combo.t = .75; if (mine(r)) snd('jump'); return true;
@@ -290,16 +290,16 @@ function makePlay(X) {
   }
 
   /* ---------- fisica di un rider ---------- */
-  const LAG = { ice: 2.4, mud: 7, volo: 5.4 };
+  const LAG = { ice: 2.4, mud: 7, volo: 9 };
   /* ogni liquido si guida a modo suo. lag prontezza (basso = scivola a lungo), top velocità, onda quanto la pendenza dell'onda ti sposta di lato,
      corr corrente laterale che serpeggia (m/s), pop quanto l'onda ti lancia, salita quanto pesa risalire un'onda (e quanto rende scenderla) */
   const FLUID = {
-    acqua: { lag: 3.9, top: .99, onda: 58, corr: 3.5, pop: 1, sal: .85, c: [0xffffff, 0xa8ecff] },
-    magma: { lag: 3.2, top: .97, onda: 51, corr: 2.6, pop: .9, sal: .9, c: [0xffd24a, 0xff5a1f], caldo: 1 },
-    birra: { lag: 4.2, top: 1, onda: 48, corr: 4.4, pop: 1, sal: .75, c: [0xfff6df, 0xf2b23a], punti: 'schiuma' },
-    cioccolata: { lag: 2.5, top: .9, onda: 41, corr: 2.2, pop: .8, sal: .6, c: [0x8a4a28, 0x5a2c18] },
-    melma: { lag: 2.9, top: .92, onda: 44, corr: 5.3, pop: .75, sal: .7, c: [0xb6ff4a, 0x4fae3a] },
-    soda: { lag: 4.4, top: 1.02, onda: 51, corr: 3.1, pop: 1.15, sal: .8, c: [0xffffff, 0xff9ad8], punti: 'bolla' }
+    acqua: { lag: 7.5, top: 1, onda: 30, corr: 1.2, pop: 1, sal: .85, c: [0xffffff, 0xa8ecff] },
+    magma: { lag: 6.5, top: .98, onda: 28, corr: 1, pop: .9, sal: .9, c: [0xffd24a, 0xff5a1f], caldo: 1 },
+    birra: { lag: 7, top: 1, onda: 28, corr: 1.3, pop: 1, sal: .75, c: [0xfff6df, 0xf2b23a], punti: 'schiuma' },
+    cioccolata: { lag: 5, top: .92, onda: 24, corr: .8, pop: .8, sal: .6, c: [0x8a4a28, 0x5a2c18] },
+    melma: { lag: 5.5, top: .94, onda: 26, corr: 1.5, pop: .75, sal: .7, c: [0xb6ff4a, 0x4fae3a] },
+    soda: { lag: 7.5, top: 1.02, onda: 30, corr: 1.1, pop: 1.15, sal: .8, c: [0xffffff, 0xff9ad8], punti: 'bolla' }
   };
   const fluidOf = z => FLUID[z && z.fluid] || FLUID.acqua;
   const corrente = (s, t) => .65 * Math.sin(s / 31 + t * .4) + .35 * Math.sin(s / 13 - t * .7);
@@ -324,6 +324,7 @@ function makePlay(X) {
     if (p === main && !r.fall && r.jcd <= 0 && X.st !== 'count') { const nz = zoneOf(p, r.s, r, 'railnet'); if (nz && snapNet(r, nz)) p = r.path; }
     if (!r.rem) rise(r); const rail = p.kind === 'rail', s00 = r.s; p.at(r.s, A);
     for (const k of TIMERS) if (r[k] > 0) r[k] = Math.max(0, r[k] - dt); if (r.hopN && r.hopT <= 0 && !r.air) r.hopN = 0; r.fat = Math.max(0, r.fat - dt * .22); if (r.use && (r.use.t += dt) > .8) r.use = null;
+    /* quanto sta guidando davvero (0..1): chi non tocca niente non viene aspettato né aiutato */ if (r.human) r.att = damp(r.att ?? 1, Math.abs(r.c.steer) > .08 || r.c.drift || Math.abs(r.c.sy) > .1 ? 1 : 0, .28, dt);
     const go = X.st !== 'count', stun = r.stun > 0, as = assist(r), z = r.zone = zoneOf(p, r.s, r), zk = z ? z.k : ''; r.gv = GRAV * (has('lunare') ? .6 : 1) * (zk === 'lowgrav' ? z.g || .45 : 1) * (ru && ru.grav ? clamp(ru.grav, .2, 2) : 1); const drp = zk === 'drop', fly_ = zk === 'glide' || drp;
     if (fly_ && !r.glide && !r.fall && go) { r.glide = true; r.dive = drp; r.aero = 0; r.flap = .25; r.rollB = !!r.c.drift; if (!r.air || r.vy < 9) fly(r, 10, true); r.real = true; r.hop = false; endDrift(r, true); r.held = false; r.trick && doneTrick(r); stat(drp ? 'tuffo' : 'volo'); if (mine(r)) snd(drp ? 'wind' : 'wings'); }
     else if (!fly_ && r.glide) { r.glide = false; r.glideEnd = true; r.airT = 0; r.up2 = false; r.aero = 0; r.vy = clamp(r.vy, -9, 5); if (mine(r)) snd('wingsIn'); }
@@ -332,6 +333,8 @@ function makePlay(X) {
     /* pollice nervoso: quando torni indietro lo sterzo ti anticipa e frena la deriva; il fondo corsa si apre solo se lo tieni */
     const r0 = stun ? 0 : c.steer; r.dr = damp(r.dr, clamp((r0 - r.r0) / dt, -9, 9), 14, dt); r.r0 = r0; const ret = !r.drift && !vol && (r.dr * r0 < 0 || r.dr * r.sm < 0), raw = ret ? clamp(r0 + r.dr * .13 * as, -1, 1) : r0, rate = raw * r.sm < 0 ? 16 : Math.abs(raw) > Math.abs(r.sm) ? 5.3 : 14; r.hold = Math.abs(r.sm) > .6 && r.dr * r.sm > -.5 ? Math.min(1, r.hold + dt * 1.8) : Math.max(0, r.hold - dt * 5);
     r.sm = to(r.sm, raw, rate * r.st.man * dt); const steer = r.sm * (r.drift || vol ? 1 : 1 - .3 * as * (1 - r.hold) * Math.abs(r.sm));
+    /* surf: una curva piena carica il bordo (r.carv), cambiare lato la scarica in velocità. Serpeggiare rende, andare dritti no */
+    if (wat && !r.air && go && !stun) { const a = Math.abs(r.sm), d = Math.sign(r.sm); if (a > .35) { if (r.carvS && r.carvS !== d && r.carv > .3) { boost(r, .25 + r.carv * .55, .95 + r.carv * .05, .6, r.carv > .8); stat('carv'); if (mine(r)) { snd('splash'); X.vib(10); } puff(r, 5 + r.carv * 9 | 0, fluidOf(r.zone).c, 10); r.carv = 0; } r.carvS = d; r.carv = Math.min(1, (r.carv || 0) + a * dt * 1.5); } else r.carv = Math.max(0, (r.carv || 0) - dt * .8); } else if (!wat) r.carv = 0;
     if (wat && !r.air) { if (Math.abs(r.sm) > .7) { const d = Math.sign(r.sm); if (r.carve && r.carve !== d && r.carT > 0) surfTrick(r, 'cutback', 1.8); r.carve = d; r.carT = .7; } }
     if (go && c.be && !stun) { if (r.en >= 25 && r.boost < .9) { r.en -= 25; boost(r, 1.3, 1, 1, true); if (mine(r)) { snd('boost'); X.vib(20); bump(.22); } X.fx.burst(vb.copy(r.w).addScaledVector(r.f, -1.4), 12, [r.d.glow, 0xffffff], 9, .3, .35, 0, va.copy(r.f).multiplyScalar(r.v * .55)); } else if (mine(r) && r.en < 25) X.say('Aria finita: fai trick', 'bad'); } c.be = false;
     if (c.ie) { if (go) useItem(r); c.ie = false; if (mine(r)) X.hudItem(); }
@@ -339,10 +342,10 @@ function makePlay(X) {
     const lim = limS(p, r.s), kv = A.k * r.v * r.v;
     if (go && !p.rail && p.kind !== 'rail' && !r.led && !stun && !vol) drifting(r, steer, dt, lim); else if (r.drift) endDrift(r, !stun);
     /* velocità: dipende da dove sei e da come guidi */
-    const ai = r.human ? 1 : r.ai.k || 1, gap = lead && lead !== r ? lead.prog - r.prog : 0; let top = BASE * r.st.top * (1 + r.flow * .035) * ai * (1 + r.slip * (has('scia') ? .14 : .07)) * (r.human ? 1 + clamp((gap - 60) / 700, 0, .045) : 1);
+    const ai = r.human ? 1 : r.ai.k || 1, gap = lead && lead !== r ? lead.prog - r.prog : 0; let top = BASE * r.st.top * (1 + r.flow * .035) * ai * (1 + r.slip * (has('scia') ? .14 : .07)) * (r.human ? .95 + .05 * Math.min(1, (r.att ?? 1) * 1.6) + (r.att ?? 1) * clamp((gap - 60) / 700, 0, .045) : 1);
     if (!r.drift && !rail && !r.led && !r.air) top *= 1 - .075 * clamp((Math.abs(kv) - 22) / 70, 0, 1) * (.3 + .7 * clamp(.5 - r.x * Math.sign(kv) / lim * .5, 0, 1)); // curva presa larga = si perde
-    if (wat) top = top * fl_.top * r.st.wat * (r.air ? 1 : 1 - r.muro * fl_.sal) + (+z.flow || 0); else if (zk === 'conveyor' && !r.air) top += +z.flow || 0; else if (zk === 'mud' && !r.air) top *= .74; else if (zk === 'ice') top *= 1.03;
-    if (drp) top = Math.max(top, 66 + Math.min(10, r.airT * 5)) + (r.c.sy < 0 ? 6 : -9) * Math.abs(r.c.sy); else if (vol) top = top * 1.07 * (r.human && as <= .75 ? X.time - (r.rgT ?? -9) < 1.6 ? 1.03 : .94 : 1) * r.st.air + r.aero;
+    if (wat) top = top * (r.human ? .955 + .05 * Math.min(1, Math.abs(r.lv) / 9) + .03 * (r.carv || 0) : 1) * fl_.top * r.st.wat * (r.air ? 1 : 1 - r.muro * fl_.sal) + (+z.flow || 0); else if (zk === 'conveyor' && !r.air) top += +z.flow || 0; else if (zk === 'mud' && !r.air) top *= .74; else if (zk === 'ice') top *= 1.03;
+    if (drp) top = Math.max(top, 66 + Math.min(10, r.airT * 5)) + (r.c.sy < 0 ? 6 : -9) * Math.abs(r.c.sy); else if (vol) top = top * 1.07 * (r.human && X.time - (r.rgT ?? -9) < 1.6 ? 1.04 : 1) * r.st.air + r.aero;
     if (r.boost > 0) top = Math.max(top, VB * r.bk * lerp(1, ai, .85)); if (r.star > 0) top = Math.max(top, 79); if (rail || r.led) top = Math.max(top, 63); if (r.mag > 0) top *= 1.2; if (r.ink > 0) top *= .9; if (r.slow > 0 && r.star <= 0) top *= .62; if (stun) top = 22;
     if (!drp) top *= A.t.y < 0 ? 1 + Math.min(.6, -A.t.y) * .3 : 1 - Math.min(.55, A.t.y) * .17;
     if (ru && ru.topMult) top *= clamp(ru.topMult, .6, 1.3); top = Math.min(top, VMAX); const fl = p.flowAt ? p.flowAt(r.s, r.x, X.time) : null; if (fl != null && fl === fl && !r.air) top *= clamp(fl, .5, 1.5); top = go ? Math.max(12, top) : 0;
@@ -354,12 +357,12 @@ function makePlay(X) {
     else {
       const side = Math.sign(r.x), room = lim - Math.abs(r.x);
       if (r.drift && !r.air) { const e = steer * r.drift, on = clamp(A.k * r.drift * 60, 0, 1); q = r.drift * (lerp(3.2, -1.6, on) + (e > 0 ? e * lerp(2.5, 7.2, on) : e * 8.5)) * r.st.man; }
-      else q = steer * LM * (vol ? (r.dive ? 1.25 : 1.8) * r.st.air : r.air ? .74 * r.st.air : 1) - push;
+      else q = steer * LM * (vol ? (r.dive ? 1.25 : 1.55) * r.st.air : r.air ? .74 * r.st.air : 1) - push;
       /* in volo e in acqua il vento e la corrente portano di lato: chi non corregge finisce fuori dalla linea veloce e perde velocità */
-      if (r.human && as <= .75 && (vol || wat && !r.air)) { q += Math.sin(r.s * (vol ? .026 : .034) + r.lap * 2.1 + .8) * (vol ? 6 : 6.5); const fuori = Math.abs(r.x) - (lim - (vol ? 5 : 2.4)); if (fuori > 0) r.v -= Math.max(0, r.v - 30) * clamp(fuori / 3, 0, 1) * 1.5 * dt; }
+      if (r.human && as <= .75 && (vol || wat && !r.air)) { const fuori = Math.abs(r.x) - (lim - (vol ? 5 : 2.4)); if (fuori > 0) r.v -= Math.max(0, r.v - 30) * clamp(fuori / 3, 0, 1) * 1.5 * dt; }
       if (r.mag > 0 && r.magT && r.magT.path === p && !r.air) q += clamp(r.magT.x - r.x, -1, 1) * 5;
       /* imbocco dei bivi: se sterzi verso una strada aperta e visibile la presa si allarga e il cuscino del bordo si toglie. I segreti restano da guadagnare */
-      let bocca = 0; if (r.human && p === main && !r.drift && !vol && as > .04) for (const k of p.kids) { if (k.kind === 'rail' || k.secret) continue; const d = wrap(k.s0 - r.s), sb = Math.sign(k.x0); if (d > 50 || d < -60 || !(steer * sb > .22) || !kidOpen(k, r) || d <= 0 && !near(k, r.s, n2)) continue; bocca = sb; q += sb * clamp(((d > 0 ? k.x0 : n2.x) - r.x) * sb * 1.3, 0, 7) * Math.min(1, as * 2); break; }
+      let bocca = 0; if (r.human && p === main && !r.drift && !vol && as > .04) for (const k of p.kids) { if (k.kind === 'rail') continue; const d = wrap(k.s0 - r.s), sb = Math.sign(k.x0); if (d > 50 || d < -60 || !(steer * sb > .22) || !kidOpen(k, r) || d <= 0 && !near(k, r.s, n2)) continue; bocca = sb; q += sb * clamp(((d > 0 ? k.x0 : n2.x) - r.x) * sb * 1.3, 0, 7) * Math.min(1, as * 2); break; }
       /* cuscino: vicino al bordo la spinta verso fuori si spegne, a meno che non sterzi deciso apposta */
       /* chi guida deve guidare: il cuscino resta ai bot, a chi sta già sterzando verso l'interno e a chi sceglie l'aiuto massimo */ const soft = r.drift ? 1 : bocca && bocca === side ? 0 : r.ai.want == null && (r.human ? as > .75 && steer * side < .8 || as > .04 && steer * side < -.12 : steer * side < .8) ? 1 : 0; if (soft && !r.air && q * side > 0) q = side * Math.min(q * side, Math.max(0, room - (r.drift ? .5 : .15)) * (r.drift ? 3.4 : 4.5));
       if (vol) { const rest = wrap(z.b - r.s), W = lerp(Math.min(limS(p, z.b + 4), lim), z.w ? Math.min(z.w / 2, Math.max(lim, 8)) : lim, smooth((rest - 25) / 110)) - 1; if (Math.abs(r.x) > W - 4) q -= side * clamp(Math.abs(r.x) - W + 4, 0, 6) * 3.2; }
@@ -420,20 +423,20 @@ function makePlay(X) {
   const TIMERS = ['stun', 'inv', 'shield', 'boost', 'star', 'mag', 'slow', 'jcd', 'ink', 'flick', 'dhop', 'hopT', 'actT', 'wvT', 'dlT', 'hitT', 'nmT', 'recG', 'surfT', 'carT'];
   /* volo: stick su = sali (piano), giù = picchiata (veloce). Il corridoio è morbido e verso la fine ti riporta giù da solo */
   function glideStep(r, dt) {
-    /* volo vero: la quota è energia. Giù = picchiata e velocità, su = la spendi; senza comandi si perde quota piano.
-       Salto = colpo d'ala, Derapa = avvitamento laterale che schiva. L'aiuto riporta a terra solo negli ultimi metri */
-    const z = r.zone || {}, top = z.top || (r.dive ? 12 : 24), c = r.c, sy = r.stun > 0 ? 0 : clamp(c.sy, -1, 1), end = z.b != null ? wrap(z.b - r.s) : 99, fast = clamp((r.v - 34) / 24, .25, 1.15);
-    let q = r.dive ? sy * 15 : sy > 0 ? sy * 14 * fast * r.st.air - 1 : sy * 20 - 3.4;
+    /* comando diretto: stick su = sali, giù = scendi, lasciato = tieni la quota. Salto = colpo d'ala, Derapa = avvitamento.
+       La picchiata dà velocità, la salita ne toglie poca. Un anello vicino alla tua linea ti accompagna dentro, solo se stai guidando */
+    const z = r.zone || {}, top = z.top || (r.dive ? 12 : 24), c = r.c, sy = r.stun > 0 ? 0 : clamp(c.sy, -1, 1), end = z.b != null ? wrap(z.b - r.s) : 99, guida = Math.abs(sy) + Math.abs(c.steer) > .12;
+    r.fermo = guida ? 0 : (r.fermo || 0) + dt; let q = r.dive ? sy * 16 : sy > 0 ? sy * 19 * r.st.air : sy < 0 ? sy * 22 : r.fermo > 1.4 ? -3.5 : 0;
     r.flap = Math.max(0, r.flap - dt); r.rollT = Math.max(0, r.rollT - dt); const live = r.stun <= 0 && end > 25;
-    if (c.je && live && r.flap <= 0) { r.flap = .62; r.vy = Math.max(r.vy, 0) + (r.dive ? 7 : 10); r.aero = Math.max(-9, r.aero - 2.5); stat('colpo'); FXS('polvere', r.w, { col: 0xffffff }); if (mine(r)) { snd('flap'); X.vib(12); } }
+    if (c.je && live && r.flap <= 0) { r.flap = .5; r.vy = Math.max(r.vy, 0) + (r.dive ? 8 : 12); stat('colpo'); FXS('polvere', r.w, { col: 0xffffff }); if (mine(r)) { snd('flap'); X.vib(12); } }
     c.je = false;
-    if (c.drift && !r.rollB && live && r.rollT <= 0) { const d = Math.abs(c.steer) > .15 ? Math.sign(c.steer) : Math.sign(r.lv) || 1; r.rollT = .85; r.lv = d * 27; r.sm = d; r.inv = Math.max(r.inv, .4); if (!r.trick) { setTrick(r, 'barrel'); if (r.trick) r.trick.dir = d; } if (mine(r)) { snd('roll2'); X.vib(12); } }
+    if (c.drift && !r.rollB && live && r.rollT <= 0) { const d = Math.abs(c.steer) > .15 ? Math.sign(c.steer) : Math.sign(r.lv) || 1; r.rollT = .8; r.lv = d * 27; r.sm = d; r.inv = Math.max(r.inv, .4); if (!r.trick) { setTrick(r, 'barrel'); if (r.trick) r.trick.dir = d; } if (mine(r)) { snd('roll2'); X.vib(12); } }
     r.rollB = !!c.drift;
-    if (!r.dive) r.lv += Math.sin(X.time * .8 + r.s * .012) * 5 * dt * (r.human ? 1 : .3);
-    for (const u of P.lifts) if (Math.abs(wrap(u.s - r.s)) < u.r * 1.6 && Math.abs(u.x - r.x) < u.r) { q += 15 * (u.pow || 1); r.aero = Math.min(16, r.aero + 14 * dt); if (!r.up2) { r.up2 = true; if (mine(r)) snd('updraft'); } }
-    q = Math.min(q, (top - r.h) * 2.2); q = Math.max(q, (1.7 - r.h) * 4); if (end > 0 && end < 62) q = lerp(q, clamp((2.6 - r.h) / Math.max(.3, end / Math.max(30, r.v)), -24, 6), smooth(1 - end / 62));
-    r.vy = damp(r.vy, q, r.flap > .35 ? 1.6 : 5, dt); r.h = clamp(r.h + r.vy * dt, .6, top + 4); r.airT += dt;
-    r.aero = clamp(r.aero + (-r.vy * 1.25 - .8 - r.aero * .42) * dt, -8, 21); if (r.h < 2.1 && end > 62 && !r.dive) r.aero = Math.max(-13, r.aero - 16 * dt); // rasoterra si striscia: conviene risalire
+    for (const u of P.lifts) if (Math.abs(wrap(u.s - r.s)) < u.r * 1.6 && Math.abs(u.x - r.x) < u.r) { q += 12 * (u.pow || 1); r.aero = Math.min(14, r.aero + 12 * dt); if (!r.up2) { r.up2 = true; if (mine(r)) snd('updraft'); } }
+    if (guida && !r.dive) for (const g of P.rings) { const d = wrap(g.s - r.s); if (d < 4 || d > 75) continue; const T = d / Math.max(30, r.v), ex = g.x - (r.x + r.lv * T * .5), eh = g.h - .8 - (r.h + r.vy * T * .5); if (Math.abs(ex) < g.r * 1.9 && Math.abs(eh) < g.r * 1.9) { const k = (r.human ? 1.5 : 1) * (1 - d / 90); r.lv += clamp(ex, -7, 7) * k * 2.2 * dt; q += clamp(eh, -7, 7) * k; } break; }
+    q = Math.min(q, (top - r.h) * 3); q = Math.max(q, (1.7 - r.h) * 4); if (end > 0 && end < 62) q = lerp(q, clamp((2.6 - r.h) / Math.max(.3, end / Math.max(30, r.v)), -24, 6), smooth(1 - end / 62));
+    r.vy = damp(r.vy, q, r.flap > .3 ? 2.2 : 9.5, dt); r.h = clamp(r.h + r.vy * dt, .6, top + 4); r.airT += dt;
+    r.aero = clamp(r.aero + ((r.vy < 0 ? -r.vy * .75 : -r.vy * .3) - r.aero * .55) * dt, -4, 16); if (r.human && r.fermo > 1.2 && !r.dive) r.aero = Math.max(-16, r.aero - 20 * dt); // chi non guida plana piano e resta indietro
     for (const g of P.rings) { const d = wrap(g.s - r.s); if (d < .5 && d > -2.5 && Math.abs(g.x - r.x) < g.r && Math.abs(g.h - r.h - .8) < g.r && r.rg !== g.i) { r.rg = g.i; r.rgT = X.time; boost(r, .75, .99, .8); r.en = Math.min(100, r.en + 4); stat('anello'); g.hot = X.now; if (g.o) g.o.hot = X.now; puff(r, 10, [0xffd21f, 0xffffff]); if (mine(r)) { snd('ring', g.i % 6); X.vib(10); } } }
   }
   function finishStep(r, dt, go) {
@@ -450,7 +453,7 @@ function makePlay(X) {
       else if (ho) fly(r, 0, false);
       else {
         const sl = (g - r.g) / dt; if (wat && r.gr > 3.6 && sl < r.gr * .45 && r.wvT <= 0 && r.v > 30 && go) { const hb = r.held ? 2 + r.ch * 5 : 0; r.h = g; r.wvT = 1.1; const pf = fluidOf(r.zone).pop; fly(r, clamp(5 + r.gr * .85, 7.5, 13) * r.st.wat * pf + hb, true); r.wave = true; stat('onda'); puff(r, 14, fluidOf(r.zone).c, 13); if (mine(r)) { snd('splash'); X.say('Onda: trick', 'tip'); } }
-        else { if (wat && r.gr > 1.7 && r.gr <= 3.6 && sl < 0 && go && r.v > 34) surfTrick(r, 'floater', 2.6); const d = g - r.h; if (Math.abs(d) > .35) { p.at(r.s, A); r.off.addScaledVector(A.u, -d); if (d > 1.1) r.v *= .92; } r.h = g; }
+        else { if (wat && r.gr > 1.7 && r.gr <= 3.6 && sl < 0 && go && r.v > 34) surfTrick(r, 'floater', 2.6); const d = g - r.h; if (Math.abs(d) > .35) { p.at(r.s, A); r.off.addScaledVector(A.u, -d); if (d > 1.1) r.v *= .92; } r.h = wat ? clamp(damp(r.h, g, 16, dt), g - .12, g + .35) : g; }
         if (p === main) r.ok = r.s;
       }
       if (p2 !== p || r.path !== p) { r.gr = 0; r.prog = r.lap * L + X.mainS(r); return; } // atterrato altrove: si riparte dal passo dopo
@@ -608,7 +611,7 @@ function makePlay(X) {
   function think(r, dt, D) {
     const a = r.ai, c = r.c, p = r.path, M_ = MINDS[r.i % 8], me = X.me, gap = me ? r.prog - me.prog : 0; p.at(r.s, A); p.at(r.s + 22, B); c.je = false; c.sy = 0;
     const wave = 1 + Math.sin(X.time * .16 + r.i * 2.1 + P.seed % 7) * .026, lim = limS(p, r.s + 10), W = lim - .5; // giornate sì e no: la classifica si muove
-    a.k = r.human ? 1 : D.k * wave * (BOT_K[track.def.id] || 1) * (D.raw ? 1 : gap > 40 ? /* aspettano meno: chi non guida resta indietro davvero */ lerp(1, D.b < .4 ? .89 : .925, clamp((gap - 40) / 140, 0, 1)) : gap < -40 ? lerp(1, D.b < .4 ? 1.15 : 1.08, clamp((-gap - 40) / (D.b < .4 ? 110 : 180), 0, 1)) : 1) * (lead && lead !== r ? 1 + clamp((lead.prog - r.prog - 30) / 900, 0, .05) : .99);
+    a.k = r.human ? 1 : D.k * wave * (BOT_K[track.def.id] || 1) * (D.raw ? 1 : gap > 60 ? /* aspettano poco, e solo chi guida */ lerp(1, D.b < .4 ? .93 : .97, clamp((gap - 60) / 200, 0, 1) * Math.min(1, (me.att ?? 1) * 1.5)) : gap < -40 ? lerp(1, D.b < .4 ? 1.15 : 1.08, clamp((-gap - 40) / (D.b < .4 ? 110 : 180), 0, 1)) : 1) * (lead && lead !== r ? 1 + clamp((lead.prog - r.prog - 30) / 900, 0, .05) : .99);
     a.t -= dt; if (a.t <= 0) { a.t = 1.4 + Math.random() * 2.4; a.x = (Math.random() * 2 - 1) * M_[4]; }
     let tx = a.x * (p === main ? 1 : .35) + clamp(B.k * 200, -.5, .5) * W, press = false; a.want = null;
     if (r.glide) {
@@ -616,7 +619,7 @@ function makePlay(X) {
       c.drift = c.jump = false; itemAI(r, dt, M_); return;
     }
     if (p === main) {
-      for (let i = 0; i < p.kids.length; i++) { const k = p.kids[i], d = wrap(k.s0 - r.s); if (d < -190 || d > 130 || !kidOpen(k, r)) continue; const key = r.lap + ':' + i; if (a.plan[key] == null) a.plan[key] = Math.random() < (k.secret ? !r.human && D.b >= 1 ? .035 : 0 : r.human ? .8 : k.kind === 'rail' ? .3 + M_[1] * .4 : .2 + D.b * .2 + M_[2] * .25); if (!a.plan[key]) continue; if (d > 0) { tx = clamp(k.x0 || 0, -W, W); a.want = k; if (k.kind === 'high') press = p.ramps.some(q => { const e = wrap(q.s - r.s); return e > 0 && e < 55; }); } else if (d > -60 && near(k, r.s, nr) && nr.y < 1.4 && Math.abs(nr.x) < lim + 2.5) { tx = clamp(nr.x, -W, W); a.want = k; } }
+      for (let i = 0; i < p.kids.length; i++) { const k = p.kids[i], d = wrap(k.s0 - r.s); if (d < -190 || d > 130 || !kidOpen(k, r)) continue; const key = r.lap + ':' + i; if (a.plan[key] == null) a.plan[key] = Math.random() < (k.secret ? .12 : r.human ? .8 : k.kind === 'rail' ? .3 + M_[1] * .4 : .2 + D.b * .2 + M_[2] * .25); if (!a.plan[key]) continue; if (d > 0) { tx = clamp(k.x0 || 0, -W, W); a.want = k; if (k.kind === 'high') press = p.ramps.some(q => { const e = wrap(q.s - r.s); return e > 0 && e < 55; }); } else if (d > -60 && near(k, r.s, nr) && nr.y < 1.4 && Math.abs(nr.x) < lim + 2.5) { tx = clamp(nr.x, -W, W); a.want = k; } }
       if (!r.item2) for (const b of P.boxes) if (b.t <= 0 && b.path === p) { const d = wrap(b.s - r.s); if (d > 5 && d < 52 && Math.abs(boxX(b) - tx) < 3.6 && !a.want) { tx = boxX(b); break; } }
       for (const q of P.props) { const d = wrap(q.s - (q.len || 12) - r.s); if (d > 4 && d < 60 && Math.abs((q.x || 0) - tx) < 4 && !a.want) tx = M_[1] > .45 ? q.x || 0 : tx; }
       for (const z of P.haz) { const d = wrap(z.s - r.s); if (d < 1 || d > 62) continue; hazState(z, X.time + d / Math.max(30, r.v), hz); if (z.k === 'geyser') { if (M_[1] > .5 && hz.on) tx = hz.x; continue; } if (!hz.on && z.k !== 'gate') continue; tx = around(tx, hz.x, z.k === 'gate' ? 5.6 : (z.w || HAZ[z.k].w) + 1.4, r.x, W); if (z.k === 'spinner' && Math.abs(r.x - hz.x) < 7) press = d > r.v * .16; }
@@ -660,12 +663,11 @@ function makePlay(X) {
       for (const [f, x, r] of z.lifts || []) P.lifts.push({ s: (a + f * len) % L, x, r: r || 4 }); }
   }
   function reset(seed) {
-    seed = (seed >>> 0) || 1; P.seed = seed; P.fresh = true; const R = rng(seed); P.ev = EVENTS[R() * EVENTS.length | 0]; if (X.mode === 'time' || X.mode === 'week') P.ev = EVENTS[0]; P.ents = []; P.shots.length = 0; P.drones.length = 0; P.hits = []; P.stats = {}; P.myTricks = 0; stormT = -99; lead = null; idN = 0; P.boxes = []; sync(); if (mech && mech.reset) mech.reset();
+    seed = (seed >>> 0) || 1; P.seed = seed; P.fresh = true; const R = rng(seed); R(); P.ev = EVENTS[0]; P.ents = []; P.shots.length = 0; P.drones.length = 0; P.hits = []; P.stats = {}; P.myTricks = 0; stormT = -99; lead = null; idN = 0; P.boxes = []; sync(); if (mech && mech.reset) mech.reset();
     const bad = s => { const z = zoneOf(main, s, null); return holeAt(main, s, 0) || z && (z.k === 'glide' || z.k === 'drop' || z.k === 'railnet'); }, free = s => !bad(s) && !P.haz.some(z => Math.abs(wrap(z.s - s)) < 9), add = (path, s, x, k, h = 0, mv = 0) => P.boxes.push({ path, s, x, x0: x, k, h, mv, ph: R() * TAU, t: 0 });
     if (X.mode !== 'time' && mod() !== 'purezza') {
-      (track.def.boxes || []).forEach(u => { let s = main.sOf(Array.isArray(u) ? u[0] : u) + (R() - .5) * 24; for (let n = 0; n < 40 && !free(s); n++) s = (s + 5) % L; const w = hwS(main, s), n = w < 7 ? 2 : w > 14 ? 6 : 4, st = Math.min(4, (w * 2 - 4) / n), mv = R() < (has('caos') ? .95 : .3) ? st * .5 + R() * st * .5 : 0, dbl = R() * n | 0, sh = (R() - .5) * 2; for (let j = 0; j < n; j++) add(main, (s + (R() < .3 ? (j % 2) * 5 : 0) + L) % L, clamp((j - (n - 1) / 2) * st + sh, -w + 1.4, w - 1.4), j === dbl && R() < .6 ? 1 : 0, 0, mv); });
-      for (const k of main.kids) if (k.kind !== 'rail') add(k, k.len * (.45 + R() * .15), (R() - .5) * 4 * clamp(k.hw / 5, .3, 1), k.kind === 'high' || k.secret || R() < .3 ? 2 : 1);
-      const nG = has('oro') ? 7 : 2; for (let i = 0; i < nG; i++) { const air = main.ramps.length && R() < .5, q = main.ramps[R() * main.ramps.length | 0]; if (air) add(main, (q.s + 13 + R() * 10) % L, q.x + (R() - .5) * 8, 2, 4.6); else { const s = 80 + R() * (L - 160); if (free(s)) add(main, s, (R() < .5 ? -1 : 1) * (hwS(main, s) - 1.5), 2); } }
+      (track.def.boxes || []).forEach(u => { let s = main.sOf(Array.isArray(u) ? u[0] : u) + (R() - .5) * 24; for (let n = 0; n < 40 && !free(s); n++) s = (s + 5) % L; const w = hwS(main, s), n = w < 7 ? 2 : w > 14 ? 4 : 3, st = Math.min(4, (w * 2 - 4) / n), mv = R() < (has('caos') ? .95 : .3) ? st * .5 + R() * st * .5 : 0, dbl = R() * n | 0, sh = (R() - .5) * 2; for (let j = 0; j < n; j++) add(main, (s + (R() < .3 ? (j % 2) * 5 : 0) + L) % L, clamp((j - (n - 1) / 2) * st + sh, -w + 1.4, w - 1.4), 0, 0, 0); });
+      for (const k of main.kids) if (k.kind !== 'rail') add(k, k.len * (.45 + R() * .15), (R() - .5) * 4 * clamp(k.hw / 5, .3, 1), 0);
     } else if (X.mode === 'time') for (const r of X.riders) { r.item = 'turbo3'; r.itemN = 3; }
     P.shift = R() * 10; for (const z of P.haz) z.p0 == null ? z.p0 = z.p || 0 : 0; for (const z of P.haz) z.p = z.p0 + P.shift; for (const r of X.riders) r.ev = P.ev.n; actorsAt(0);
   }
@@ -718,7 +720,7 @@ function makePlay(X) {
     const at = (k, path, s, x, h, ry, sx, sy, sz, col, spin) => { const m = meshes[k]; if (!m || m.count >= m.instanceMatrix.count) return; path.at(s, A); if (!near2(A.p)) return; basis(m4, A, x, h); if (ry) m4.multiply(rot.makeRotationY(ry)); if (spin) m4.multiply(rot.makeRotationZ(spin)); m4.scale(vs.set(sx, sy, sz)); if (col != null) m.setColorAt(m.count, cc.set(col)); m.setMatrixAt(m.count++, m4); };
     const ring = (path, s, x, r, col) => at('segno', path, s, x, .14 + (path.ground ? path.ground(s, x, T) || 0 : 0), 0, r, 1, r, col);
     P.vBox.length = P.vMine.length = P.vShot.length = 0; // le casse le disegna game.js; qui aloni per quelle doppie e d'oro
-    for (const b of P.boxes) { b.x = boxX(b); if (b.t > 0) continue; P.vBox.push(b); if (b.k) at('alone', b.path, b.s, b.x, 1.7 + b.h, now * 2.4, 1, 1, 1, b.k === 2 ? 0xffc400 : 0x5fe0ff); if (b.k === 2) at('alone', b.path, b.s, b.x, 1.7 + b.h, -now * 2.4, 1, 1, 1, 0xfff07a); }
+    for (const b of P.boxes) { b.x = boxX(b); if (b.t > 0) continue; P.vBox.push(b); }
     for (const e of P.ents) { const g = Math.min(1, e.age * 4) * Math.min(1, e.t / 1.2); if (P.life) { e.path.at(e.s, A); if (A.p.distanceToSquared(X.cam.position) > 64) at('nube', e.path, e.s, e.x, .1, e.s, 1.7 * g, 1.4 * g, 1.7 * g); } else for (let i = 0; i < 6; i++) { const a = i * 1.047 + e.s, q = 2.3 + Math.sin(now * 2 + i) * .5; at('fumo', e.path, e.s + Math.sin(a) * 2.4, e.x + Math.cos(a) * 2.2, 1.3 + (i % 3) * .7, 0, q * g, q * g * .85, q * g, i % 2 ? 0xffffff : 0xcfc2ee); } }
     for (const q of P.spots) { const g = q.path.ground(q.s, q.x, T); if (q.k === 'schiuma') for (let i = 0; i < 4; i++) { const a = i * 1.6 + q.ph; at('schiuma', q.path, q.s + Math.sin(a) * q.r * .5, q.x + Math.cos(a) * q.r * .5, g + .1, a, q.r * .55, 1 + Math.sin(now * 2 + i) * .1, q.r * .55); } else { const b = bolla(q, T), k = b > 0 ? .5 + b * .5 : 1 + (1 + b) * .35; if (b > 0 || b < -.6) at('bolla', q.path, q.s, q.x, g + .3, 0, q.r * k, q.r * k * .75, q.r * k); ring(q.path, q.s, q.x, q.r, b > .7 || b < 0 ? 0xffffff : 0xff9ad8); } }
     for (const s of P.shots) { if (s.y === 'impulso') P.life ? at('a_impulso', s.path, s.s, s.x, .9 + s.h, Math.PI, 1.25, 1.25, 1.25) : at('h_impulso', s.path, s.s, s.x, 1 + s.h, now * 9, 1.5, 1.5, 1.5); else at('disco', s.path, s.s, s.x, .9 + s.h, now * 14, 1, 1, 1); if (s.y === 'impulso' && s.tg) ring(s.tg.path, s.tg.s, s.tg.x, 1.7 + Math.sin(now * 14) * .25, 0x4fe3ff); }

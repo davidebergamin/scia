@@ -5,7 +5,7 @@ global.window = global; global.self = global; global.document = { createElement:
 global.matchMedia = () => ({ matches: false }); global.addEventListener = () => { }; global.Snd = { play() { }, level() { } }; console.warn = () => { };
 { const m = { exports: {} }; new Function('module', 'exports', fs.readFileSync(P + 'three.min.js', 'utf8'))(m, m.exports); global.THREE = m.exports; }
 const cx = (s, f) => vm.runInThisContext(s, { filename: f }), F = f => cx(fs.readFileSync(f, 'utf8'), f);
-F(process.env.CORE||P + 'core.js'); for (const f of ['assets_env.js', 'assets_life.js']) if (fs.existsSync(P + f)) F(P + f);
+if (fs.existsSync(P + 'snello.js')) F(P + 'snello.js'); F(process.env.CORE||P + 'core.js'); for (const f of ['assets_env.js', 'assets_life.js']) if (fs.existsSync(P + f)) F(P + f);
 { const b = fs.readFileSync(P + 'boards.js', 'utf8'); cx(b.slice(0, b.indexOf('const BOARD_KIT')), 'boards.js'); }
 F(process.env.PLAY || P + 'play.js');
 if (fs.existsSync(P + 'maps/spazio.js') && !process.env.SENZA) F(P + 'maps/spazio.js');
