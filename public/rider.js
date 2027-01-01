@@ -339,12 +339,10 @@ const JUMP = {
     keys([0, { hy: .44, hf: -.06, hp: .4, hw: 1.3, cp: .5, cw: .35, by: .18, bw: .82, bp: .08, Ff: -.74, Fy: .6, Fa: .2, Rf: .72, Ry: .98, Ra: -.1, cF: -.2, cR: -.2, kw: -.2 }])],
   giu: keys([0, { hy: .84, ha: .02, hp: .1, cp: .34, kp: .3, bp: -.12, by: -.04, Ff: -.6, Fy: .56, Fa: .46, Rf: .66, Ry: .64, Ra: -.42, cF: .1, cR: .1 }]),
   terra: keys([0, { hy: .5, cp: .6, Ff: -.6, Fy: .3, Fa: .4, Rf: .64, Ry: .36, Ra: -.4 }], [.22, { hy: .26, hf: -.12, hp: .7, cp: .98, kp: .1, Ff: -.66, Fy: -.02, Fa: .34, Rf: .7, Ry: .02, Ra: -.34, cF: .5, cR: .5 }], [.6, { hy: .6, hp: .3, cp: .4, Ff: -.46, Fy: .5, Fa: .42, Rf: .54, Ry: .56, Ra: -.42 }], [1, {}]) };
-const GRD = { // basso sulle ginocchia, braccia larghe a cercare l'equilibrio: da dietro si legge subito
-  '50-50': keys([0, { hy: .38, hf: -.05, hp: .5, hw: .95, cp: .6, cw: .8, Ff: -.68, Fy: .5, Fa: .3, Rf: .7, Ry: .72, Ra: -.2, cF: -.35, cR: -.35 }]),
-  nosegrind: keys([0, { hy: .42, ha: .22, hp: .4, bp: -.32, by: .1, cp: .5, cw: .9, cr: .14, hr: .15, Ff: -.6, Fy: .18, Fa: .42, Rf: .66, Ry: 1.02, Ra: -.2, cF: -.2, cR: -.4 }]),
-  boardslide: keys([0, { hy: .37, hf: -.12, bw: 1.5, hw: .25, cw: .1, cp: .5, kw: .1, Ff: -.7, Fy: .66, Fa: .25, Rf: .72, Ry: .5, Ra: -.15, cF: -.35, cR: -.35 }]),
-  tailslide: keys([0, { hy: .4, ha: -.2, bw: 1.05, bp: .3, by: .08, hw: .5, cw: .3, cp: .45, cr: -.18, Ff: -.62, Fy: 1.0, Fa: .3, Rf: .72, Ry: .2, Ra: -.3, cF: -.4, cR: -.2 }]),
-  darkslide: { t: [0], c: NEWT.darkslide.c, v: [NEWT.darkslide.v[3]], w: [NEWT.darkslide.w[3]] }, nosemanual: { t: [0], c: NEWT.nosemanual.c, v: [NEWT.nosemanual.v[2]], w: [NEWT.nosemanual.w[2]] } };
+const SL = (v = {}) => keys([0, { hy: .4, hf: -.06, bw: 1.55, by: 0, bp: 0, br: 0, ba: 0, hw: .25, cw: .1, cp: .42, kw: .1, Ff: -.7, Fy: .6, Fa: .22, Rf: .72, Ry: .52, Ra: -.15, cF: -.3, cR: -.3, ...v }]);
+const GRD = { /* v3.13: la tavola sta SEMPRE di traverso col filo al centro (boardslide), mai appoggiata di punta */
+  '50-50': SL(), nosegrind: SL({ hy: .44, Fy: .74, Ry: .4 }), boardslide: SL(), tailslide: SL({ bw: -1.55, hw: -.25, cw: -.1, kw: -.1, Fy: .5, Ry: .64 }),
+  darkslide: { t: [0], c: NEWT.darkslide.c, v: [NEWT.darkslide.v[3]], w: [NEWT.darkslide.w[3]] }, nosemanual: SL({ hy: .28, hf: -.1, cp: .7, Fy: .36, Ry: .74 }) };
 /* impennate leggibili: presa di velocità, colpi, oggetti, volo, surf, sguardo indietro, emote */
 const pz = o => keys([0, o]);
 const DRV = {
@@ -508,7 +506,7 @@ class RiderMesh {
     if (ad > .01) Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), -dr * .2)); if (menu) Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), Math.sin(t * .95) * .025));
     if (s.wa > .01 && !TR) Q.multiply(q1.setFromAxisAngle(_ax.set(1, 0, .4).normalize(), Math.sin(t * 2.7) * .06 * s.wa)); if (s.wa > .01 && !TR && !o.air) Q.multiply(q1.setFromAxisAngle(_ax.set(0, 0, 1), -L * .2 * s.wa));
     if (win && sty === 'nova' || en === 'dance') Q.multiply(q1.setFromAxisAngle(_ax.set(0, 1, 0), sst(.62, .98, (en ? s.et / 6.4 : t / 3.6) % 1) * PI2));
-    R.position.set(0, cy, 0).sub(_p[0].set(0, cy, 0).applyQuaternion(Q)); R.position.y += hop; if (hitting && hk === 'shake') R.position.x += Math.sin(t * 75) * .035 * (1 - s.hitT); if (win && sty === 'lira') R.position.y += Math.max(0, Math.sin((t / .7 % 1) * Math.PI)) * .25;
+    const pv = o.grind && !TR && !hitting ? 0 : cy; /* sul rail si oscilla attorno al filo, non attorno al corpo: la tavola resta centrata */ R.position.set(0, pv, 0).sub(_p[0].set(0, pv, 0).applyQuaternion(Q)); R.position.y += hop; if (hitting && hk === 'shake') R.position.x += Math.sin(t * 75) * .035 * (1 - s.hitT); if (win && sty === 'lira') R.position.y += Math.max(0, Math.sin((t / .7 % 1) * Math.PI)) * .25;
     const sq = clamp(x[I.sq] + (o.air ? clamp((o.vy || 0) * .003, -.05, .06) : 0) + bo * -.02 - (hitting && hk === 'bounce' ? Math.max(0, .3 - s.hitT * 2) : 0), -.3, .18); R.scale.set(1 - sq * .5, 1 + sq, 1 - sq * .5 + bo * .05);
     /* ---- tavola ---- */
     const bp = _p[1].set(-m * x[I.bf], x[I.by] + rum + (tid === 'kickflip' || tid === 'shuvit' ? Math.sin(Math.PI * sst(.08, .78, tt)) * .16 : 0), -x[I.ba]), bq = _q[1].setFromEuler(_eu.set(x[I.bp] + flipP, m * x[I.bw] + flipY, -m * x[I.br] + flipR + (idle ? Math.sin(t * 1.3) * .02 : 0))); if (tid === 'impossible' && flipP) { const F = _p[2].set(0, .42, -.36), h = sst(.1, .2, tt) * sst(.92, .8, tt); bp.lerp(_p[3].set(0, -.02, .02).applyQuaternion(bq).multiplyScalar(-1).add(F).sub(_p[4].set(0, 0, -.36).applyQuaternion(bq)), h); } this.board(bq, bp);

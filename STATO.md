@@ -87,3 +87,9 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 - `GU.derapa` lat 16,5: usa lo stesso comando dello sterzo (`inp.x`), circa 12% più lenta. Segue le impostazioni del giocatore.
 - Trick, cambi di rail, surf e cambio lato della derapata guardano quanto è girato il dito (`c.sd`, `voglia` in play.js), non la sensibilità: con lo sterzo calmo non scattavano più bene.
 - Online su scia.
+
+## v3.13 (1/1/2027, richieste di Davide): rail di traverso, derapata a 3 livelli
+- Rail: `GRD` in rider.js, la tavola è SEMPRE di traverso col filo al centro. Via le pose di punta; la posa non cambia più da sola.
+- Derapata: chi gioca non cambia lato da solo, deve lasciare e rifarla. Il controsterzo allarga soltanto (x .6).
+- Tre livelli a TEMPO (1 / 2,2 / 3,7 s sul dritto, più in fretta in curva). Colori `DC` in fx.js (azzurro, arancione, viola-rosa) su fiamma del turbo, scintille, tasto Derapa e anello del tasto Turbo (`#dlF`). `r._tl` tiene il colore sulla spinta.
+- Online su scia.

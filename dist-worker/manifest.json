@@ -35,8 +35,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
-  "hash": "770752db613946c71a0a1a1ce19fe992",
-  "size": 84882,
+  "hash": "b2c6b17a75b6e1bfc80f4fc99ad1445c",
+  "size": 85740,
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
@@ -65,8 +65,8 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "2795070036336b26dc223c5493efa7ae",
-  "size": 81017,
+  "hash": "b8eefbec7eae0d3ee97b83bc8297f8df",
+  "size": 81694,
   "type": "text/html; charset=utf-8"
  },
  "/intro.js": {
@@ -165,8 +165,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/play.js": {
-  "hash": "f897dfbb0e41184fb7ea273fe24bd819",
-  "size": 133325,
+  "hash": "17b596287d23984f64b8be3ae0a790bf",
+  "size": 133740,
   "type": "text/javascript; charset=utf-8"
  },
  "/preview/baia.mp4": {
@@ -480,8 +480,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/rider.js": {
-  "hash": "0fbed5d02110493f5c454fa3007d7363",
-  "size": 122552,
+  "hash": "8234767514cf502de66c91631a77b1f0",
+  "size": 122356,
   "type": "text/javascript; charset=utf-8"
  },
  "/room.js": {
@@ -510,8 +510,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/ui.js": {
-  "hash": "fb2f3177a57a4e1753063bc6922cfba2",
-  "size": 57175,
+  "hash": "f47e94d8ef5af3852932048945dcb487",
+  "size": 57384,
   "type": "text/javascript; charset=utf-8"
  },
  "/vie.js": {
