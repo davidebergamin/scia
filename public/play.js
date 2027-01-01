@@ -297,8 +297,8 @@ function makePlay(X) {
      dem quanta curva tocca al giocatore (1 = tutta; .7 = la pista aiuta, resta da sterzare ma non si lotta), dri quanto in fretta il muso si raddrizza a stick lasciato, max angolo massimo */
   const GU = {
     /* v3.6: lo stick decide la VELOCITÀ laterale, non una rotazione che si accumula. lat m/s a fondo corsa, k quanto in fretta ci si arriva (e ci si raddrizza a stick lasciato), grip spinta massima: una curva più stretta di così si fa solo derapando */
-    strada: { lat: 22, k: 9.5, grip: 220, dem: .6, max: .62 }, aria: { lat: 24, k: 8, grip: 170, dem: .6, max: .6 }, derapa: { w0: 1.15, cur: .95, grip: 132, dem: 1, max: .66 },
-    acqua: { lat: 23, k: 8, grip: 190, dem: .65, max: .62 }, volo: { lat: 32, k: 8, grip: 230, dem: .8, max: .65 }, tuffo: { lat: 28, k: 7, grip: 180, dem: .7, max: .6 }, ghiaccio: { lat: 24, k: 4.6, grip: 110, dem: .8, max: .62 }, fango: { lat: 20, k: 10, grip: 170, dem: .85, max: .52 } };
+    strada: { lat: 20.5, k: 9.5, grip: 220, dem: .6, max: .62 }, aria: { lat: 21, k: 8, grip: 170, dem: .6, max: .6 }, derapa: { w0: 1.15, cur: .95, grip: 132, dem: 1, max: .66 },
+    acqua: { lat: 21.5, k: 8, grip: 190, dem: .65, max: .62 }, volo: { lat: 30, k: 8, grip: 230, dem: .8, max: .65 }, tuffo: { lat: 28, k: 7, grip: 180, dem: .7, max: .6 }, ghiaccio: { lat: 24, k: 4.6, grip: 110, dem: .8, max: .62 }, fango: { lat: 20, k: 10, grip: 170, dem: .85, max: .52 } };
   const guTipo = (r, zk) => r.drift && !r.air ? GU.derapa : r.glide ? r.dive ? GU.tuffo : GU.volo : r.air ? GU.aria : r.mode === 'acqua' ? GU.acqua : zk === 'ice' ? GU.ghiaccio : zk === 'mud' ? GU.fango : GU.strada;
   const domanda = (g, as) => g.dem * lerp(1, .5, as); // impostazione Aiuto: a metà chiede tre quarti della curva
   /* stick che serve per avere l'accelerazione laterale a (per chi guida da solo) */
@@ -306,7 +306,7 @@ function makePlay(X) {
   function guida(r, steer, k, dt, as, zk, lat) {
     const g = guTipo(r, zk), v = Math.max(8, r.v), K = k * v, D = domanda(g, as), man = r.st.man * (r.glide || r.air ? r.st.air : 1); let a;
     if (g === GU.derapa) { const d = r.drift, e = steer * d; r.om = d * Math.min((.42 + .62 * e) * g.w0 * man + g.cur * Math.max(0, K * d) * D * clamp(.75 + .5 * e, .2, 1.1), g.grip / v); a = v * r.om; }
-    else { const L = g.lat * man * clamp(v / 42, .45, 1.08), t = steer * L, giro = t * r.lv < 0 || Math.abs(t) < Math.abs(r.lv) ? 1.8 : 1; a = clamp((t - r.lv) * g.k * giro, -g.grip * man, g.grip * man); r.om = clamp(steer * L * g.k, -g.grip, g.grip) / v; }
+    else { const L = g.lat * man * (r.human && mine(r) && !window.__auto ? window.__lat || 1 : 1) * clamp(v / 42, .45, 1.08), t = steer * L, giro = t * r.lv < 0 || Math.abs(t) < Math.abs(r.lv) ? 1.8 : 1; a = clamp((t - r.lv) * g.k * giro, -g.grip * man, g.grip * man); r.om = clamp(steer * L * g.k, -g.grip, g.grip) / v; }
     r.lv += (a - v * D * K + lat) * dt; const m = v * g.max; if (Math.abs(r.lv) > m) r.lv = damp(r.lv, Math.sign(r.lv) * m, 14, dt);
   }
   /* botta: quanto di petto si prende il muro o l'ostacolo (0..1) decide quanta velocità resta */
@@ -376,7 +376,7 @@ function makePlay(X) {
     if (!drp) top *= A.t.y < 0 ? 1 + Math.min(.6, -A.t.y) * .3 : 1 - Math.min(.55, A.t.y) * .17;
     if (ru && ru.topMult) top *= clamp(ru.topMult, .6, 1.3); top = Math.min(top, VMAX); const fl = p.flowAt ? p.flowAt(r.s, r.x, X.time) : null; if (fl != null && fl === fl && !r.air) top *= clamp(fl, .5, 1.5); top = go ? Math.max(12, top) : 0;
     /* niente pedali: si va avanti da soli. A tutto sterzo in una curva oltre il limite di aderenza il board striscia e rallenta: così la curva stretta si chiude, ma piano. Chi derapa la fa in velocità */
-    if (r.human && go && !r.drift && !r.air && !vol && !rail && !r.led) top *= 1 - .3 * clamp((Math.abs(r.sm) - .72) / .28, 0, 1) * clamp((Math.abs(kv) * domanda(GU.strada, as) - 34) / 34, 0, 1);
+    if (r.human && go && !r.drift && !r.air && !vol && !rail && !r.led && !(r.scr > 0)) top *= 1 - .3 * clamp((Math.abs(r.sm) - .72) / .28, 0, 1) * clamp((Math.abs(kv) * domanda(GU.strada, as) - 34) / 34, 0, 1);
     r.v += (top - r.v) * (1 - Math.exp(-(r.v < top ? (r.botT > 0 ? .8 : r.boost > 0 ? 5.5 : vol ? 2.4 : 1.3 * r.st.acc + (A.t.y < -.08 ? -A.t.y * 2.4 : 0)) : r.slow > 0 ? 5 : r.boost > 0 ? 3 : 2.1) * dt)); if (r.v < .05) r.v = 0; if (zk === 'boostfloor' && !r.air && go) boost(r, .28, .98, r.boost > 0 ? 0 : .5);
     if (r.mag > 0) { const t = r.magT, d = t ? t.prog - r.prog : 0; if (!t || d < 5 || d > 260) { r.mag = 0; if (t && d < 9) { boost(r, .9, 1.02); say(r, 'Fionda'); } } }
     /* laterale: un'unica velocità r.lv, sempre continua. Il centro della carreggiata è il riferimento, la curva spinge fuori e l'aiuto ne assorbe una parte */
@@ -410,10 +410,10 @@ function makePlay(X) {
           if (c.jump && !stun && r.v > 26 && r.wallT < 3) { // parete: tieni Salto sul bordo
             r.wall = sd; r.wallT += dt; if (!r.wallOn) { r.wallOn = true; combo(r, 'wall', 'Wallride', 90); stat('wallride'); if (mine(r)) snd('wall'); } r.combo.t = .75; r.combo.score += 80 * dt; r.en = Math.min(100, r.en + 7 * dt); spark(r, sd * .8); r.lv = sd * .5;
           } else if (r.human) { /* bordo: ci si struscia, non ci si pianta. Un tocco all'impatto secondo quanto era deciso, poi velocità che cala finché resti a contatto; lo sterzo verso l'interno stacca subito */
-            if (out > 3 && !(r.urtoT > X.time) && r.star <= 0) { const k = clamp((out - 3) / 20, 0, 1) * (as > .75 ? .5 : 1); r.v *= 1 - .16 * k; r.urtoT = X.time + .35; stat('urto'); if (k > .45) endDrift(r, false); if (mine(r)) { snd(wat ? 'splash' : 'bump'); bump(.06 + k * .14); X.vib(8 + 14 * k | 0); } spark(r, sd * .8, 2 + 4 * k | 0); }
-            if (out > 0) r.lv = damp(r.lv, 0, 16, dt); r.edgeT += dt; r.boost = Math.max(0, r.boost - dt * 1.5); r.v -= Math.max(0, r.v - 24) * 1.15 * dt * (steer * sd > .15 ? 1.35 : 1); if (!wat) r.scr = .12; spark(r, sd * .8, 1);
+            if (out > 3 && !(r.urtoT > X.time) && r.star <= 0) { const k = clamp((out - 3) / 20, 0, 1); r.v *= 1 - .04 * k; r.urtoT = X.time + .5; stat('urto'); if (k > .7) endDrift(r, false); if (mine(r)) { snd(wat ? 'splash' : 'bump'); X.vib(6 + 8 * k | 0); } spark(r, sd * .8, 2 + 4 * k | 0); }
+            if (out > 0) r.lv = damp(r.lv, 0, 16, dt); r.edgeT += dt; r.boost = Math.max(0, r.boost - dt * .4); r.v -= Math.max(0, r.v - 40) * 1.1 * dt; /* v3.8: rallenta un pochino e basta, 50 -> circa 45 */ if (!wat) r.scr = .12; spark(r, sd * .8, 1);
           } else { r.edgeT += dt; if (out > 0) r.lv = 0; r.v -= r.v * .42 * dt; if (!wat) r.scr = .12; if (mine(r) && X.now - r.dbg > .35) { r.dbg = X.now; snd(wat ? 'splash' : 'bump'); bump(.12); } }
-        } else if (out > 0) { r.lv = r.human ? damp(r.lv, 0, 14, dt) : 0; if (r.human && vol) { if (out > 5 && !(r.urtoT > X.time)) { r.urtoT = X.time + .35; stat('urto volo'); } r.v -= Math.max(0, r.v - 30) * .9 * dt; } }
+        } else if (out > 0) { r.lv = r.human ? damp(r.lv, 0, 14, dt) : 0; if (r.human && vol) { if (out > 5 && !(r.urtoT > X.time)) { r.urtoT = X.time + .35; stat('urto volo'); } r.v -= Math.max(0, r.v - 42) * .7 * dt; } }
       } else if (p === main) { tryJoin(r, dt); if (r.path !== p) return finishStep(r, dt, go); }
     }
     if (r.human && !rail && !r.led) r.th = damp(r.th, clamp(r.lv / Math.max(24, r.v) * .75 + (r.om || 0) * .16, -.5, .5), 16, dt); else r.th = rail || r.led ? damp(r.th, 0, 10, dt) : clamp((r.lv + (r.air || wat ? 0 : push)) / Math.max(24, r.v), -.5, .5);
@@ -632,6 +632,8 @@ function makePlay(X) {
   function scena(r, dt) {
     if (!P.sol || r.fall || r.path.kind === 'rail' || r.led || !r.human) return; const l = celle(r, r.s); if (!l) return; for (const [a, b, h0, h1] of l) { if (r.x < a - .2 || r.x > b + .2 || r.h < h0 - .9 || r.h > h1) continue;
       const lim = limS(r.path, r.s), dl = r.x - a, dr = b - r.x, sx = a - .5 > -lim, dx_ = b + .5 < lim, sd = sx && (dl < dr || !dx_) ? -1 : dx_ ? 1 : 0, larg = Math.min(dl, dr);
+      /* attaccato al guardrail e poco sporgente: è bordo anche lui. Si scivola via verso la strada rallentando un pochino, come sul guardrail */
+      if (sd && (!sx || !dx_) && !r.glide && (sd < 0 ? dl : dr) < 3) { sposta(r, r.s, sd < 0 ? a - .25 : b + .25); if (r.lv * sd < 3) r.lv = sd * 3; r.v -= Math.max(0, r.v - 40) * 2.5 * dt; r.scr = .12; return; }
       if (larg < .7 && sd) { if (!(r.actT > 0)) { botta(r, 'scena di striscio', .1, -sd, true); r.actT = .35; } sposta(r, r.s, sd < 0 ? a - .25 : b + .25); r.lv = sd * 5; return; }
       if (!(r.actT > 0)) { botta(r, 'scena', clamp(r.v / 42, .35, 1), 0, true); r.actT = .6; } let s1 = r.s - Math.max(1.4, r.v * dt * 1.5); if (r.path === main && s1 < 0) { s1 += L; r.lap--; } else s1 = Math.max(0, s1); sposta(r, s1, r.x); r.v = Math.min(r.v, 10); if (sd) r.lv = sd * 9; else if (r.glide) r.vy = r.h > (h0 + h1) / 2 ? 9 : -9; else if (!r.air) fly(r, 11, false); return; }
   }

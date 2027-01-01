@@ -62,3 +62,8 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 - Bordi: `DIRADA` in snello.js (nome -> distanza minima, 0 = via); fiamme, aloni e pozze seguono il loro oggetto (`setaccio` in core.js).
 - Sterzo: `sposta` in game.js. Il centro non va cercato: tornando indietro il dito vale 1,8 volte. `GU.strada` lat 22, k 9.5, dem .6. La camera resta un passo indietro di lato (`cl`), così il personaggio si sposta sullo schermo.
 - Online: v3.7 su scia e scia-beta (commit 0128103), ok di Davide. Record non toccati.
+
+## v3.8 (1/1/2027, richieste di Davide): bordi leggeri e sterzo regolabile
+- Bordo: 50 -> circa 45 finché lo tocchi, niente scossa. Un oggetto solido attaccato al guardrail si comporta da bordo (`scena` in play.js). Gli ostacoli veri fermano ancora.
+- Impostazioni > Guida: Sensibilità del dito (`steer`), Velocità di spostamento (`lat`), Raddrizzamento (`rit`), Ripristina. Salvate sul telefono. Base circa 10% meno sensibile della v3.7.
+- Online: v3.8 su scia-beta; su scia c'è la v3.7.
