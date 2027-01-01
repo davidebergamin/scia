@@ -217,6 +217,8 @@ function addolcisci(mid, pre, post, hw) {
 }
 /* avvitamento di un rail: [inizio, fine, giri, raggio] in frazioni della lunghezza. Il rider gira con la testa verso il centro della vite */
 function vite(d, f, F, q) { const v = d.vite; if (!v || f <= v[0] || f >= v[1]) return q; const e = smooth((f - v[0]) / (v[1] - v[0])), a = e * v[2] * Math.PI * 2, r = v[3] || 4; q.p.addScaledVector(F.r, Math.sin(a) * r).addScaledVector(F.u, (1 - Math.cos(a)) * r); q.u = F.u.clone().multiplyScalar(Math.cos(a)).addScaledVector(F.r, -Math.sin(a)); return q; }
+/* filo morbido per punti [f, laterale, quota]: cubica con pendenze limitate, senza gradini */
+function filo(Q, f) { let j = 0; while (j < Q.length - 2 && Q[j + 1][0] < f) j++; const a = Q[j], b = Q[j + 1], h = b[0] - a[0], t = clamp((f - a[0]) / h, 0, 1), m = (i, c) => { if (i <= 0 || i >= Q.length - 1) return 0; const p = (Q[i][c] - Q[i - 1][c]) / (Q[i][0] - Q[i - 1][0]), q = (Q[i + 1][c] - Q[i][c]) / (Q[i + 1][0] - Q[i][0]), w = (Q[i + 1][0] - Q[i - 1][0]), v = (p * (Q[i + 1][0] - Q[i][0]) + q * (Q[i][0] - Q[i - 1][0])) / w; return p * q <= 0 ? v * .35 : v; }, t2 = t * t, t3 = t2 * t, o = []; for (const c of [1, 2]) o.push((2 * t3 - 3 * t2 + 1) * a[c] + (t3 - 2 * t2 + t) * h * m(j, c) + (3 * t2 - 2 * t3) * b[c] + (t3 - t2) * h * m(j + 1, c)); return o; }
 function buildKid(main, d) {
   const rail = d.kind === 'rail', high = d.kind === 'high', hw = rail ? .4 : d.hw || 5, F = newFrame(), raw = [], jo = [], jx = [], W = s => main.hwAt(s);
   const s0 = high ? main.ramps[d.ramp].s + 44 : main.sOf(d.a), s1 = main.sOf(d.b), L = s1 - s0;
@@ -225,7 +227,9 @@ function buildKid(main, d) {
   if (rail) {
     const sd = d.side || 1; x0 = sd * (W(s0) - 2); x1 = sd * (W(s1) - 2); y0 = .1; y1 = 1.5;
     const n = Math.ceil(L / 2), Q = Math.max(1, Math.round(L / 90));
-    for (let i = 0; i <= n; i++) {
+    /* giro: il rail lascia il bordo pista e va a spasso nel paesaggio, poi rientra. Punti [frazione, laterale, quota] nel riferimento della pista */
+    if (d.giro) { const e = Math.min(.16, 22 / L), G = [[0, x0, .1], [e, sd * (W(s0 + e * L) + 3), 2.4], ...d.giro, [1 - e, sd * (W(s1 - e * L) + 2.5), 3], [1, x1, 1.5]]; for (let i = 0; i <= n; i++) { const f = i / n, [x, h] = filo(G, f), s = s0 + f * L; raw.push(vite(d, f, F, M(s, x, h))); } }
+    else for (let i = 0; i <= n; i++) {
       const e = i / n * L, k = Math.min(e, L - e), lx = W(s0 + e) + lerp(-2, 2.7, smooth((k - 2) / 34)) + (d.fuori || 0) * smooth((k - 14) / Math.min(70, L * .36));
       const y = .1 + 1.4 * smooth(e / 14) + (d.lift || 2) * smooth((e - 12) / 40) * smooth((L - e) / 44) * (.72 - .28 * Math.cos(e / L * Math.PI * 2 * Q));
       raw.push(vite(d, i / n, F, M(s0 + e, sd * lx, y)));
@@ -305,8 +309,10 @@ function snella(def) {
   const q = typeof SNELLO !== 'undefined' && SNELLO[def.id]; if (!q || def.q) return def;
   return Object.assign(def, { zones: (def.zones || []).filter(z => !(q.via && q.via(z))), surf: q.surf ? (def.surf || []).map(q.surf).filter(Boolean) : def.surf, kids: (def.kids || []).map(k => k.secret && k.kind !== 'rail' ? { ...k, cover: null, coverOut: false, open: null, hw: Math.max(5.6, k.hw || 0) } : k), q });
 }
+/* VIE (maps/vie.js, scritto da tools/vie.js): i tragitti dei rail, sciolti e in rete */
+function vieNuove(def) { const v = typeof VIE !== 'undefined' && VIE[def.id]; if (!v || def.q0) return def; const R = def.kids.filter(k => k.kind === 'rail'); return Object.assign({}, def, { q0: 1, kids: [...def.kids.map(k => { const i = R.indexOf(k); return i >= 0 && v.rail[i] ? v.rail[i].via ? null : { ...k, fuori: 0, ...v.rail[i] } : k; }).filter(Boolean), ...(v.nuovi || [])], nets: (def.nets || []).map((n, i) => v.reti[i] ? { ...n, lines: v.reti[i] } : n) }); }
 function buildTrack(def) {
-  def = snella(def); const main = buildMain(def);
+  def = vieNuove(snella(def)); const main = buildMain(def);
   for (const r of def.ramps) {
     const s = main.sOf(r.u); main.ramps.push({ s, x: r.x || 0, hw: r.hw || main.hwAt(s) - .7, full: !r.hw });
     if (r.gap) main.gaps.push({ a: s + 1, b: s + 1 + r.gap });
@@ -326,7 +332,7 @@ function buildTrack(def) {
     const net = { ...n, i: ni, s0: main.sOf(n.a), s1: main.sOf(n.b), rails: [] }, F = newFrame();
     n.lines.forEach((l, li) => {
       const q = l.fr ? l.fr.map(([f, x, h]) => [lerp(net.s0, net.s1, f), x, h || 0]) : l.pts.map(([u, x, h]) => [main.sOf(u), x, h || 0]), raw = [], a = q[0][0], b = q[q.length - 1][0], N = Math.max(4, Math.ceil((b - a) / 2)), ls = new Float32Array(N + 1), lh = new Float32Array(N + 1);
-      for (let i = 0; i <= N; i++) { const s = lerp(a, b, i / N); let j = 0; while (j < q.length - 2 && q[j + 1][0] < s) j++; const f = smooth((s - q[j][0]) / Math.max(1, q[j + 1][0] - q[j][0])); ls[i] = lerp(q[j][1], q[j + 1][1], f); lh[i] = lerp(q[j][2], q[j + 1][2], f); main.at(s, F); raw.push(vite(l, i / N, F, { p: F.p.clone().addScaledVector(F.r, ls[i]).addScaledVector(F.u, lh[i]), u: F.u.clone(), w: s })); }
+      for (let i = 0; i <= N; i++) { const s = lerp(a, b, i / N); let j = 0; while (j < q.length - 2 && q[j + 1][0] < s) j++; const f = smooth((s - q[j][0]) / Math.max(1, q[j + 1][0] - q[j][0])); ls[i] = lerp(q[j][1], q[j + 1][1], f); lh[i] = lerp(q[j][2], q[j + 1][2], f); if (l.filo) { const o = filo(q, s); ls[i] = o[0]; lh[i] = o[1]; } main.at(s, F); raw.push(vite(l, i / N, F, { p: F.p.clone().addScaledVector(F.r, ls[i]).addScaledVector(F.u, lh[i]), u: F.u.clone(), w: s })); }
       const P = new Path(raw, false), at = (T, s) => { const e = clamp((s - a) / (b - a), 0, 1) * N, i = Math.min(N - 1, e | 0); return lerp(T[i], T[i + 1], e - i); };
       Object.assign(P, { parent: main, s0: a, s1: b, x0: ls[0], x1: ls[N], y0: lh[0], y1: lh[N], kind: 'rail', hw: .4, glass: null, ramp: null, def: l, secret: !!l.secret, hint0: 1, open: l.open || (() => true), clock: main.clock, net, li, zones: [], lxAt: s => at(ls, s), hAt: s => at(lh, s) });
       /* posizione lungo la pista di un punto del rail e viceversa */
@@ -541,7 +547,7 @@ function railGeo(path, g, pal) {
     const P = path.P[i], R = path.R[i], U = path.U[i], c = i % 8 < 4 ? c1 : c2, b = g.p.length / 3, rr = (nt.r || .3) * (i < 3 ? .5 + i * .2 : 1);
     for (let j = 0; j < S; j++) { const a = j / S * 6.283; n.set(0, 0, 0).addScaledVector(R, Math.cos(a)).addScaledVector(U, Math.sin(a)); g.p.push(P.x + n.x * rr - U.x * .16, P.y + n.y * rr - U.y * .16, P.z + n.z * rr - U.z * .16); g.n.push(n.x, n.y, n.z); g.c.push(c.r, c.g, c.b); g.g.push(1); g.b.push(0, 0, 0, 0); if (i) { const a0 = b - S + j, a1 = b - S + (j + 1) % S; g.i.push(a0, a1, b + j, a1, b + (j + 1) % S, b + j); } }
   }
-  if (path.net) return;
+  if (path.net || path.def && path.def.giro) return; // in giro nel paesaggio il rail sta sospeso: le staffe lunghe fino alla strada lo taglierebbero
   const m = new THREE.Matrix4(), A = new V3(), B = new V3(), X = new V3(), Z = new V3(), body = pal.body, beam = (a, b, w, col, gl) => { X.subVectors(b, a); const l = X.length(); if (l < .3) return; X.divideScalar(l); Z.crossVectors(X, F.t).normalize(); m.makeBasis(Z, X, F.t).setPosition((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); g.addM(gB(w, l, w), col, m, gl); };
   for (let s = 18; s < path.len - 12; s += 12) { path.at(s, F); A.copy(F.p).addScaledVector(F.u, -.35); path.parent.at(path.s0 + (path.s1 - path.s0) * s / path.len, F); const sd = Math.sign(path.x0), lx = B.subVectors(A, F.p).dot(F.r); if (Math.abs(lx) < path.parent.hwAt(path.s0 + (path.s1 - path.s0) * s / path.len) + .5) { B.copy(F.p).addScaledVector(F.r, lx); beam(A, B, .3, body, 0); continue; } B.copy(F.p).addScaledVector(F.r, sd * (path.parent.hwAt(path.s0 + (path.s1 - path.s0) * s / path.len) + .7)).addScaledVector(F.u, -.7); beam(A, B, .34, body, 0); }
 }

@@ -330,7 +330,7 @@
         const a = S(U('salto', .15)), b = S(U('riva', -.25));
         /* colossi ai lati, con ponti di corda sospesi: si passa sotto o sopra */
         const co = [[U('a1', .45), 39], [U('a1', .5), -39], [U('a2', .55), 39], [U('a2', .5), -39], [U('a3', .4), 42], [U('a3', .45), -42], [U('a6', .15), 36], [U('a6', .2), -36], [U('a4', .6), -44]]; for (const v of [0, 1]) put('gjColosso', { v, h: 92 }, co.filter((_, i) => (i >> 1) % 2 === v).map(([u, x], i) => fr(u, x, -46, { ry: i * 2 + v, sc: [1.1, 1, 1.1] })), { cell: 2400, far: 560 });
-        const pt = [[U('a6', .18), 19]]; put('gjPonte', { l: 50 }, pt.map(([u, h], i) => fr(u, 0, h, { ry: (i % 2 - .5) * .12, sc: [1.3, 1, 1.3] })), { cell: 2400, far: 420 }); scimmie(pt.map(([u, h], i) => fr(u, -12, h - 2.6, { sc: 1.6 })), 1, 5);
+        const pt = [[U('a6', .18), 44]]; put('gjPonte', { l: 50 }, pt.map(([u, h], i) => fr(u, 0, h, { ry: (i % 2 - .5) * .12, sc: [1.3, 1, 1.3] })), { cell: 2400, far: 420 }); scimmie(pt.map(([u, h], i) => fr(u, -12, h - 2.6, { sc: 1.6 })), 1, 5);
         const cp = [[], []]; co.forEach(([u, x], i) => cp[i % 2].push(fr(u, x + Math.sign(x) * 1.5, 4 + (i * 5 % 4) * 3, { sc: 1.15, ry: -Math.sign(x) * PI / 2 }))); cp.forEach((l, v) => put('gjCapanna', { v: v * 2 }, l, { cell: 2400, far: 420 }));
         /* il volto di pietra: re scimmia alto ottanta metri che emerge dalla foresta, il volo gli gira attorno */
         { const p = C.pos(S(U('a5', -.12)), 86, 0), t = C.pos(S(U('a4', -.1)), 0, 0), ry = Math.atan2(t.x - p.x, t.z - p.z), g = new Geo(), st = 0xb0a67e, s2 = 0xc8be94, s3 = 0x8f8564, SG = (x, y, z, a, b, c, col, o) => g.add(bl(1, x * .1 + y * .07, 3), col, { s: [a, b, c], t: [x, y, z], ...o });

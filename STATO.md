@@ -46,3 +46,12 @@ Motore: raddrizza() per voli e acqua, esse:[[ua,ub,amp,onde,hw]], mare calmo sot
 DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node tools/guida.js (fermo/princ/medio/bravo); python3 tools/registra.py <id> --foto 12; python3 tools/scatti.py <id>.
 1/1 12:00 UTC: v3.5 su scia-beta (commit 375a793, main=v3=v35). NON ancora su scia: pubblicazione sul link vero in attesa del sì di Davide. Artifacts pieno (100 MB, 12 copie vecchie): si pubblica leggendo i file da GitHub con browser-rendering/content in UNA richiesta (limite 1 ogni 10 s), impronte verificate. Al deploy su scia: UPDATE records SET track=track||'@3' WHERE track NOT LIKE '%@%' (4 righe, D1 scia).
 1/1 16:38 UTC: v3.5 ONLINE su scia (commit 375a793), ok di Davide. Record NON toccati: 14 attivi, fatti sulle piste v3.3 (erano 4 a mezzogiorno). Archiviarli come @3 solo se Davide dice sì, e solo quelli con data precedente alla pubblicazione (16:38 UTC).
+
+## v3.6 (1/1/2027, richieste di Davide): controllo, rail veri, personaggi
+- Sterzo: `GU` in play.js, lo stick decide la velocità laterale (`lat`, `k`, `grip`); `dem` .7 = la curva spinge fuori meno. Chi guida da solo usa `stick()`. Velocità circa -7%.
+- Bordi: strusciare frena in continuo (50 -> circa 35 m/s) e non blocca. Ostacoli: `botta(..., ost)` toglie quasi tutto e `r.botT` rallenta la ripartenza.
+- Rail: tragitti in `public/vie.js`, generati da `node tools/vie.js [id]`, controllo `--prova`. Dopo: `node tools/solidi.js; node tools/spazio.js; node tools/guida.js`.
+- Camera nei salti: `ak` in game.js, resta bassa dietro al rider. Pose `JUMP` in rider.js.
+- Personaggi: maglie `fino` per giocatore, palco e ritratti; `AVATAR.pulito()` toglie dai codici vecchi i pezzi eliminati.
+- Cambi di superficie: `sfumatura` in core.js. Frecce dipinte sulla strada tolte.
+- Record: quelli online fatti sulle piste vecchie NON sono stati toccati (serve il sì di Davide).

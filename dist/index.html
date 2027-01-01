@@ -97,16 +97,16 @@ svg,img{display:block}
 /* garage: il personaggio sopra, sotto una riga di categorie, le parti, i colori e la griglia */
 .v-garage{padding:0}.v-garage .hd{position:absolute;left:0;right:0;top:0;padding:calc(10px + var(--st)) calc(16px + var(--sr)) 0 calc(16px + var(--sl));z-index:2;pointer-events:none;gap:10px}.v-garage .hd button{pointer-events:auto}.gvh{position:absolute;opacity:0;pointer-events:none}.v-garage .bk{margin-right:auto}#gUndo:disabled{opacity:.4}
 #gz{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}#gz:active{cursor:grabbing}
-#gMos{position:absolute;left:calc(18px + var(--sl));bottom:14px;min-height:44px;font-size:16px;padding:0 16px}#gOk{position:absolute;right:calc(18px + var(--sr));bottom:14px;min-height:50px;padding:0 28px}
+#gRnd{position:absolute;left:calc(18px + var(--sl));bottom:14px;min-height:48px;font-size:17px;padding:0 16px;display:flex;align-items:center;gap:8px}#gRnd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#gOk{position:absolute;right:calc(18px + var(--sr));bottom:14px;min-height:50px;padding:0 28px}
 #gWarn{position:absolute;left:50%;bottom:76px;translate:-50% 0;display:flex;align-items:center;gap:4px;white-space:nowrap;background:#0c1c24eb;border-radius:8px;padding:0 4px 0 14px;font-size:14px;font-weight:600;max-width:calc(100% - 24px)}#gWarn button{min-height:44px;padding:0 12px;color:var(--sun);font-weight:600}
 .gp{flex:none;height:max(50%,404px);background:linear-gradient(#15323d,#0d1f28 46%);border-top:3px solid var(--ac);border-radius:0 22px 0 0;display:flex;flex-direction:column;gap:6px;padding:8px 0 0}
-#gCat{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));flex:none;padding:0 calc(6px + var(--sr)) 0 calc(6px + var(--sl))}#gCat button{height:52px;display:grid;place-content:center;justify-items:center;gap:3px;border-radius:8px;font-size:11px;font-weight:600;line-height:1;color:#ffffffb8;letter-spacing:-.01em}#gCat svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}#gCat .on{background:#fff;color:var(--ink)}
+#gCat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:none;padding:0 calc(6px + var(--sr)) 0 calc(6px + var(--sl))}#gCat button{height:56px;display:grid;place-content:center;justify-items:center;gap:3px;border-radius:8px;font-size:11px;font-weight:600;line-height:1;color:#ffffffd0;letter-spacing:-.015em}#gCat svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}#gCat .on{background:#fff;color:var(--ink)}
 #gSub{display:flex;gap:18px;flex:none;overflow-x:auto;scrollbar-width:none;padding:0 calc(18px + var(--sr)) 0 calc(18px + var(--sl));position:relative;touch-action:pan-x;box-shadow:inset 0 -1px 0 #ffffff1f}#gSub.few{justify-content:space-around;gap:4px}#gSub *{touch-action:pan-x}#gSub::-webkit-scrollbar,.gcs::-webkit-scrollbar{display:none}#gSub button{flex:none;height:38px;font-size:15px;font-weight:600;color:#ffffffb8;white-space:nowrap;padding:0 2px;border-bottom:3px solid transparent}#gSub .on{color:#fff;border-color:var(--ac)}
 #gCol{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding-left:calc(16px + var(--sl));padding-right:var(--sr)}.gsw{flex:none;display:flex;background:#ffffff14;border-radius:7px;padding:3px}.gsw button{height:36px;padding:0 9px;font-size:14px;font-weight:600;border-radius:5px;color:#ffffffc9}.gsw .on{background:#fff;color:var(--ink)}
 .gcs{flex:1;height:44px;display:flex;overflow-x:auto;scrollbar-width:none;position:relative;touch-action:pan-x;padding-right:14px;-webkit-mask:linear-gradient(90deg,transparent,#000 10px calc(100% - 22px),transparent);mask:linear-gradient(90deg,transparent,#000 10px calc(100% - 22px),transparent);padding-left:6px}.gcs *{touch-action:pan-x}.gcs button{flex:none;width:44px;height:44px;display:grid;place-content:center}.gcs i{display:block;width:30px;height:28px;border-radius:5px;transform:skewX(-10deg);background:var(--c);box-shadow:inset 0 0 0 1.5px #ffffff4d;transition:scale .15s var(--pop)}.gcs .on i{box-shadow:0 0 0 2.5px #0f242e,0 0 0 5px #fff}.gcs i.no{background:linear-gradient(45deg,#ffffff1a 46%,#fff 46% 54%,#ffffff1a 54%)}
 .gtg{display:flex;align-items:center;gap:10px;height:44px;font-size:15px;font-weight:600}.gtg i{width:44px;height:26px;border-radius:13px;background:#ffffff33;position:relative;transition:background .16s}.gtg i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:translate .16s var(--out)}.gtg.on i{background:var(--ac)}.gtg.on i::after{translate:18px 0}.gh{margin:0;font-size:14px;line-height:1.25}.gac{height:40px;padding:0 14px;border-radius:7px;background:#ffffff1f;font-size:14px;font-weight:600}.grn{font:inherit;border:0;height:40px;width:200px;padding:0 12px;border-radius:7px;color:var(--ink);background:var(--cream);user-select:text;-webkit-user-select:text}
-#gOpt{flex:1;min-height:0;position:relative;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;grid-auto-rows:max-content;gap:8px;padding:5px calc(16px + var(--sr)) calc(20px + var(--sb)) calc(16px + var(--sl))}#gOpt *{touch-action:pan-y}
-.gk{position:relative;border-radius:9px;background:#0a181f;overflow:hidden;display:grid;grid-template-rows:auto 22px;transition:scale .12s var(--out)}.gk:active{scale:.95}.gph{display:block;aspect-ratio:1;overflow:hidden;background:radial-gradient(circle at 50% 38%,#9fc3cb,#4f7683 78%);max-width:100%}.gph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .18s}.gph.tall{aspect-ratio:.72}.gn{display:block;font-size:12px;font-weight:600;line-height:22px;text-align:center;white-space:nowrap;letter-spacing:-.01em}.gk.on{background:#fff;color:var(--ink);box-shadow:0 0 0 3px #fff}.gk.on .gph{background:radial-gradient(circle at 50% 38%,#ffe9a8,#ff9f5a 82%)}
+#gOpt{flex:1;min-height:0;position:relative;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;grid-auto-rows:max-content;gap:8px;padding:5px calc(16px + var(--sr)) calc(20px + var(--sb)) calc(16px + var(--sl))}#gOpt *{touch-action:pan-y}
+.gk{position:relative;border-radius:9px;background:#0a181f;overflow:hidden;display:grid;grid-template-rows:auto 30px;transition:scale .12s var(--out)}.gk:active{scale:.95}.gph{display:block;aspect-ratio:1;overflow:hidden;background:radial-gradient(circle at 50% 38%,#9fc3cb,#4f7683 78%);max-width:100%}.gph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .18s}.gph.tall{aspect-ratio:.72}.gn{display:block;font-size:14px;font-weight:600;line-height:30px;text-align:center;white-space:nowrap;letter-spacing:-.01em}.gk.on{background:#fff;color:var(--ink);box-shadow:0 0 0 3px #fff}.gk.on .gph{background:radial-gradient(circle at 50% 38%,#ffe9a8,#ff9f5a 82%)}
 #gOpt.c-bo,#gOpt.c-sl{grid-template-columns:repeat(3,minmax(0,1fr))}.c-bo .gph{aspect-ratio:.7}.c-bo .gk{grid-template-rows:auto 32px}.c-bo .gn{font-size:17px;line-height:32px}.gph.emp{display:grid;place-content:center;font-size:38px;font-weight:600;background:none;box-shadow:inset 0 0 0 2px #ffffff40;border-radius:9px 9px 0 0}
 .gph.bp{display:grid;place-content:center;aspect-ratio:1}.bp canvas{height:74px;width:auto;transform:rotate(28deg)}
 #gBd{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 8px;padding:4px calc(18px + var(--sr)) 2px calc(18px + var(--sl));font-size:12px;font-weight:600;line-height:1.2}#gBd b{grid-column:1/3;font-size:20px;font-style:italic;font-weight:800;line-height:1.1}#gBd p{grid-column:3/-1;margin:0;font-weight:500;align-self:center}#gBd i{display:block;height:6px;background:#ffffff2e;border-radius:3px;overflow:hidden;margin-bottom:3px}#gBd u{display:block;height:100%;background:var(--ac);transform-origin:0 50%;transition:transform .25s var(--out)}
@@ -152,8 +152,8 @@ svg,img{display:block}
     <div class="ft2"><div id="diff" class="seg" role="group" aria-label="Difficoltà"></div><div id="ghst" class="seg" role="group" aria-label="Fantasma" hidden></div><div class="go"><button class="sec" id="rnd" type="button" aria-label="Pista a caso"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3"/></svg>A caso</button><button class="cta" id="go2" type="button">Via!</button></div></div>
   </div>
   <div class="v v-garage">
-    <div class="hd"><button class="ic bk" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><h2 class="gvh">Garage</h2><button class="ic" id="gUndo" type="button" aria-label="Annulla l'ultima modifica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/></svg></button><button class="ic" id="gRnd" type="button" aria-label="A caso"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 8.500v.1M15.500 15.500v.1M12 12v.1M15.500 8.500v.1M8.500 15.500v.1"/></svg></button></div>
-    <div id="gz" aria-label="Trascina per girare il personaggio"><div id="gWarn" role="status" hidden><span></span><button type="button">Togli</button></div><button class="sec" id="gMos" type="button">Mosse</button><button class="cta" id="gOk" type="button">Fatto</button></div>
+    <div class="hd"><button class="ic bk" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><h2 class="gvh">Garage</h2><button class="ic" id="gUndo" type="button" aria-label="Annulla l'ultima modifica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/></svg></button></div>
+    <div id="gz" aria-label="Trascina per girare il personaggio"><div id="gWarn" role="status" hidden><span></span><button type="button">Togli</button></div><button class="sec" id="gRnd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 8.500v.1M15.500 15.500v.1M12 12v.1M15.500 8.500v.1M8.500 15.500v.1"/></svg><span>A caso</span></button><button class="cta" id="gOk" type="button">Fatto</button></div>
     <div class="gp"><div id="gCat" role="group" aria-label="Categoria"></div><div id="gSub" class="sc" role="group" aria-label="Parte"></div><div id="gCol"></div><div id="gBd" hidden></div><div id="gOpt" class="sc"></div></div>
   </div>
   <div class="v v-prof sc">
@@ -383,34 +383,35 @@ svg,img{display:block}
 <script src="three.min.js?v=170c6789f4"></script>
 <script>if(!window.THREE)document.getElementById('loadT').textContent='Il motore 3D non si è caricato. Controlla la connessione e ricarica.';addEventListener('error',function(e){var l=document.getElementById('load');if(l&&!l.hidden&&window.THREE)document.getElementById('loadT').textContent='Questo dispositivo non riesce ad avviare il 3D ('+e.message+').'});</script>
 <script src="snello.js?v=fb1e76c170"></script>
-<script src="core.js?v=bb36a16cc1"></script>
+<script src="vie.js?v=b406aa924c"></script>
+<script src="core.js?v=268fa26ccd"></script>
 <script src="assets_env.js?v=1c89eea16c"></script>
 <script src="assets_life.js?v=eb10fb2319"></script>
-<!--MAPPE--><script src="maps/baia.js?v=e1fc901715"></script>
-<script src="maps/giungla.js?v=00ce860f62"></script>
-<script src="maps/lunapark.js?v=e93b1cbfd0"></script>
-<script src="maps/miniera.js?v=c8c8dcf09f"></script>
-<script src="maps/castello.js?v=d40f131a54"></script>
-<script src="maps/neon.js?v=e5a6f6d0f6"></script>
-<script src="maps/ghiaccio.js?v=0d4f426291"></script>
-<script src="maps/cosmo.js?v=c669915922"></script>
+<!--MAPPE--><script src="maps/baia.js?v=2d9a751f20"></script>
+<script src="maps/giungla.js?v=2f48554880"></script>
+<script src="maps/lunapark.js?v=92c66a9003"></script>
+<script src="maps/miniera.js?v=40abc099f0"></script>
+<script src="maps/castello.js?v=8aba2fe45e"></script>
+<script src="maps/neon.js?v=a151966691"></script>
+<script src="maps/ghiaccio.js?v=b228f4b73e"></script>
+<script src="maps/cosmo.js?v=d0b7b3da39"></script>
 <script src="maps/egitto.js?v=a381eaf35d"></script>
 <script src="maps/fantasia.js?v=a8cb2b7a07"></script>
 <script src="maps/inferno.js?v=063c306c30"></script>
 <script src="maps/paradiso.js?v=a129c0aeee"></script>
 <script src="boards.js?v=4841dafedc"></script>
-<script src="avatar.js?v=b7fa964aed"></script>
-<script src="rider.js?v=3522b0f32a"></script>
+<script src="avatar.js?v=f016a35b32"></script>
+<script src="rider.js?v=34a116e926"></script>
 <script src="fx.js?v=5d4e4ec985"></script>
-<script src="play.js?v=bee191d3e7"></script>
+<script src="play.js?v=caa0abf57b"></script>
 <script src="audio.js?v=3831a8bb2d"></script>
 <script src="musica.js?v=ce505aeae6"></script>
 <script src="ui.js?v=65d8b4291b"></script>
 <script src="intro.js?v=3fffebac29"></script>
-<script src="stage.js?v=8597b5f18f"></script>
-<script src="garage.js?v=78b3c5bd77"></script>
+<script src="stage.js?v=89300bb390"></script>
+<script src="garage.js?v=d8303324c3"></script>
 <script src="profile.js?v=ccf421a856"></script>
-<script src="game.js?v=d14ddb5e37"></script>
+<script src="game.js?v=5b84e31d17"></script>
 <script src="room.js?v=cf1925a5ea"></script>
 <script src="account.js?v=734860c7e9"></script>
 <script src="net.js?v=84d7fc48d0"></script>

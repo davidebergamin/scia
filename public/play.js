@@ -294,11 +294,11 @@ function makePlay(X) {
   /* ---------- guida del giocatore ----------
      Il rider ha una direzione sua: r.lv = v·sen(angolo fra il muso e la strada). La strada curva e lui va dritto, finché non sterzi tu.
      w0 prontezza (rad/s a 53 m/s), cur quanto lo sterzo si apre quando giri nel verso della curva, grip accelerazione laterale massima (oltre si va larghi: frena o derapa),
-     dem quanta curva tocca al giocatore (1 = tutta), dri quanto in fretta il muso si raddrizza a stick lasciato, max angolo massimo */
+     dem quanta curva tocca al giocatore (1 = tutta; .7 = la pista aiuta, resta da sterzare ma non si lotta), dri quanto in fretta il muso si raddrizza a stick lasciato, max angolo massimo */
   const GU = {
     /* v3.6: lo stick decide la VELOCITÀ laterale, non una rotazione che si accumula. lat m/s a fondo corsa, k quanto in fretta ci si arriva (e ci si raddrizza a stick lasciato), grip spinta massima: una curva più stretta di così si fa solo derapando */
-    strada: { lat: 25, k: 6, grip: 128, dem: 1, max: .62 }, aria: { lat: 25, k: 5, grip: 110, dem: .8, max: .6 }, derapa: { w0: 1.15, cur: .95, grip: 132, dem: 1, max: .66 },
-    acqua: { lat: 26, k: 4.6, grip: 108, dem: 1, max: .62 }, volo: { lat: 33, k: 5, grip: 145, dem: 1, max: .65 }, tuffo: { lat: 29, k: 4.6, grip: 125, dem: .8, max: .6 }, ghiaccio: { lat: 25, k: 2.9, grip: 72, dem: 1, max: .62 }, fango: { lat: 20, k: 6, grip: 100, dem: 1, max: .52 } };
+    strada: { lat: 25, k: 6, grip: 135, dem: .7, max: .62 }, aria: { lat: 25, k: 5, grip: 118, dem: .6, max: .6 }, derapa: { w0: 1.15, cur: .95, grip: 132, dem: 1, max: .66 },
+    acqua: { lat: 26, k: 4.6, grip: 112, dem: .75, max: .62 }, volo: { lat: 33, k: 5, grip: 145, dem: .75, max: .65 }, tuffo: { lat: 29, k: 4.6, grip: 125, dem: .6, max: .6 }, ghiaccio: { lat: 25, k: 2.9, grip: 76, dem: .75, max: .62 }, fango: { lat: 20, k: 6, grip: 104, dem: .75, max: .52 } };
   const guTipo = (r, zk) => r.drift && !r.air ? GU.derapa : r.glide ? r.dive ? GU.tuffo : GU.volo : r.air ? GU.aria : r.mode === 'acqua' ? GU.acqua : zk === 'ice' ? GU.ghiaccio : zk === 'mud' ? GU.fango : GU.strada;
   const domanda = (g, as) => g.dem * lerp(1, .5, as); // impostazione Aiuto: a metà chiede tre quarti della curva
   /* stick che serve per avere l'accelerazione laterale a (per chi guida da solo) */
@@ -306,7 +306,7 @@ function makePlay(X) {
   function guida(r, steer, k, dt, as, zk, lat) {
     const g = guTipo(r, zk), v = Math.max(8, r.v), K = k * v, D = domanda(g, as), man = r.st.man * (r.glide || r.air ? r.st.air : 1); let a;
     if (g === GU.derapa) { const d = r.drift, e = steer * d; r.om = d * Math.min((.42 + .62 * e) * g.w0 * man + g.cur * Math.max(0, K * d) * D * clamp(.75 + .5 * e, .2, 1.1), g.grip / v); a = v * r.om; }
-    else { const L = g.lat * man * clamp(v / 42, .45, 1.08), t = steer * L, giro = t * r.lv < 0 || Math.abs(t) < Math.abs(r.lv) ? 1.35 : 1; a = clamp((t - r.lv) * g.k * giro, -g.grip * man, g.grip * man); r.om = clamp(steer * L * g.k, -g.grip, g.grip) / v; }
+    else { const L = g.lat * man * clamp(v / 42, .45, 1.08), t = steer * L, giro = t * r.lv < 0 || Math.abs(t) < Math.abs(r.lv) ? 1.8 : 1; a = clamp((t - r.lv) * g.k * giro, -g.grip * man, g.grip * man); r.om = clamp(steer * L * g.k, -g.grip, g.grip) / v; }
     r.lv += (a - v * D * K + lat) * dt; const m = v * g.max; if (Math.abs(r.lv) > m) r.lv = damp(r.lv, Math.sign(r.lv) * m, 14, dt);
   }
   /* botta: quanto di petto si prende il muro o l'ostacolo (0..1) decide quanta velocità resta */
@@ -372,7 +372,7 @@ function makePlay(X) {
     if (!r.drift && !rail && !r.led && !r.air) top *= 1 - .075 * clamp((Math.abs(kv) - 22) / 70, 0, 1) * (.3 + .7 * clamp(.5 - r.x * Math.sign(kv) / lim * .5, 0, 1)); // curva presa larga = si perde
     if (wat) top = top * (r.human ? .955 + .05 * Math.min(1, Math.abs(r.lv) / 9) + .03 * (r.carv || 0) : 1) * fl_.top * r.st.wat * (r.air ? 1 : 1 - r.muro * fl_.sal) + (+z.flow || 0); else if (zk === 'conveyor' && !r.air) top += +z.flow || 0; else if (zk === 'mud' && !r.air) top *= .74; else if (zk === 'ice') top *= 1.03;
     if (drp) top = Math.max(top, 66 + Math.min(10, r.airT * 5)) + (r.c.sy < 0 ? 6 : -9) * Math.abs(r.c.sy); else if (vol) top = top * 1.07 * (r.human && X.time - (r.rgT ?? -9) < 1.6 ? 1.04 : 1) * r.st.air + r.aero;
-    if (r.boost > 0) top = Math.max(top, VB * r.bk * lerp(1, ai, .85)); if (r.star > 0) top = Math.max(top, 79); if (rail || r.led) top = Math.max(top, 59); if (r.mag > 0) top *= 1.2; if (r.ink > 0) top *= .9; if (r.slow > 0 && r.star <= 0) top *= .62; if (stun) top = 22;
+    if (r.boost > 0) top = Math.max(top, VB * r.bk * lerp(1, ai, .85)); if (r.star > 0) top = Math.max(top, 79); if (rail || r.led) top = Math.max(top, 59 * (rail ? clamp(p.len / Math.max(1, ((p.s1 - p.s0) % L + L) % L), 1, 1.3) : 1)); /* chi fa il giro largo sul rail non perde tempo */ if (r.mag > 0) top *= 1.2; if (r.ink > 0) top *= .9; if (r.slow > 0 && r.star <= 0) top *= .62; if (stun) top = 22;
     if (!drp) top *= A.t.y < 0 ? 1 + Math.min(.6, -A.t.y) * .3 : 1 - Math.min(.55, A.t.y) * .17;
     if (ru && ru.topMult) top *= clamp(ru.topMult, .6, 1.3); top = Math.min(top, VMAX); const fl = p.flowAt ? p.flowAt(r.s, r.x, X.time) : null; if (fl != null && fl === fl && !r.air) top *= clamp(fl, .5, 1.5); top = go ? Math.max(12, top) : 0;
     /* niente pedali: si va avanti da soli. A tutto sterzo in una curva oltre il limite di aderenza il board striscia e rallenta: così la curva stretta si chiude, ma piano. Chi derapa la fa in velocità */
