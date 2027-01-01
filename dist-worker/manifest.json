@@ -40,7 +40,7 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "bd1a92537d0ffcd671907ba7d1612f18",
+  "hash": "d288e87a3bfd35eb25d87869759c9476",
   "size": 53506,
   "type": "text/javascript; charset=utf-8"
  },
@@ -65,7 +65,7 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "89a7a3cfbac574655b2912cc2c6faaed",
+  "hash": "e49236d45b35ea0bd38779480302a573",
   "size": 81017,
   "type": "text/html; charset=utf-8"
  },
@@ -165,8 +165,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/play.js": {
-  "hash": "6750fecf069794ce240591ab171f9a19",
-  "size": 133071,
+  "hash": "9a913be22a9d1d3c65549286db574305",
+  "size": 133067,
   "type": "text/javascript; charset=utf-8"
  },
  "/preview/baia.mp4": {

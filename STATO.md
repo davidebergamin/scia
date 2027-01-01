@@ -78,3 +78,7 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 ## v3.10 (1/1/2027, richieste di Davide): sterzo più morbido
 - Sensibilità di base -11% (`BASE` .62). Derapata: `lat` 11,5 (era 17), e girando dall'altra parte cambia lato in 0,2 s (prima 0,6 e solo a fondo corsa).
 - Online su scia.
+
+## v3.11 (1/1/2027, richieste di Davide): derapata ampia, sterzo calmo
+- Davide vuole la DERAPATA più sensibile e che sposti di più (`GU.derapa` lat 22, k 8) e lo STERZO normale meno sensibile (`BASE` .52). Non confondere le due cose.
+- Online su scia.
