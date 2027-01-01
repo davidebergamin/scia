@@ -55,4 +55,4 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 - Personaggi: maglie `fino` per giocatore, palco e ritratti; `AVATAR.pulito()` toglie dai codici vecchi i pezzi eliminati.
 - Cambi di superficie: `sfumatura` in core.js. Frecce dipinte sulla strada tolte.
 - Record: quelli online fatti sulle piste vecchie NON sono stati toccati (serve il sì di Davide).
-1/1 sera: v3.6 ONLINE su scia e scia-beta (commit 8dffd51). Record non toccati.
+1/1 sera: v3.6 su scia-beta (commit 8dffd51). Su scia c'è ANCORA la v3.5: pubblicazione bloccata dal controllo permessi, serve l'ok di Davide. Record non toccati.
