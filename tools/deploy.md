@@ -1,5 +1,5 @@
 # Pubblicazione di Scia
-Prima su `scia-beta`, poi su `scia`. Niente qui pubblica da solo.
+Dal 1/1/2027 Davide vuole ogni nuova versione testata DIRETTAMENTE su `scia` (sito vero), senza passare dal link di prova. Mai toccare i record senza un suo sì. Niente qui pubblica da solo.
 
 ## 1. Prepara i file
 ```

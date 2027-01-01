@@ -73,4 +73,4 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 - Creare un personaggio non fa partire nessuna animazione. Righe nere sul palco: erano NaN nei fasci di luce su iPhone (`pow` di un numero negativo in stage.js).
 - Derapata (`GU.derapa`): lo stick decide la velocità laterale anche qui; a stick fermo tiene la linea. In derapata lo stick ha sempre la corsa piena (`inp.d`).
 - Sensibilità: il vecchio 0,7x è il nuovo normale (`BASE` in game.js); i valori salvati si convertono da soli (`sv`).
-- Online: v3.9 su scia-beta; su scia c'è la v3.7.
+- Online: v3.9 su scia (commit cb09e93). Da ora si pubblica sempre direttamente su scia. Record non toccati.
