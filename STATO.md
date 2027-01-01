@@ -56,3 +56,9 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 - Cambi di superficie: `sfumatura` in core.js. Frecce dipinte sulla strada tolte.
 - Record: quelli online fatti sulle piste vecchie NON sono stati toccati (serve il sì di Davide).
 1/1 sera: v3.6 su scia-beta (commit 8dffd51). Su scia c'è ANCORA la v3.5: pubblicazione bloccata dal controllo permessi, serve l'ok di Davide. Record non toccati.
+
+## v3.7 (1/1/2027, richieste di Davide): bordi puliti e sterzo nuovo
+- Cartelli: UNO per curva vera (`segnali` in play.js), nel punto che guardi entrando. Colori per mappa in `CARTELLI` (snello.js), `led` = pannello luminoso con frecce che corrono. Cartelli RAIL e SEGRETO tolti.
+- Bordi: `DIRADA` in snello.js (nome -> distanza minima, 0 = via); fiamme, aloni e pozze seguono il loro oggetto (`setaccio` in core.js).
+- Sterzo: `sposta` in game.js. Il centro non va cercato: tornando indietro il dito vale 1,8 volte. `GU.strada` lat 22, k 9.5, dem .6. La camera resta un passo indietro di lato (`cl`), così il personaggio si sposta sullo schermo.
+- Online: v3.7 su scia-beta. Su scia c'è ancora la v3.5, serve l'ok di Davide. Record non toccati.

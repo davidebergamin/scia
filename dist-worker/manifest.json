@@ -30,8 +30,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
-  "hash": "7acad9684af290b215f2a567dd38d798",
-  "size": 276115,
+  "hash": "00f41a2283478432155cecf147155c65",
+  "size": 277408,
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
@@ -40,8 +40,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "4ea917a0c3f3f36ba48a110b71414d06",
-  "size": 52156,
+  "hash": "dd85f63c69f674ca6c0f3bef658e0774",
+  "size": 53181,
   "type": "text/javascript; charset=utf-8"
  },
  "/garage.js": {
@@ -65,7 +65,7 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "1d69be95c6089f7528b12419d913fb7c",
+  "hash": "da76fb36585281bf33814328e9d6f276",
   "size": 80501,
   "type": "text/html; charset=utf-8"
  },
@@ -130,13 +130,13 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/miniera.js": {
-  "hash": "c7bc8dde0b1ed1af3664fac2631b225b",
-  "size": 101483,
+  "hash": "12c99fa69c096e2d03488f672ae63039",
+  "size": 101697,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/neon.js": {
-  "hash": "9da16b6296ffdab2af6231dd58580a70",
-  "size": 103088,
+  "hash": "aa7d3fda708bcecf5f6aeec5d9d369b1",
+  "size": 103109,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/paradiso.js": {
@@ -150,8 +150,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/spazio.js": {
-  "hash": "5416a49b8b2578e59085f1d86e34e252",
-  "size": 51209,
+  "hash": "20485cc944ce5c8b290e6ebe23589e98",
+  "size": 48939,
   "type": "text/javascript; charset=utf-8"
  },
  "/musica.js": {
@@ -165,8 +165,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/play.js": {
-  "hash": "9ea09f6cfc4bc5353ff2c51cc89d10b0",
-  "size": 129636,
+  "hash": "aab040ecfe5bc434c9ca7e229632b803",
+  "size": 132386,
   "type": "text/javascript; charset=utf-8"
  },
  "/preview/baia.mp4": {
@@ -490,8 +490,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/snello.js": {
-  "hash": "18b4aaa294128d1d75c151f0558737dd",
-  "size": 3042,
+  "hash": "3ed925e26daa3fbc6d54e2808756057f",
+  "size": 5354,
   "type": "text/javascript; charset=utf-8"
  },
  "/stage.js": {

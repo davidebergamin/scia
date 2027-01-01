@@ -762,7 +762,8 @@ function* worldGen(track) {
   if (ar.i.length) one(decalGeo(ar), smat('float y=fract(vU.y*1.6-uT*1.2+abs(vU.x-.5)*.9);float a=smoothstep(.0,.06,y)*smoothstep(.5,.44,y)*smoothstep(0.,.08,vU.x)*smoothstep(1.,.92,vU.x);gl_FragColor=vec4(col,a*.85);', { col: { value: C(p.alt === '#ffffff' ? 0xffffff : p.alt).lerp(C(0xffffff), .25) } }, { transparent: true, depthWrite: false, ...strato(-2) })).renderOrder = 2;
 
   /* ---- cartelli delle scorciatoie: un solo atlante ---- */
-  if (vis.length) {
+  /* v3.7: il rail si vede da solo e il segreto è segreto: cartello solo per tagli e salti in alto */ const conCart = vis.filter(k => k.kind !== 'rail' && !k.secret);
+  if (conCart.length) { const vis = conCart;
     const n = vis.length, label = { rail: 'RAIL', road: 'TAGLIA', high: 'IN ALTO' }, sd0 = newDecal(), apri = [];
     const tx = canvasTex(256, 160 * n, (g, w) => vis.forEach((k, i) => { const h = 160; g.save(); g.translate(0, i * h); g.fillStyle = '#12222a'; g.beginPath(); g.moveTo(24, 0); g.lineTo(w, 0); g.lineTo(w - 24, h); g.lineTo(0, h); g.fill(); g.fillStyle = k.kind === 'rail' ? '#ffcf2e' : p.alt === '#ffffff' ? '#ffe27a' : p.alt; g.beginPath(); g.moveTo(30, 7); g.lineTo(w - 9, 7); g.lineTo(w - 30, h - 7); g.lineTo(9, h - 7); g.fill(); g.fillStyle = k.kind === 'road' && p.alt !== '#ffffff' ? '#fff' : '#12222a'; g.font = 'italic 800 42px Kanit,Arial,sans-serif'; g.textAlign = 'center'; g.fillText(k.secret ? 'SEGRETO' : label[k.kind], w / 2, 52, w - 50); g.translate(w / 2, 106); g.rotate(k.kind === 'high' ? 0 : k.x0 < 0 ? -1.57 : 1.57); for (const y of [-34, 2, 38]) chevron(g, 0, y - 6, 34, 26, 20); g.restore(); }));
     vis.forEach((k, i) => { const fo = k.def && k.def.open || k.open, sd = typeof fo === 'function' ? newDecal() : sd0; if (sd !== sd0) apri.push([k, fo, sd]); main.at(k.kind === 'high' ? k.ramp.s - 58 : k.s0 - 40, F); basis(M, F, k.kind === 'high' ? 0 : Math.sign(k.x0) * (main.hwAt(k.s0 - 40) + 4.4), k.kind === 'high' ? 10 : 5.4); const b = sd.p.length / 3; for (const [x, y] of [[-3.2, -2], [3.2, -2], [3.2, 2], [-3.2, 2]]) { v.set(x, y, 0).applyMatrix4(M); sd.p.push(v.x, v.y, v.z); sd.n.push(-F.t.x, -F.t.y, -F.t.z); sd.uv.push(x > 0 ? 1 : 0, 1 - (i + (y > 0 ? 0 : 1)) / n); } sd.i.push(b, b + 1, b + 2, b, b + 2, b + 3); });
@@ -945,7 +946,15 @@ function customKit(track, K) {
   const reg = (m, c, r, far) => { culls.push({ m, c, r, far: Math.min(far || FAR, FAR * 1.1) + r }); return m; };
   const put = m => { m.matrixAutoUpdate = false; cur.g.add(m); return m; };
   const build = g => g.isBufferGeometry ? g : g.build(), matP = (o, po) => o && o.isMaterial ? o : wmat({ ...(typeof o === 'string' ? presets[o] || {} : o), po }); let salaN = 0, portN = 0, tendaN = 0, fiumeN = 0; // materiale con il suo strato
+  /* bordi puliti (DIRADA in snello.js): chi è troppo vicino a un pezzo uguale non nasce, e con lui la sua luce */
+  const DI = typeof DIRADA !== 'undefined' && DIRADA[def.id] || {}, diTolti = [], diVivi = [], ACC = { aloni: 7, pozze: 13, fiamme: 5, lucine: 0 };
+  function dirada(list, d, segna = true) { const T = [], e = new V3(); for (const q of list) { e.setFromMatrixPosition(q.m); const p = e.clone(); if (d > 0 && !T.some(t => t.distanceToSquared(p) < d * d)) { T.push(p); q.si = 1; if (segna) diVivi.push(p); } else { q.si = 0; if (segna) diTolti.push(p); } } return list.filter(q => q.si); }
+  function setaccio(list, name) {
+    if (name in DI) return dirada(list, DI[name]); const r = ACC[name]; if (!r || !diTolti.length) return list;
+    const e = new V3(), vic = (A, m) => { let b = m * m; for (const p of A) b = Math.min(b, p.distanceToSquared(e)); return b; }; return list.filter(q => { e.setFromMatrixPosition(q.m); const t = vic(diTolti, r); return t >= r * r || vic(diVivi, r) <= t; });
+  }
   const C = {
+    dirada, setaccio,
     def, track, main, pal: p, THREE, V3, Geo, LIB, uni: U, world: W, L, sun, seaY, rnd, rng, lerp, clamp, smooth, damp, noise: null, smat, canvasTex, mat, color: col, lathe, sweep, leaf, blob, plate, crystal, star: starPts, dim,
     gB, gC, gK, gS, gT, gP, gI, rock, facet, S, free: (x, z, r, y0 = -1e3, y1 = 1e3) => cyl(x, z, r, y0, y1), clear: (P, r = 1, top = 7) => pt(P, r, top),
     matBody: wmat(), matFoliage: wmat({ anim: 'wind' }), matCreature: wmat({ anim: 'parts' }),
@@ -971,7 +980,7 @@ function customKit(track, K) {
     },
     /* disegna molte copie; le divide da solo in blocchi che spariscono fuori campo o lontano */
     inst(g, list, o = {}) {
-      if (!list || !list.length || def.q && o.name && def.q.spoglio.test(o.name)) return []; const geo = build(g), mt = mat(o.mat); if (!geo.boundingSphere) geo.computeBoundingSphere(); const gr = geo.boundingSphere.radius + geo.boundingSphere.center.length();
+      if (!list || !list.length || def.q && o.name && def.q.spoglio.test(o.name)) return []; list = setaccio(list, o.name || ''); if (!list.length) return []; const geo = build(g), mt = mat(o.mat); if (!geo.boundingSphere) geo.computeBoundingSphere(); const gr = geo.boundingSphere.radius + geo.boundingSphere.center.length();
       let far = o.far; if (!far) { let mx = 0; for (const q of list) mx = Math.max(mx, q.m.getMaxScaleOnAxis()); const r = gr * mx; far = r < 1.5 ? 150 : r < 4 ? 260 : r < 9 ? 420 : FAR; }
       const cell = o.cell || clamp(far * .9, 190, 480), B = new Map(), e = v; for (const q of list) { e.setFromMatrixPosition(q.m); const k = Math.floor(e.x / cell) + ',' + Math.floor(e.z / cell); let l = B.get(k); if (!l) B.set(k, l = []); l.push(q); }
       const out = []; for (const l of B.values()) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach((q, i) => { m.setMatrixAt(i, q.m); if (q.c || o.tint) m.setColorAt(i, q.c || HEYE); }); m.computeBoundingSphere(); m.boundingSphere.radius += (o.anim ? 6 : 2); m.name = o.name || ''; if (o.order != null) m.renderOrder = o.order; if (o.pass) m.userData.pass = 1; if (o.smart === false || o.anim) m.userData.dyn = 1; put(m); reg(m, m.boundingSphere.center.clone(), m.boundingSphere.radius, far); out.push(m); } return out;
