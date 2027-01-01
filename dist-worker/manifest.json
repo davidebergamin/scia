@@ -1,0 +1,527 @@
+{
+ "/account.js": {
+  "hash": "005d7cc56054659037d9864c66373284",
+  "size": 20851,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/assets_env.js": {
+  "hash": "dcc09b6d33149e273321bf45ed506415",
+  "size": 236715,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/assets_life.js": {
+  "hash": "02e3e26042fe80fa88835fe7c8778351",
+  "size": 185533,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/audio.js": {
+  "hash": "87ae5eb0bfe051e2e4d93b40a2505ab2",
+  "size": 22573,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/avatar.js": {
+  "hash": "645e3feb26c84dba34c1b411dfbd76f1",
+  "size": 112274,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/boards.js": {
+  "hash": "8bb8db49093bd99ab951c32690b10fbe",
+  "size": 40857,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/core.js": {
+  "hash": "7acad9684af290b215f2a567dd38d798",
+  "size": 276115,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/fx.js": {
+  "hash": "770752db613946c71a0a1a1ce19fe992",
+  "size": 84882,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/game.js": {
+  "hash": "4ea917a0c3f3f36ba48a110b71414d06",
+  "size": 52156,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/garage.js": {
+  "hash": "379e41f39c91310eecd88d27158ef3a9",
+  "size": 18127,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/icon-192.png": {
+  "hash": "4d78208bb7363b398333543ac7762f43",
+  "size": 47220,
+  "type": "image/png"
+ },
+ "/icon-512.png": {
+  "hash": "2735ecad23c0d876d4a39330ad186a9f",
+  "size": 226528,
+  "type": "image/png"
+ },
+ "/icon-mask.png": {
+  "hash": "eb0eecdb542ca01e3882d78278baa7d1",
+  "size": 197984,
+  "type": "image/png"
+ },
+ "/index.html": {
+  "hash": "1d69be95c6089f7528b12419d913fb7c",
+  "size": 80501,
+  "type": "text/html; charset=utf-8"
+ },
+ "/intro.js": {
+  "hash": "85be2eeddf97cf9ffc25e21f3d90bacf",
+  "size": 3378,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/lobby.js": {
+  "hash": "3d946c52442f9ac3451cf57ea7f4f833",
+  "size": 9483,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/manifest.webmanifest": {
+  "hash": "6b19fdb05b7b962b7c80a36ace96ffdb",
+  "size": 508,
+  "type": "application/manifest+json"
+ },
+ "/maps/baia.js": {
+  "hash": "0a5b0c85bb2390c2c7240b61d8c81c22",
+  "size": 90978,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/castello.js": {
+  "hash": "6bb8226e05d67f1ab5d93e2eafd41e5f",
+  "size": 130622,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/cosmo.js": {
+  "hash": "d49c8dbb1ef5d62cf0012be5be376694",
+  "size": 102055,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/egitto.js": {
+  "hash": "5d376dcc509d8f63a12248d03e1e55cb",
+  "size": 51253,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/fantasia.js": {
+  "hash": "c4aad916fab2a5206058642c894ecf05",
+  "size": 60374,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/ghiaccio.js": {
+  "hash": "84df6214d580bbb18c48404a82cefe65",
+  "size": 112821,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/giungla.js": {
+  "hash": "469a585a79554d0ea1dc440cf6c03bdc",
+  "size": 101120,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/inferno.js": {
+  "hash": "f6b6bfd83da6dd24ef0db02cc7ffbbb5",
+  "size": 31122,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/lunapark.js": {
+  "hash": "dfda2bcc5e906717ec0c84595e5931d1",
+  "size": 107856,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/miniera.js": {
+  "hash": "c7bc8dde0b1ed1af3664fac2631b225b",
+  "size": 101483,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/neon.js": {
+  "hash": "9da16b6296ffdab2af6231dd58580a70",
+  "size": 103088,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/paradiso.js": {
+  "hash": "426f4bb5862052b225125f8b81208695",
+  "size": 44172,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/solidi.js": {
+  "hash": "e1985ee32b87061fefe680deb6ad7da0",
+  "size": 17444,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/spazio.js": {
+  "hash": "5416a49b8b2578e59085f1d86e34e252",
+  "size": 51209,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/musica.js": {
+  "hash": "baa3286258f2054914f484743aabe04f",
+  "size": 22737,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/net.js": {
+  "hash": "bd7f38ef49b3c91e2388c93e03d739f7",
+  "size": 16423,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/play.js": {
+  "hash": "9ea09f6cfc4bc5353ff2c51cc89d10b0",
+  "size": 129636,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/preview/baia.mp4": {
+  "hash": "bc8d48f526e31da0ab32ae1a6b38b38b",
+  "size": 943493,
+  "type": "video/mp4"
+ },
+ "/preview/baia_1.jpg": {
+  "hash": "708bfb4f50aefa936da961761af4e423",
+  "size": 35641,
+  "type": "image/jpeg"
+ },
+ "/preview/baia_2.jpg": {
+  "hash": "3c91acad55435ddaeae7b65e64e71abe",
+  "size": 73458,
+  "type": "image/jpeg"
+ },
+ "/preview/baia_3.jpg": {
+  "hash": "045a1134ea5524985366ea6a90777774",
+  "size": 85246,
+  "type": "image/jpeg"
+ },
+ "/preview/baia_4.jpg": {
+  "hash": "91a2102e28db6635849fd62174ecbb34",
+  "size": 46244,
+  "type": "image/jpeg"
+ },
+ "/preview/castello.mp4": {
+  "hash": "65f197fc4d4d681aa10f4658dc848ed6",
+  "size": 1124076,
+  "type": "video/mp4"
+ },
+ "/preview/castello_1.jpg": {
+  "hash": "c0a341093337e38b2f7be17609e2ce1a",
+  "size": 63548,
+  "type": "image/jpeg"
+ },
+ "/preview/castello_2.jpg": {
+  "hash": "1a21a18f94443562229e2bc091413962",
+  "size": 57296,
+  "type": "image/jpeg"
+ },
+ "/preview/castello_3.jpg": {
+  "hash": "2a34bfa896bddf58e0f4a11a57669104",
+  "size": 46979,
+  "type": "image/jpeg"
+ },
+ "/preview/castello_4.jpg": {
+  "hash": "3884269c6aa2e7f48da833fb00716829",
+  "size": 52680,
+  "type": "image/jpeg"
+ },
+ "/preview/cosmo.mp4": {
+  "hash": "aa380fcbc376553aa3f1264a0405944c",
+  "size": 1028357,
+  "type": "video/mp4"
+ },
+ "/preview/cosmo_1.jpg": {
+  "hash": "72a10cb3a6e5d8fa23085a22aa654753",
+  "size": 53271,
+  "type": "image/jpeg"
+ },
+ "/preview/cosmo_2.jpg": {
+  "hash": "21973accbf9ba2719a03704add9e1071",
+  "size": 48096,
+  "type": "image/jpeg"
+ },
+ "/preview/cosmo_3.jpg": {
+  "hash": "65eecd9d851af05a39204645e14327a0",
+  "size": 31137,
+  "type": "image/jpeg"
+ },
+ "/preview/cosmo_4.jpg": {
+  "hash": "c421abbd72d5c63d882544f454b6810d",
+  "size": 40955,
+  "type": "image/jpeg"
+ },
+ "/preview/egitto.mp4": {
+  "hash": "09d683c378384b83a3c484a2be9c1b2f",
+  "size": 989976,
+  "type": "video/mp4"
+ },
+ "/preview/egitto_1.jpg": {
+  "hash": "b7cda0760d894a3d9df6fb0c21b99b81",
+  "size": 49032,
+  "type": "image/jpeg"
+ },
+ "/preview/egitto_2.jpg": {
+  "hash": "a81da92f485fcf03eaeb2c581dcb811f",
+  "size": 35822,
+  "type": "image/jpeg"
+ },
+ "/preview/egitto_3.jpg": {
+  "hash": "e0e238008a2aff2afb55e554501c8b02",
+  "size": 55757,
+  "type": "image/jpeg"
+ },
+ "/preview/egitto_4.jpg": {
+  "hash": "1d08a78b0b3c48b5684b633d1a6693c5",
+  "size": 84857,
+  "type": "image/jpeg"
+ },
+ "/preview/fantasia.mp4": {
+  "hash": "f3cb5e2109a76e8b4715f2b489e25001",
+  "size": 891429,
+  "type": "video/mp4"
+ },
+ "/preview/fantasia_1.jpg": {
+  "hash": "e77e87b14d02d5fae7a7f4a19ae76d9a",
+  "size": 61454,
+  "type": "image/jpeg"
+ },
+ "/preview/fantasia_2.jpg": {
+  "hash": "f259683a230d92904b28fd490cae8d7f",
+  "size": 75023,
+  "type": "image/jpeg"
+ },
+ "/preview/fantasia_3.jpg": {
+  "hash": "4b8b9d1419037eae8f21b03f8c79348b",
+  "size": 40447,
+  "type": "image/jpeg"
+ },
+ "/preview/fantasia_4.jpg": {
+  "hash": "3824d4e2bd880235bfca73ac7ebb2593",
+  "size": 57537,
+  "type": "image/jpeg"
+ },
+ "/preview/ghiaccio.mp4": {
+  "hash": "1160ef8d4eb909dba0146ff67181f48a",
+  "size": 926772,
+  "type": "video/mp4"
+ },
+ "/preview/ghiaccio_1.jpg": {
+  "hash": "b463c8b7e771753a012bd0ce22136c34",
+  "size": 53687,
+  "type": "image/jpeg"
+ },
+ "/preview/ghiaccio_2.jpg": {
+  "hash": "5b55814dfb4fbdd4903e3aee311f172e",
+  "size": 46104,
+  "type": "image/jpeg"
+ },
+ "/preview/ghiaccio_3.jpg": {
+  "hash": "9ea4a56cec9936d92947eedff9c07252",
+  "size": 36162,
+  "type": "image/jpeg"
+ },
+ "/preview/ghiaccio_4.jpg": {
+  "hash": "e03bfde057bdf754a72c78df2b8fbf87",
+  "size": 55797,
+  "type": "image/jpeg"
+ },
+ "/preview/giungla.mp4": {
+  "hash": "141a91b402e62ded5a007c0b1cf3941f",
+  "size": 1316441,
+  "type": "video/mp4"
+ },
+ "/preview/giungla_1.jpg": {
+  "hash": "22049226985ae3ef4d654345b2a04989",
+  "size": 70991,
+  "type": "image/jpeg"
+ },
+ "/preview/giungla_2.jpg": {
+  "hash": "a1788a0c7c744bd5fe00e5885616c870",
+  "size": 82889,
+  "type": "image/jpeg"
+ },
+ "/preview/giungla_3.jpg": {
+  "hash": "07dd15debf27324d02fff815e8446d66",
+  "size": 52923,
+  "type": "image/jpeg"
+ },
+ "/preview/giungla_4.jpg": {
+  "hash": "034c87ab58bd7886cd3059b14d12d951",
+  "size": 55541,
+  "type": "image/jpeg"
+ },
+ "/preview/inferno.mp4": {
+  "hash": "18cd7704b14d3c137cfff193e8681fd9",
+  "size": 1004586,
+  "type": "video/mp4"
+ },
+ "/preview/inferno_1.jpg": {
+  "hash": "f5601e33fc510e6bc209fa224743dff4",
+  "size": 52954,
+  "type": "image/jpeg"
+ },
+ "/preview/inferno_2.jpg": {
+  "hash": "9048d9a77c5db19a312c14231c660cbc",
+  "size": 41269,
+  "type": "image/jpeg"
+ },
+ "/preview/inferno_3.jpg": {
+  "hash": "7daf2b1c5d3bf952a31e1241d8aca0f4",
+  "size": 69120,
+  "type": "image/jpeg"
+ },
+ "/preview/inferno_4.jpg": {
+  "hash": "c051aa4c5d31bce2a04d314ea8de5fd5",
+  "size": 46526,
+  "type": "image/jpeg"
+ },
+ "/preview/lunapark.mp4": {
+  "hash": "a96ad08944012564bf0adfd875ce85ff",
+  "size": 1291220,
+  "type": "video/mp4"
+ },
+ "/preview/lunapark_1.jpg": {
+  "hash": "ed12d9279133ef9f36c4742c2bfb128f",
+  "size": 72521,
+  "type": "image/jpeg"
+ },
+ "/preview/lunapark_2.jpg": {
+  "hash": "a2243664645572df48bdc77f8d42c5a5",
+  "size": 52821,
+  "type": "image/jpeg"
+ },
+ "/preview/lunapark_3.jpg": {
+  "hash": "bf7f8cc6699eb5f57aea4faac5eedb22",
+  "size": 72616,
+  "type": "image/jpeg"
+ },
+ "/preview/lunapark_4.jpg": {
+  "hash": "8cd1a33f96648f0332e1651e69745108",
+  "size": 56073,
+  "type": "image/jpeg"
+ },
+ "/preview/miniera.mp4": {
+  "hash": "853bd7d007455aeff66e16a5bf44fa1a",
+  "size": 1191275,
+  "type": "video/mp4"
+ },
+ "/preview/miniera_1.jpg": {
+  "hash": "34190ab792926eca4b906cda475eeb74",
+  "size": 53084,
+  "type": "image/jpeg"
+ },
+ "/preview/miniera_2.jpg": {
+  "hash": "64124624019a559019a4956dc6d1e34c",
+  "size": 44050,
+  "type": "image/jpeg"
+ },
+ "/preview/miniera_3.jpg": {
+  "hash": "e2177a701cf912fa324c029edc9b318a",
+  "size": 56963,
+  "type": "image/jpeg"
+ },
+ "/preview/miniera_4.jpg": {
+  "hash": "5dc493fe2483b167fc5bc2d614ccf20f",
+  "size": 51720,
+  "type": "image/jpeg"
+ },
+ "/preview/neon.mp4": {
+  "hash": "6d8c813bdf703b04975c05a6385d6f2d",
+  "size": 1604874,
+  "type": "video/mp4"
+ },
+ "/preview/neon_1.jpg": {
+  "hash": "c307155b9d3b7164c10dde163982b95f",
+  "size": 79738,
+  "type": "image/jpeg"
+ },
+ "/preview/neon_2.jpg": {
+  "hash": "f4795c10200083837f8c7d775529c425",
+  "size": 76723,
+  "type": "image/jpeg"
+ },
+ "/preview/neon_3.jpg": {
+  "hash": "e70bcde7ae9347693c2e69cf89c3b50b",
+  "size": 76125,
+  "type": "image/jpeg"
+ },
+ "/preview/neon_4.jpg": {
+  "hash": "2777a3129093c95047203964226ceb0e",
+  "size": 58980,
+  "type": "image/jpeg"
+ },
+ "/preview/paradiso.mp4": {
+  "hash": "bbf0cf41fb70b2e71a68ff8d7f74e72f",
+  "size": 771199,
+  "type": "video/mp4"
+ },
+ "/preview/paradiso_1.jpg": {
+  "hash": "86c5006d188f291f33010f9492b34a67",
+  "size": 49209,
+  "type": "image/jpeg"
+ },
+ "/preview/paradiso_2.jpg": {
+  "hash": "76fbcc58b3b45d61ad8e8d2088aef584",
+  "size": 40695,
+  "type": "image/jpeg"
+ },
+ "/preview/paradiso_3.jpg": {
+  "hash": "1ce0b1bffc538683f6f2da023c41646d",
+  "size": 48545,
+  "type": "image/jpeg"
+ },
+ "/preview/paradiso_4.jpg": {
+  "hash": "1796f0e0ea1dea1d075ad11781c33501",
+  "size": 52220,
+  "type": "image/jpeg"
+ },
+ "/privacy.html": {
+  "hash": "d6d75726973450218b685eda14b41190",
+  "size": 1989,
+  "type": "text/html; charset=utf-8"
+ },
+ "/profile.js": {
+  "hash": "1b9cadc944abc85dec9778ba542a1058",
+  "size": 14037,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/rider.js": {
+  "hash": "3f568eec4c767fc81eab4827dd32d19b",
+  "size": 121276,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/room.js": {
+  "hash": "8b03928bdc9842ea743d05dcc4c82b1c",
+  "size": 6092,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/snello.js": {
+  "hash": "18b4aaa294128d1d75c151f0558737dd",
+  "size": 3042,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/stage.js": {
+  "hash": "b46407b583c818bfcbfcf4c65a1df180",
+  "size": 20474,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/tap.js": {
+  "hash": "9881af0eba2b9b0cb9140861759b9181",
+  "size": 3779,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/three.min.js": {
+  "hash": "d90726262d3d82958b86d527a9bd80f2",
+  "size": 669884,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/ui.js": {
+  "hash": "c7ce7bc70eafa1fc2d2e4364ffc466a4",
+  "size": 56504,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/vie.js": {
+  "hash": "e44c434c4e7e150f575613968765dfcf",
+  "size": 5077,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/voce.js": {
+  "hash": "8559dc3417c18faa2e36aeb67ea8a55c",
+  "size": 6592,
+  "type": "text/javascript; charset=utf-8"
+ }
+}
