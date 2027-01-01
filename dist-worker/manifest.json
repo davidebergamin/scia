@@ -30,18 +30,18 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
-  "hash": "83e942ad9e5694fb3de1c8d09aba1cf7",
-  "size": 262386,
+  "hash": "42c80e52023ecb2ad9eb580596bf1d37",
+  "size": 270570,
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
-  "hash": "9bfaaf84f7c66ca47b981d4d27f5c90f",
-  "size": 84642,
+  "hash": "770752db613946c71a0a1a1ce19fe992",
+  "size": 84882,
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "b88fff06fffd2b435f94e351b8e91f6c",
-  "size": 56163,
+  "hash": "eab9bcbde277d04b25d5af5215721ad3",
+  "size": 51765,
   "type": "text/javascript; charset=utf-8"
  },
  "/garage.js": {
@@ -65,8 +65,8 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "4f0d0ba73f41253401ab7e62dde0371a",
-  "size": 80338,
+  "hash": "60e4eebc425c643b5a958864b86af47a",
+  "size": 80351,
   "type": "text/html; charset=utf-8"
  },
  "/intro.js": {
@@ -85,68 +85,73 @@
   "type": "application/manifest+json"
  },
  "/maps/baia.js": {
-  "hash": "f57020d525fe2c5bc344aa391b4333ae",
-  "size": 91713,
+  "hash": "07be3c90129dcbc72c98ae99186301ff",
+  "size": 90897,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/castello.js": {
-  "hash": "e67599f99358f9dd3d09cb7a6bc17ecb",
-  "size": 130726,
+  "hash": "2c26a79d2761c3339ba350d32b22fa9d",
+  "size": 130612,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/cosmo.js": {
-  "hash": "1ee1ea12f79c12d53b88e23a8515bbdf",
-  "size": 107543,
+  "hash": "5667aa87b6bab2b854888034e99ee38b",
+  "size": 102226,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/egitto.js": {
-  "hash": "a5caa2a03ee4c6876e3d307923eae7f9",
-  "size": 51655,
+  "hash": "5d376dcc509d8f63a12248d03e1e55cb",
+  "size": 51253,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/fantasia.js": {
-  "hash": "ae46af91cf81019f8ebbf13673857cd4",
-  "size": 60814,
+  "hash": "c4aad916fab2a5206058642c894ecf05",
+  "size": 60374,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/ghiaccio.js": {
-  "hash": "fdf0e6a2078f4f5f2e5f4418807e770c",
-  "size": 114074,
+  "hash": "c06789f7f0dc106728135cec65dfff22",
+  "size": 113006,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/giungla.js": {
-  "hash": "af418ff0c9be6cfd5a512564c7836b96",
-  "size": 101460,
+  "hash": "34bbc8edad1b8cb9fb875a332712de4c",
+  "size": 101120,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/inferno.js": {
-  "hash": "ba45420ddf6f67eae4686b2c984b7bb1",
-  "size": 31083,
+  "hash": "f6b6bfd83da6dd24ef0db02cc7ffbbb5",
+  "size": 31122,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/lunapark.js": {
-  "hash": "ea5b0beb58bdb48106944a25653ee9fe",
-  "size": 109325,
+  "hash": "c205c5ba5f90e999f3b285e017d908d9",
+  "size": 109131,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/miniera.js": {
-  "hash": "feaf6a0bb5b6102fdb28215299f8c6e9",
-  "size": 101736,
+  "hash": "f9e51f30a0e5ce9dc6586f9b9e069b1f",
+  "size": 101713,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/neon.js": {
-  "hash": "802a8090ba119e0e44d6caa45e62abb7",
-  "size": 104025,
+  "hash": "351125cfc309f2644627db79a49c5420",
+  "size": 103782,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/paradiso.js": {
-  "hash": "c3a5562292472c668b426a66a21a14d6",
-  "size": 43870,
+  "hash": "426f4bb5862052b225125f8b81208695",
+  "size": 44172,
+  "type": "text/javascript; charset=utf-8"
+ },
+ "/maps/solidi.js": {
+  "hash": "e296bf5da62ecca7b69d7da8948f8a24",
+  "size": 34085,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/spazio.js": {
-  "hash": "6369661a3c006a0c7b3f1217531c6e4e",
-  "size": 52615,
+  "hash": "cc939570796959dd78d31c82234855f1",
+  "size": 52547,
   "type": "text/javascript; charset=utf-8"
  },
  "/musica.js": {
@@ -160,8 +165,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/play.js": {
-  "hash": "a3b30154f7351f8ccb380cf2d547d175",
-  "size": 116096,
+  "hash": "0391cd933a7247589b82804ea7400c4e",
+  "size": 128369,
   "type": "text/javascript; charset=utf-8"
  },
  "/preview/baia.mp4": {
@@ -505,8 +510,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/ui.js": {
-  "hash": "fffd051c6cc8f0a655c095e910c78d68",
-  "size": 56566,
+  "hash": "c7ce7bc70eafa1fc2d2e4364ffc466a4",
+  "size": 56504,
   "type": "text/javascript; charset=utf-8"
  },
  "/voce.js": {

@@ -71,8 +71,6 @@
       if (r.path === m) {
         /* pad accesi dalle comete */
         if (!r.air && r.boost < .8) for (let i = 0; i < SLOT.length; i++) { const d = r.s - X.sl[i]; if (d > -4.5 && d < 4.5 && Math.abs(r.x - SLOT[i][1]) < 3.6) { const q = slotT(i, time); if (q > FALL && q < FALL + LIT) { A.boost(r, 1.05, 1.02); A.air(r, 6); A.snd(r, 'pad'); } } }
-        /* portale: dentro in aria con un trick = lato opposto */
-        const d = r.s - X.gate; if (d > -1 && d < 4 && r.air && Math.abs(r.x - X.gx) < 6.4 && r.h < 13 && (r.trick || r.combo && r.combo.real > 0)) { swap(r, X.dark, clamp(d, 0, 4) + 1, -(r.x - X.gx), Math.min(4, r.h)); r.air = true; r.vy = -2; r.real = true; A.snd(r, 'secret'); A.say(r, 'Lato oscuro', 'good'); if (r === A.me && window.__g && window.__g.flash) window.__g.flash(); }
         /* sfiatatoio della balena: spara fuori tutti */
         const b = r.s - X.blow; if (b > 0 && b < 3 && (!r.air || r.h < 3) && r.vy < 9) { A.launch(r, 17); A.boost(r, 1.3, 1.04); A.snd(r, 'updraft'); if (r === A.me) A.say(r, 'Sfiatatoio', 'good'); }
         if (r.s > X.g0 - 9 && r.s < X.g1) for (let i = 0; i < GL.length; i++) { const e = r.s - X.gs[i]; if (e > 0 && e < 5 && r.glG !== i && r.h < 8) { r.glG = i; if (Math.abs(r.x - GL[i][1]) < 5.4) { A.boost(r, .4, .96); A.air(r, 8); A.snd(r, 'ring'); } } }
@@ -92,10 +90,10 @@
     sunDir: [.55, .42, .3], sunI: 2.5, hemiI: 1.55, sea: null, seaY: -900, fogNear: 330, fogFar: 1700, fogH: 0, fogY: -9000,
     sky: { cloud: 0, stars: 0, ridge: 0 }, planets: [{ d: [-1, .22, .06], r: 150, ring: 1, a: 0x7ad8d0, b: 0xe8fff0 }, { d: [-.62, .34, -.78], r: 95, a: 0xff8a9a, b: 0xffd8b8 }, { d: [.35, .5, .8], r: 70, a: 0xb89aff, b: 0xf0e0ff }, { d: [.8, .16, -.6], r: 120, a: 0x5a8ae8, b: 0xb8e8ff }], air: { n: 120, col: 0xfff0c8, size: .16, v: [.4, .6, .3], add: 1 },
     look: { sat: 1.16, weather: ['stelline', .5] }, road: S_.scia, curb: { h: .55, n: 5, g: 1 },
-    pts, bankMax: .5, gloss: .12,
+    pts, esse: [[22.5, 26.6, -24, 1, 9], [45.1, 49.08, -10, 2, 9], [85.81, 90.02, -13, 2, 9]], bankMax: .5, gloss: .12,
     width: [[0, 12], [1.8, 12], [5.2, 12], [6.4, 10], [9, 10], [11.4, 9], [12.4, 9], [21.4, 9], [23, 10], [24, 12], [26.4, 14], [27.4, 19], [33.4, 19], [34.6, 11], [35.6, 9], [38.4, 9], [39.5, 11], [43.6, 11], [44.6, 10], [47.4, 10], [48.4, 12], [52.5, 12], [53.6, 10], [64.5, 9.5], [66, 10], [73.8, 12], [75, 15], [84, 15], [85.4, 11], [90, 12]],
     surf: [[66.6, 89.9, { road: S_.scia, trim: 0xffffff, trim2: 0xffc860, curb: cu(.5, 5, 1) }], [89.9, 2.4, { road: S_.porto, trim: 0xd9a04a, trim2: 0xfff4dc, curb: cu(.8, 4, .25) }], [11.1, 23, { road: S_.toy, trim: 0xff6a5a, trim2: 0xffffff, curb: cu(.6, 3, .3) }], [26, 35, { road: S_.anello, trim: 0xffffff, trim2: 0x3a2a8a, curb: cu(.55, 5, .9) }], [35, 39.6, { road: S_.balena, trim: 0x4affd8, trim2: 0xff8ad0, curb: cu(.6, 5, .9) }], [43.4, 48.45, { road: S_.sotto, trim: 0xff5aa8, trim2: 0xffe0a0, curb: cu(.55, 5, .9) }], [48.45, 53.15, { road: S_.neg, trim: 0x0a0a12, trim2: 0xffffff, curb: cu(.7, 4, .6) }], [53.15, 66.6, { road: S_.buco, trim: 0xff8a3a, trim2: 0xffe8b0, curb: cu(.7, 4, 1) }]],
-    bank: [[U.pianeta + .2, U.pianeta + 9.6, -.3], [U.sotto + .3, U.sotto + 3.22, 1], [U.sotto + .45, U.sotto + 3.2, 2.1], [U.sotto + .6, U.sotto + 3.18, Math.PI], [48.05, 49.3, .06], [U.buco + 3.6, U.buco + 12.1, -.72], [73.6, 85.7, 0]],
+    bank: [[U.pianeta + .2, U.pianeta + 9.6, -.3], [48.05, 49.3, .06], [U.buco + 3.6, U.buco + 12.1, -.72], [73.6, 85.7, 0]],
     flow: [[6, 11, 1.08], [27, 34, 1.04]],
     zones: [
       { k: 'drop', a: 2.25, b: 4.95, w: 27, top: 13, rings: [[2.8, 0, 7, 4.6], [3.5, -4, 6, 4.4], [4.2, 3, 5, 4.4]] },
@@ -106,7 +104,7 @@
       { k: 'atmo', a: 44.25, b: 48.4, light: 1.1, tint: 0xffc8a0, hemi: 0xff9ac8, ground: 0xffc0a8, hemiI: 1.35 },
       { k: 'atmo', a: 53.2, b: 65.5, fog: 0x1c0a28, near: 220, far: 1300, light: .95, tint: 0xffb880, hemi: 0xb880c8, ground: 0x8a3a40 },
 /* la fionda del buco nero: volo lungo fra ciambelle, dischi volanti e comete, poi picchiata nel latte */
-      { k: 'glide', a: 66.3, b: 73.9, w: 48, top: 30, rings: [[67.15, 0, 9, 5], [67.95, 11, 20, 4.8], [68.75, -12, 8, 4.8], [69.5, 3, 25, 4.8], [70.25, -9, 11, 4.8], [70.95, 14, 5, 4.8], [71.65, -5, 23, 4.8], [72.4, -14, 9, 4.6], [73.05, 7, 21, 4.8], [73.6, 0, 7, 5]], ups: [[67.5, 9, 7, 1], [69.15, 0, 7, 1], [71.3, 4, 7, 1], [72.75, 2, 7, 1]] },
+      { k: 'glide', a: 66.3, b: 73.9, w: 42, top: 30, rings: [[67.42, 0, 9], [69.44, 6, 13], [71.3, -7, 11], [73.26, 0, 9]], ups: [[71.3, 4, 7, 1]] },
       /* la Via Lattea: un fiume di latte vero, con tre onde alte e la cascata sul buco nero */
       { k: 'water', a: 74.12, b: 85.05, slope: true, amp: .95, buoys: false, mesh: false, foam: 0xffffff, flow: 1, fog: 0x3a2a86, near: 260, far: 1500, light: 1.1, tint: 0xffe6f4, hemi: 0xc8b0ff, ground: 0xe8d8ff, hemiI: 1.8, look: { th: 1.35, bloom: .5 } },
       /* il salto sopra il buco nero, dentro casa */
@@ -120,10 +118,10 @@
       { fr: [[.36, 29, 18], [.55, 36, 27], [.76, 26, 18], [1.02, 9, .9]], secret: true, vite: [.3, .7, 1, 4] }] }],
     ramps: [{ u: 28.62, x: -10, hw: 4.4 }, { u: 49.6, x: 0, hw: 5 }, { u: 51.3, x: 0, hw: 5 }],
     kids: [
-      { kind: 'road', a: 27.55, b: 33.55, side: 1, sideOut: 1, hw: 5, road: S_.cassini, curb: '#c88a3a', via: arc(GG.x, GG.z, 128, 130, 166, 50, 50, 3), pads: [[.45, 0]] },
-      { kind: 'road', a: 5.45, b: 11.05, side: -1, sideOut: -1, secret: true, hw: 4.2, road: S_.luna, curb: '#5a4c74', under: false, via: [[7, 140, 306], [3, 132, 385], [1, 124, 446]], e: 40, o: 44, pads: [[.4, 0], [.66, 0]], atmo: { fog: 0x3a2a78, near: 60, far: 460, light: 1, hemi: 0xc8b0ff, ground: 0x9a7ae0, hemiI: 1.7 } },
+      { kind: 'road', a: 27.55, b: 33.55, side: 1, sideOut: 1, hw: 6, road: S_.cassini, curb: '#c88a3a', via: arc(GG.x, GG.z, 128, 130, 166, 50, 50, 3), pads: [[.45, 0]] },
+      { kind: 'road', a: 5.45, b: 11.05, side: -1, sideOut: -1, secret: true, hw: 7, road: S_.luna, curb: '#5a4c74', under: false, via: [[7, 140, 306], [3, 132, 385], [1, 124, 446]], e: 40, o: 44, pads: [[.4, 0], [.66, 0]], atmo: { fog: 0x3a2a78, near: 60, far: 460, light: 1, hemi: 0xc8b0ff, ground: 0x9a7ae0, hemiI: 1.7 } },
       { kind: 'rail', a: 35.7, b: 37.7, side: 1, lift: 5, fuori: 7, vite: [.3, .7, 2, 3.6], c: 0x8affe8, c2: 0xff9ad8 },
-      { kind: 'road', a: 57.55, b: 65.05, side: -1, sideOut: -1, secret: true, hw: 4.6, road: S_.buio, e: 34, o: 40, via: [[87, 13, -313], [76, 6, -346], [64, -36, -392], [47, -39, -412]], pads: [[.35, 0]], atmo: { fog: 0x05030c, near: 10, far: 190, light: .5, hemi: 0x6a5aff, sky: .1 } }
+      { kind: 'road', a: 57.55, b: 65.05, side: -1, sideOut: -1, secret: true, hw: 7, road: S_.buio, e: 34, o: 40, via: [[87, 13, -313], [76, 6, -346], [64, -36, -392], [47, -39, -412]], pads: [[.35, 0]], atmo: { fog: 0x05030c, near: 10, far: 190, light: .5, hemi: 0x6a5aff, sky: .1 } }
     ],
     pads: [[1.3, 0], [5.6, 0], [14.2, 3], [17.4, -3], [20.6, 0], [35.1, 0], [45.3, -4], [46.9, 4], [50.6, 0], [54.3, 0], [61.5, 4]], boxes: [1.75, 7.9, 13.4, 19.2, 27.1, 32, 37.1, 46.1, 50.9, 59.8, 76.2, 80.4, 90.4],
     shots: [[9.9, 4, 9, -5, -1, 60], [33.1, -9, 8, 14, 3, 62], [82.3, -2, 6, 6, 2, 66], [48.85, -7, 9, 4, 3, 66]],
@@ -211,7 +209,7 @@
 
     /* ================= tuffo e strada delle comete: luna, asteroidi ================= */
     const ast = [1, 2, 3].map(k => { const g = new Geo().add(facet(rock(1, k * 7, 2)), [0x7a5a8a, 0x5a5a98, 0x8a5a6a][k - 1], { s: [1.2, .85, 1] }); for (let i = 0; i < 6; i++) { const a = i * 2.4 + k, y = -.2 + .22 * i, q = Math.sqrt(Math.max(.1, 1 - y * y)); g.add(crystal(.13, .55 + .2 * (i % 2), 5), [mint, coral, 0xffd070][(i + k) % 3], { r: [Math.acos(clamp(y, -1, 1)), a, 0], t: [Math.sin(a) * q * .9, y * .75, Math.cos(a) * q * .85], glow: .8 }); } return HASE ? ENV.gemAsteroid({ v: k * 2 - 1, r: 1.15, lod: 1 }).geo : g.build(); });
-    const asteroids = (n, a, b, r0, r1, sc, y0, y1, nm) => { const L = []; let T = 0; while (L.length < n && T++ < n * 8) { const s = S(lerp(a, b, rnd())), sd = rnd() < .5 ? -1 : 1, k = lerp(sc[0], sc[1], rnd() * rnd()), P = C.pos(s, sd * (main.hwAt(s) + r0 + k * 1.3 + Math.pow(rnd(), 1.7) * (r1 - r0)), lerp(y0, y1, rnd())); if (!C.clear(P, k * 1.4 + 1, 12)) continue; if (Math.hypot(P.x - MO.x, P.y - MO.y, P.z - MO.z) < MO.r + k * 1.5 || Math.hypot(P.x - PL.x, P.y - PL.y, P.z - PL.z) < PL.r + 9 || Math.hypot(P.x - GG.x, P.y - GG.y, P.z - GG.z) < GG.body + 8) continue; L.push({ ...C.q(P.x, P.y, P.z, k, rnd() * 6.28, undefined, rnd(), rnd()), v: L.length % 3 }); } ast.forEach((g, v) => C.inst(g, L.filter(q => q.v === v), { mat: 'bob', name: nm || 'asteroidi', cell: 300, far: 380 })); };
+    const asteroids = (n, a, b, r0, r1, sc, y0, y1, nm) => { const k1 = main.kids[1], L = []; let T = 0; while (L.length < n && T++ < n * 8) { const s = S(lerp(a, b, rnd())), sd = rnd() < .5 ? -1 : 1, k = lerp(sc[0], sc[1], rnd() * rnd()), P = C.pos(s, sd * (main.hwAt(s) + r0 + k * 1.3 + Math.pow(rnd(), 1.7) * (r1 - r0)), lerp(y0, y1, rnd())); if (!C.clear(P, k * 1.4 + 1, 12)) continue; { let v = false; for (let i = 0; i < k1.N && !v; i += 2) v = k1.P[i].distanceTo(P) < k1.hw + k * 1.6 + 3; if (v) continue; } if (Math.hypot(P.x - MO.x, P.y - MO.y, P.z - MO.z) < MO.r + k * 1.5 || Math.hypot(P.x - PL.x, P.y - PL.y, P.z - PL.z) < PL.r + 9 || Math.hypot(P.x - GG.x, P.y - GG.y, P.z - GG.z) < GG.body + 8) continue; L.push({ ...C.q(P.x, P.y, P.z, k, rnd() * 6.28, undefined, rnd(), rnd()), v: L.length % 3 }); } ast.forEach((g, v) => C.inst(g, L.filter(q => q.v === v), { mat: 'bob', name: nm || 'asteroidi', cell: 300, far: 380 })); };
     const kM = main.kids[1], inKid = nearPath(kM, 0, kM.len), inSc = nearPath(main, S(5.6), S(11.6));
     C.section('scia', 3, 11.8, 170, () => {
       asteroids(26, 5.2, 11.2, 4, 50, [1.4, 7], -7, 16);
@@ -228,7 +226,7 @@
       C.clue('dust', kM.s0 + 46, -(main.hwAt(kM.s0 + 40) + 7), 1, { c: 0xffe0b0 });
     });
     /* galleria della luna */
-    C.section('galleria', 5.6, 10.9, 160, () => { let g0 = 1, g1 = 0; for (let s = 0; s < kM.len; s += 2) { kM.at(s, F); if (F.p.distanceTo(MO) < MO.r - 2) { g0 = Math.min(g0, s / kM.len); g1 = Math.max(g1, s / kM.len); } } C.room({ path: kM, a: g0, b: g1, kind: 'cave', pad: 1.7, h: 8.6, col: 0x8a7aa8, col2: 0x5a4a88, floor: 0x3a3468, portal: false }); const G = []; for (let s = kM.len * g0 + 5, i = 0; s < kM.len * g1 - 4; s += 7, i++) G.push({ m: C.frame(s, (i % 2 ? 1 : -1) * (kM.hwAt(s) + 2.7), -.6, { path: kM, ry: i, sc: .8 + (i % 3) * .2 }) }); C.inst(lib('gems', { h: 2.6, c: 0x6af0ff, c2: 0xffa0e0, base: 0x5a4a88 }), G, { name: 'gemme luna' }); });
+    C.section('galleria', 5.6, 10.9, 160, () => { let g0 = 1, g1 = 0; for (let s = 0; s < kM.len; s += 2) { kM.at(s, F); if (F.p.distanceTo(MO) < MO.r - 2) { g0 = Math.min(g0, s / kM.len); g1 = Math.max(g1, s / kM.len); } } C.room({ path: kM, a: g0, b: g1, kind: 'cave', pad: 1.7, h: 8.6, col: 0x8a7aa8, col2: 0x5a4a88, floor: 0x3a3468, portal: false }); });
     yield;
 
     /* ================= pianeta a molla ================= */
@@ -260,7 +258,7 @@
     const jelly = (o) => HAS ? LIFE.actor(C, 'jelly', o) : C.actor({ geo: lib('jelly', { r: 2, glow: .7 }), r: 2, hgt: 5, hit: 'launch', vy: 16, ...o });
     const JC = [0xff8ae0, 0x8af0ff, 0xffd08a, 0xb89aff];
     jelly({ name: 'medusa', n: 7, c: i => JC[i % 4], tell: { k: 'ring', c: 0x8affe0 }, far: 320, at(i, t, o) {
-      if (i < 3) { o.s = S(24.75 + i * .42); o.x = Math.sin(t * .5 + i * 2.4) * 12; o.h = 5 + Math.sin(t * .8 + i) * 3; o.tell = 0; } // nel volo
+      if (i < 3) { o.s = S(24.75 + i * .42); o.x = Math.sin(t * .5 + i * 2.4) * 6; o.h = .2; } // nella serpentina
       else { o.s = S([30.35, 31.3, 32.8, 45.95][i - 3]); o.x = Math.sin(t * .42 + i * 2.2) * [9, 11, 10, 5][i - 3]; o.h = .2; } } });
 
     /* ================= comete che cadono e accendono i pad ================= */
@@ -275,15 +273,6 @@
       C.move({ geo: G, n: 9, name: 'comete lontane', pass: true, far: 9e3, c: i => [0x7ae0ff, 0xffa87a, 0xffe09a][i % 3], mat: smat('float k=vU.y;vec3 c=k>1.5?vec3(1.):mix(vC,vec3(1.,.97,.85),pow(k,5.));gl_FragColor=vec4(c*(k>1.5?1.:pow(k,2.2)*.8),1.);', {}, add), at(i, t, o) { const a = t * (.055 + i % 3 * .014) + i * .7, R = 520 + (i % 4) * 90; o.wx = -110 + Math.cos(a) * R; o.wz = 110 + Math.sin(a) * R * 1.25; o.wy = 250 + Math.sin(a * 2 + i) * 70 - (i % 3) * 60; o.ry = -a; o.sc = 4 + (i % 3) * 1.6; } }); }
     yield;
 
-    /* ================= portali di gravità ================= */
-    const gateGeo = () => { const g = new Geo().add(gT(1, .07, 8, 48), 0xf2e8ff, { glow: .35 }); for (let i = 0; i < 24; i++) { const a = i * .2618, up = i < 12; g.add(plate([[-.05, -.06], [.05, -.06], [0, .1]], .06), up ? 0xff7ac8 : 0x6af0ff, { r: [0, 0, a - (up ? 0 : Math.PI)], t: [Math.cos(a) * 1.13, Math.sin(a) * 1.13, -.03], glow: 1.4 }); } g.add(gT(1.24, .018, 5, 48, Math.PI), 0xff7ac8, { glow: 1.4 }).add(gT(1.24, .018, 5, 48, Math.PI), 0x6af0ff, { r: [0, 0, Math.PI], glow: 1.4 }); return g.build(); };
-    const GP = gateGeo(), veil = smat('vec2 q=(vU-.5)*2.;float r=length(q);float an=r*3.4-uT*1.1;float d=q.x*sin(an)+q.y*cos(an);vec3 c=mix(vec3(.16,.75,.95),vec3(1.,.28,.62),smoothstep(-.04,.04,d));float ln=smoothstep(.05,.0,abs(d));float w=.5+.5*sin(r*22.-uT*6.);gl_FragColor=vec4(c+ln*.8,(.26+.30*r*r+.12*w+ln*.5)*smoothstep(1.,.96,r));', {}, { transparent: true, depthWrite: false });
-    const gates = [[S(U.sotto + .22), 0, 5.5, 11.5], [S(U.sotto + 3.42), 0, 5.5, 11.5], [X.gate + 1.5, X.gx, 6, 7]].map(([s, x, h, r]) => ({ m: C.frame(s, x, h, { sc: r }) }));
-    { const D = X.dark; gates.push({ m: C.frame(D.len - 5, 0, 5, { path: D, sc: 8 }) }); }
-    C.inst(GP, gates, { mat: 'spin', name: 'portali gravità', pass: 1, far: 900, cell: 200 }); C.inst(new THREE.CircleGeometry(1, 40), gates, { mat: veil, name: 'veli', pass: 1, far: 900, order: 3, cell: 200 });
-    /* lato oscuro: il nastro sotto gli anelli */
-    { const D = X.dark, T = roadTex(C.def, S_.buio), rm = C.mat({ road: 1, k: 'buio', m: { map: T.map, emissiveMap: T.glow, emissive: 0xffffff, emissiveIntensity: 1 } }); ribbon(D, (g, bd) => { for (const q of [C.one(g, { mat: rm, pass: 1, name: 'lato oscuro', far: 520 }), C.one(bd.build(), { pass: 1, name: 'lato oscuro', far: 520 })]) q.userData.road = 1; }, { ...C.pal, alt: '#6affff', trim2: 0xc8b8ff, body: 0x1a1a4a }, { h: .1, n: 4, g: 1 });
-      const L = []; for (let s = 24, j = 0; s < D.len - 14; s += 13, j++) for (const sd of [-1, 1]) L.push({ m: C.frame(s, sd * 8.6, -.3, { path: D, ry: j }) }); C.section('sotto anelli', 28, 34, 260, () => { C.inst(lib('gems', { h: 3, c: 0x8a7aff, c2: 0x6affff, base: 0x2a2a5a, glow: 1 }), L, { name: 'cristalli scuri', far: 220 }); const q = new THREE.PlaneGeometry(6, 9).rotateX(-Math.PI / 2); C.inst(q, D.pads.map(p => ({ m: C.frame(p.s, 0, .1, { path: D }) })), { pass: 1, order: 2, name: 'spinte', mat: smat('float y=fract(vU.y*2.-uT*2.+abs(vU.x-.5)*1.4);float a=smoothstep(0.,.06,y)*smoothstep(.55,.48,y);gl_FragColor=vec4(.7,1.,1.,a*.95);', {}, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }) }); }); }
     yield;
 
     /* ================= balena di stelle: ci si passa dentro ================= */
@@ -418,9 +407,6 @@
       C.section('latte', 73.4, 85.7, 300, () => {
         const lw = C.water({ a, b, m: true, w: WF, amp: AMP, c: 0xffffff, c2: 0x9c80f2, foam: 0xffffff }); lw.name = 'latte';
         for (const sd of [-1, 1]) C.one(fascia(a - 3, b + 2, 5, (k, s) => { const w = main.hwAt(s) + WF, h = 13 + 9 * Math.sin(s * .05) + 6 * Math.sin(s * .13 + sd); return [[0, 0], [1.5, -.7], [2.4, -3], [2.8, -h * .5], [3, -h]].map(([x, y]) => [sd * (w + x), y]); }), { mat: colata, name: 'colate', pass: 1, far: 700 });
-        /* la bottiglia inclinata che versa il fiume: si vede già dal volo */
-        const bo = new Geo().add(lathe([[0, -26], [12, -26], [13.5, -23], [13.5, 4], [11.5, 11], [6.4, 18], [5.6, 25], [6.6, 26], [6.6, 28.5], [5.2, 28.5], [5.2, 24]], 26), 0xe8f4ff, { glow: .3 }).add(gC(13.8, 13.8, 13, 26, true), 0xff7ab8, { t: [0, -8, 0], glow: .25 }).add(gC(13.9, 13.9, 2, 26, true), 0xffffff, { t: [0, -.6, 0], glow: .4 }).add(gC(13.9, 13.9, 2, 26, true), 0xffffff, { t: [0, -15.4, 0], glow: .4 }); for (const y of [0, Math.PI]) bo.add(plate(star(5, 2.1, 5), .6), 0xffe07a, { t: [0, -8, 14], r: [0, y, 0], glow: .8 });
-        { const s = S(74.45), hw = main.hwAt(s); main.at(s, FQ); const P = C.pos(s, hw + 24, 32), D = FQ.r.clone().multiplyScalar(-.86).add(V(0, -.5, 0)).normalize(); C.one(bo, { m: new THREE.Matrix4().compose(P, new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), D), V(1, 1, 1)), name: 'bottiglia', far: 1400, pass: 1 }); const g0 = P.clone().addScaledVector(D, 27), P2 = C.pos(s, hw - 1, .5), pts2 = Array.from({ length: 9 }, (_, i) => { const k = i / 8; return [lerp(g0.x, P2.x, Math.sqrt(k)), lerp(g0.y, P2.y, k * k), lerp(g0.z, P2.z, Math.sqrt(k))]; }); C.one(sweep(pts2, k => 4.6 - 1.2 * k, 12), { mat: smat('float n=ns(vec2(vU.y*9.,vU.x*5.-uT*3.))*.6+ns(vec2(vU.x*20.,vU.y*8.-uT*4.))*.4;vec3 c=mix(vec3(.86,.78,1.),vec3(1.),smoothstep(.35,.6,n));gl_FragColor=vec4(haze(c,vW),1.);', {}), name: 'getto di latte', pass: 1, far: 900 }); C.inst(new Geo().add(gI(1, 1), 0xffffff, { glow: .5 }), Array.from({ length: 12 }, (_, i) => C.q(P2.x + Math.cos(i * 2.4) * (3 + i % 3 * 1.6), P2.y + .4, P2.z + Math.sin(i * 2.4) * (3 + i % 3 * 1.6), 1 + (i % 3) * .6, i)), { mat: 'bob', name: 'spuma di latte', pass: 1, cell: 900 }); }
         /* argini: biscotti e lampioni-stella */
         const bis = new Geo().add(gC(2.3, 2.1, .8, 14), 0xd89a58, { t: [0, .35, 0] }); for (let i = 0; i < 8; i++) bis.add(gS(.36, 6, 4), 0x5a3420, { t: [Math.cos(i * 2.4) * (.4 + i * .2), .78, Math.sin(i * 2.4) * (.4 + i * .2)] });
         const lam = new Geo().add(gC(1.5, 1.3, .6, 12), 0xff9ac8, { t: [0, .2, 0], glow: .2 }).add(gC(.12, .16, 3.4, 5), 0xfff4e0, { t: [0, 2, 0] }).add(plate(star(1.05, .46, 5), .34, .05), 0xffe88a, { t: [0, 4.2, 0], glow: 1.6 });

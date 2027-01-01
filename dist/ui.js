@@ -92,7 +92,7 @@ const UI = (() => {
     function zone(me) {
       let z = me.zone; if (z === undefined && me.path && me.path.zoneAt) try { z = me.path.zoneAt(me.s); } catch { } const k = me.dim ? 'dim' : z ? z.k || z : null; if (k === zk) return; zk = k; el('zIc').innerHTML = ZI[k] || ''; if (typeof Snd !== 'undefined' && Snd.zone) Snd.zone(k);
       if (k === 'railnet' && api && !api.store.get('seenRail', 0)) { api.store.set('seenRail', 1); pill('Salta per cambiare rail', 'tip'); }
-      if (k === 'glide' && api) { const n = api.store.get('volo2', 0); if (n < 4) { api.store.set('volo2', n + 1); el('ghint').className = 'on'; clearTimeout(gT); gT = clear('ghint', 3600); } if (n < 2) UI.lesson(n ? 'In volo: Derapa per avvitarti di lato' : 'Voli tu! Su sali, giù picchiata, Salto batte le ali', n ? 'bDrift' : 'bJump', __g.time + 4); }
+      if (k === 'glide' && api) { const n = api.store.get('volo2', 0); if (n < 2) { api.store.set('volo2', n + 1); el('ghint').className = 'on'; clearTimeout(gT); gT = clear('ghint', 3600); } if (n < 1) UI.lesson('Voli tu: su sali, giù scendi, passa negli anelli', 'bJump', __g.time + 2.5); }
     }
     function map(track) {
       const M = track.main, P = M.P, cv = el('map'); g2 = cv.getContext('2d'); let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p of P) { a = Math.min(a, p.x); b = Math.max(b, p.x); c = Math.min(c, p.z); d = Math.max(d, p.z); } const s = 168 / Math.max(b - a, d - c); mp = p => [100 - (p.x - (a + b) / 2) * s, 100 - (p.z - (c + d) / 2) * s];

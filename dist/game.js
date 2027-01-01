@@ -3,8 +3,8 @@
   const $ = i => document.getElementById(i), N = 8, PATHHW = (p, s) => p.hwAt ? p.hwAt(s) : p.hw; let LAPS = 3;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('scia.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('scia.' + k, JSON.stringify(v)); } catch { } } };
   /* le piste della v3.2 sono più lunghe: record e fantasmi delle versioni vecchie si mettono da parte, non si confrontano */
-  try { if ((store.get('piste', 1) | 0) < 3) { for (const k of Object.keys(localStorage)) if (/^scia\.(best|fant)\./.test(k)) { localStorage.setItem(k.replace('scia.', 'scia.v' + store.get('piste', 1) + '.'), localStorage.getItem(k)); localStorage.removeItem(k); } store.set('piste', 3); } } catch { }
-  const DIFF = [{ n: 'Facile', k: .86, b: .25 }, { n: 'Normale', k: .937, b: .55 }, { n: 'Folle', k: .98, b: 1 }];
+  try { if ((store.get('piste', 1) | 0) < 4) { for (const k of Object.keys(localStorage)) if (/^scia\.(best|fant)\./.test(k)) { localStorage.setItem(k.replace('scia.', 'scia.v' + store.get('piste', 1) + '.'), localStorage.getItem(k)); localStorage.removeItem(k); } store.set('piste', 4); } } catch { }
+  const DIFF = [{ n: 'Facile', k: .86, b: .25 }, { n: 'Normale', k: .927, b: .55 }, { n: 'Folle', k: .98, b: 1 }];
   const sel = { rider: clamp(store.get('rider', 0) | 0, 0, 7), track: clamp(store.get('track', 0) | 0, 0, Math.max(0, TRACKS.length - 1)), diff: clamp(store.get('diff', store.get('seen', 0) ? 1 : 0) | 0, 0, 2), av: store.get('av', null), bd: store.get('bd', null), mode: 'solo', laps: 0 };
   if (store.get('diff', null) === null) store.set('diff', sel.diff); // chi arriva per la prima volta parte in Facile
   /* aspetto di un rider: avatar + board se ci sono, altrimenti gli otto personaggi di partenza */
@@ -49,7 +49,9 @@
 
   /* ---------- stato ---------- */
   /* tabella dello spazio libero (tools/spazio.js): facoltativa, si carica da sola */
-  { const q = document.createElement('script'); q.src = 'maps/spazio.js?v=a80d37c4e7'; q.async = true; q.onload = () => { if (track && world && !track.libero) track.libero = leggiSpazio(track); }; document.head.append(q); }
+  { const q = document.createElement('script'); q.src = 'maps/spazio.js?v=fa99ad01b1'; q.async = true; q.onload = () => { if (track && world && !track.libero) track.libero = leggiSpazio(track); }; document.head.append(q); }
+  /* ciò che si vede pieno in pista è solido (tools/solidi.js) */
+  { const q = document.createElement('script'); q.src = 'maps/solidi.js?v=34ff3b2d36'; q.async = true; q.onload = () => { if (track) play.carica(); }; document.head.append(q); }
   let track, world, riders = [], me, st = 'menu', time = 0, now = 0, cd = 0, cdN = 9, boxL = [], orbL = [], mineL = [], shotL = [], shake = 0, flash = 0, orbit = 0, results = null, tipQ = [], subT = 0;
   const F = newFrame(), F2 = newFrame(), F3 = newFrame(), mat = new THREE.Matrix4(), v1 = new V3(), v2 = new V3(), q1 = new THREE.Quaternion(), camP = new V3(), camL = new V3(), camU = new V3(0, 1, 0), O0 = new THREE.Matrix4().makeScale(0, 0, 0);
 
@@ -60,7 +62,7 @@
   /* regole di gioco: vedi play.js */
   const play = makePlay({
     get riders() { return riders; }, get me() { return me; }, get time() { return wc(); }, get now() { return now; }, get st() { return st; }, get shake() { return shake; }, set shake(v) { shake = v; }, get flash() { return flash; }, set flash(v) { flash = v; },
-    dt: .016, fx, net, scene, cam, get mod() { return !net.on && sel.mode === 'week' && sel.week ? sel.mod || '' : ''; }, get laps() { return LAPS; }, get mode() { return net.on ? 'online' : sel.mode; }, say: (t, c) => say(t, c), vib: n => vib(n), hudItem: () => hudItem(), onLap: r => onLap(r), switchTo: (...a) => switchTo(...a), mainS: r => mainS(r), resetCam() { camP.set(0, 0, 0); }
+    dt: .016, fx, net, scene, cam, get mod() { return !net.on && sel.mode === 'week' && sel.week ? sel.mod || '' : ''; }, get laps() { return LAPS; }, get mode() { return net.on ? 'online' : sel.mode; }, say: (t, c) => say(t, c), vib: n => vib(n), hudItem: () => hudItem(), onLap: r => onLap(r), switchTo: (...a) => switchTo(...a), mainS: r => mainS(r), resetCam() { nuova = true; }
   });
   boxL = play.vBox; mineL = play.vMine; shotL = play.vShot;
   function mkRider(d, i, human) {
@@ -123,7 +125,7 @@
     r.w.copy(F.p).addScaledVector(F.r, r.x).addScaledVector(F.u, r.h + hov).add(r.off); r.f.copy(F.t); r.u.copy(F.u); r.rt.copy(F.r);
     basis(m.root.matrix, F, r.x, r.h + hov); m.root.matrix.setPosition(r.w);
     /* pendenza su rampe e in volo */
-    const g = r.path.ground(r.s, r.x, time), slope = !r.air && g > .02 ? .27 * Math.sqrt(g / 2.4) : r.glide ? clamp(r.vy * .032, -.5, .36) : r.air ? clamp(r.vy * .02, -.3, .35) : r.mode === 'acqua' ? clamp((r.gr || 0) * .035, -.2, .3) : 0; r.pit = damp(r.pit || 0, slope, 10, dt);
+    const g = r.path.ground(r.s, r.x, track.now), slope = !r.air && g > .02 ? .27 * Math.sqrt(g / 2.4) : r.glide ? clamp(r.vy * .032, -.5, .36) : r.air ? clamp(r.vy * .02, -.3, .35) : r.mode === 'acqua' ? clamp((r.gr || 0) * .035, -.2, .3) : 0; r.pit = damp(r.pit || 0, slope, 10, dt);
     m.tilt.quaternion.setFromEuler(_e.set(r.pit, -r.th * 1.25 - r.yw - fk * .5, r.roll - fk * .4)); m.tilt.position.set(0, 0, 0);
     /* tutta l'acrobazia (rotazioni, prese, ruzzoloni) la fa RiderMesh.pose */
     const po = r.po || (r.po = {}); po.steer = clamp(r.th / .27, -1.2, 1.2); po.mode = r.mode; po.wing = r.wing; po.use = r.use; po.dl = r.dl; po.flick = r.flick; po.back = r === me && lookBack; po.item = null; po.crouch = r.held ? r.ch : 0; po.air = r.air; po.boost = r.boost > 0 ? 1 : 0; po.drift = r.drift; po.trick = r.trick; { const su = r.grind && r.h > (r.led ? r.led.h || .9 : 0) + .22; po.grind = su ? null : r.grind || null; if (su) po.air = true; } po.wall = r.wall || 0; po.hit = stn || r.hitT > 0; po.surf = r.surf; po.liq = r.fluid || po.liq || 'acqua'; po.fluid = r.fluid; po.emp = r.emp > 0; po.win = st === 'end' && r === me && r.pl <= 3 ? 1 : 0; po.vy = r.vy; po.v = r.v; po.pit = r.pit; po.win = po.win || (st !== 'menu' && r !== me && r.fin && r.pl <= 3 ? 1 : 0); po.idle = st === 'menu' || st === 'count'; po.menu = st === 'menu'; po.water = r.mode === 'acqua' ? 1 : 0; po.hitk = r.hk || 'spin'; po.emote = r.emote || null; po.lose = st === 'end' && r === me && r.pl > 3; m.setLod(r !== me && r.lod ? 1 : 0); m.pose(po, dt);
@@ -140,42 +142,19 @@
     /* chi passa a filo della camera non copre la visuale */
     if (st === 'race') for (const r of riders) if (r !== me) { const d = r.w.distanceToSquared(cam.position); r.hid = d < (r.hid ? 22 : 17); if (r.hid || d > 26000 || v1.copy(r.w).sub(cam.position).dot(cam.getWorldDirection(v2)) < -2) r.mesh.root.visible = false; }
     play.draw(); FX.items(play, lastDt); if (world.wake) for (const r of riders) if (r.mode === 'acqua' && !r.air && r.v > 12) world.wake(r.i, r.w.x, r.w.y, r.w.z, clamp(r.v / 130 + Math.abs(r.lv) * .02, 0, .8));
-    let n = 0; for (const r of riders) { FX.rider(r, lastDt, st); if (r.mesh.root.visible && !r.fall && !(r.path.kind === 'rail') && !r.glide && !r.path.hole(r.s)) { r.path.at(r.s, F); const g = r.path.ground(r.s, r.x, time), hh = Math.max(0, r.h - g), k = clamp(1 - hh * .05, .4, 1); basis(mat, F, r.x, g + .1, k); shadows.setMatrixAt(n, mat); const c = r.cl, q = (r.boost > 0 ? .95 : .3 + clamp(r.v / 75, 0, 1) * .3) / (1 + hh * .7); FX.shadow(shadows, n, r, F, hh); shadows.gl.setXYZW(n++, c.r * q, c.g * q, c.b * q, clamp(1 - hh * .11, .25, 1)); } } shadows.count = n; shadows.instanceMatrix.needsUpdate = shadows.gl.needsUpdate = true;
+    let n = 0; for (const r of riders) { FX.rider(r, lastDt, st); if (r.mesh.root.visible && !r.fall && !(r.path.kind === 'rail') && !r.glide && !r.path.hole(r.s)) { r.path.at(r.s, F); const g = r.path.ground(r.s, r.x, track.now), hh = Math.max(0, r.h - g), k = clamp(1 - hh * .05, .4, 1); basis(mat, F, r.x, g + .1, k); shadows.setMatrixAt(n, mat); const c = r.cl, q = (r.boost > 0 ? .95 : .3 + clamp(r.v / 75, 0, 1) * .3) / (1 + hh * .7); FX.shadow(shadows, n, r, F, hh); shadows.gl.setXYZW(n++, c.r * q, c.g * q, c.b * q, clamp(1 - hh * .11, .25, 1)); } } shadows.count = n; shadows.instanceMatrix.needsUpdate = shadows.gl.needsUpdate = true;
     n = 0; for (const r of riders) if (r.shield > 0) { mat.makeTranslation(r.w.x + r.u.x * .8, r.w.y + r.u.y * .8, r.w.z + r.u.z * .8); shields.setMatrixAt(n++, mat); } shields.count = n; shields.instanceMatrix.needsUpdate = true;
     const put = (m, L, h, rot, sc = 1) => { let n = 0; for (const o of L) { if (o.t > 0 && !o.o) continue; o.path.at(o.s, F); const e = F.p; if (e.distanceToSquared(cam.position) > 90000) continue; basis(mat, F, o.x, (o.h || 0) + h, sc); mat.multiply(_rx.makeRotationY(rot + o.s)); m.setMatrixAt(n++, mat); if (n >= m.instanceMatrix.count) break; } m.count = n; m.instanceMatrix.needsUpdate = true; };
     put(boxes, boxL, 1.75 + Math.sin(now * 2.6) * .16, now * 1.5); icons.count = boxes.count; icons.instanceMatrix.array.set(boxes.instanceMatrix.array); icons.instanceMatrix.needsUpdate = true; boxes.material.uniforms.t.value = orbs.material.uniforms.t.value = now % 600; put(orbs, orbL, 1.1 + Math.sin(now * 3.4) * .1, now * 3); put(mines, mineL, .85, now * 1.5, 1 + Math.max(0, Math.sin(now * 9)) * .16); put(shots, shotL, 1, now * 14);
     trails.g.attributes.position.needsUpdate = true; trails.g.attributes.col.needsUpdate = true;
   }
 
-  /* ---------- guida: frecce luminose nel mondo, solo dove la strada non parla da sola ----------
-     In volo collegano gli anelli fino all'atterraggio; nei tuffi, sui rail, nei mondi ribaltati e sui muri seguono il percorso. */
-  const guida = (() => {
-    const sh = new THREE.Shape(); [[0, 1], [.95, 0], [.95, -.55], [0, .42], [-.95, -.55], [-.95, 0]].forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2 + .75);
-    const m = im(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false, fog: false }), 13), col = new THREE.Color(), hot = new THREE.Color(0xffd21f), base = new THREE.Color(0xffffff); m.renderOrder = 3.2; let k = 0; const N = [], near = (s, a) => { const L = track.main.len; let d = s - a; if (d < -L / 2) d += L; else if (d > L / 2) d -= L; return d; };
-    const serve = r => { const p = r.path, M = track.main; if (p.kind === 'rail') return p; const z = r.zone; if (z && /glide|drop|railnet|dim/.test(z.k)) return M; if (p !== M) return null; p.at(r.s + 26, F2); if (F2.u.y < .4) return M; const q = M.zoneAt && (M.zoneAt(r.s + 34, 'glide') || M.zoneAt(r.s + 34, 'drop')); return q ? M : null; };
-    return dt => {
-      const r = me, p = st === 'race' && !r.fall && window.__guida !== false ? serve(r) : null; k = damp(k, p ? 1 : 0, p ? 5 : 9, dt); if (k < .03 || !p) { m.count = 0; return; }
-      const gl = p === track.main && (r.glide || M0(r)), z = gl ? r.glide && r.zone || track.main.zoneAt(r.s + 34, 'glide') : null; N.length = 0; N.push([0, r.x, r.h + .3]);
-      if (z && z.k === 'glide') { let last = N[0]; const e = near(z.b, r.s), Q = play.rings.map(q => [near(q.s, r.s), q.x, q.h + .6]).filter(q => q[0] > 7 && q[0] < Math.min(210, e)).sort((a, b) => a[0] - b[0]); for (const q of Q) { if (q[0] - last[0] < 14) { if (last !== N[0] && Math.hypot(q[1] - r.x, q[2] - r.h) < Math.hypot(last[1] - r.x, last[2] - r.h)) { last[0] = q[0]; last[1] = q[1]; last[2] = q[2]; } continue; } N.push(last = q); } N.push([Math.max(last[0] + 20, e), 0, 2.2]); N.push([e + 200, 0, 1.4]); }
-      else N.push([14, r.path === p ? r.x * .5 : 0, Math.min(r.h, 6) * .5 + .7], [40, 0, .9], [400, 0, .9]);
-      let n = 0, j = 0; const ST = 8.5, off = ST - (now * 26) % ST; for (let i = 0; i < 13; i++) { const d = 9 + off + i * ST; if (p.closed === false && r.s + d > p.len - 1) break; while (j < N.length - 2 && N[j + 1][0] < d) j++; const a = N[j], b = N[j + 1], t = smooth(clamp((d - a[0]) / Math.max(1, b[0] - a[0]), 0, 1)); p.at(r.s + d, F2); basis(mat, F2, lerp(a[1], b[1], t), lerp(a[2], b[2], t), (1.05 + d * .013) * k * Math.min(1, (d - 7) / 9) * Math.min(1, (122 - d) / 30)); m.setMatrixAt(n, mat); m.setColorAt(n++, col.copy(base).lerp(hot, clamp(1 - Math.abs(((now * 1.4) % 1.6) * 80 - d) / 16, 0, 1))); }
-      m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    };
-    function M0(r) { const M = track.main; return r.path === M && M.zoneAt && !!M.zoneAt(r.s + 34, 'glide'); }
-  })();
-
   /* ---------- camera ---------- */
+  let nuova = true, lkh = .8; const cF = new V3(0, 0, 1), cU = new V3(0, 1, 0), cK = new V3(), cT = new V3(), v3 = new V3(), cA = new V3(), cB = new V3(), cV = new V3(), cW = new V3();
   let lookBack = false, kf = 0, cz = 0, lk = 13, cx = 0, ch = 0, cd2 = 7, cr = 0, fov = 70, spd = 0, lastDt = .016, shT = 0, hgt = 3;
   /* [distanza, altezza, quota dello sguardo, campo in più] per ambiente */
   const CP = { fov: 69, vel: 18, avanti: 9, curva: 1.1, piega: .85, strada: [6.1, 3.15, .7, 0], acqua: [6.5, 2.9, .8, 1], volo: [8.2, 3.7, .5, 5], tuffo: [8.4, 5, -.6, 11], interno: [5.5, 2.75, .8, 2] };
   const CL = { fov: 56, vel: 19, avanti: 11, curva: 2.1, piega: 1, strada: [5.5, 2.55, 1.15, 0], acqua: [5.9, 2.3, 1.2, 1], volo: [7.4, 3, .9, 5], tuffo: [7.8, 4.2, -.2, 12], interno: [5, 2.25, 1.15, 2] }; let wasBack = false;
-  /* il rider sta sempre in una finestra del quadro: 32-68% in larghezza, 49-61% (verticale) o 56-71% (orizzontale) in altezza dall'alto, così pulsanti e pollici non lo coprono */
-  function inquadra(r, port) {
-    for (let i = 0; i < 3; i++) {
-      cam.updateMatrixWorld(); v1.copy(r.w).addScaledVector(r.u, .75).applyMatrix4(cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); const T = Math.tan(cam.fov * Math.PI / 360), hx = Math.atan(T * cam.aspect * .35), ax = Math.atan2(v1.x, -v1.z), dx = ax > hx ? ax - hx : ax < -hx ? ax + hx : 0; if (dx) cam.rotateY(-dx); if (Math.abs(dx) > .4) continue;
-      const lo = Math.atan(T * (port ? -.22 : -.42)), hi = Math.atan(T * (port ? .02 : -.12)), ay = Math.atan2(v1.y, Math.max(.3, -v1.z)), dy = ay > hi ? ay - hi : ay < lo ? ay - lo : 0; if (dy) cam.rotateX(dy); if (!dx && !dy) return;
-    }
-  }
   /* la camera sta dentro lo spazio libero misurato: se una parete o una volta è vicina si sposta verso il centro e si abbassa, contando anche il piano vicino.
      I limiti in tabella si stringono già in anticipo; qui si allargano piano. at = metri sul percorso p vicino a cui sta P */
   const LB = {}, CLI = { l: 40, r: 40, t: 40, g: 0 }, GF = newFrame();
@@ -197,32 +176,27 @@
   /* quanto conviene accorciare la distanza: 1 = libero, .66 = volta bassa o passaggio stretto */
   function stretta(p, s, h) { if (!track.libero || !track.libero(p, s, LB)) return 1; return clamp(Math.min((LB.t0 - 1.1) / Math.max(1, h), (LB.l0 + LB.r0) / 8.5), .66, 1); }
   function camera(dt) {
-    const r = me, port = cam.aspect < 1; if (st === 'count' && window.Intro && Intro.cam(cd - 4.2, cam)) { if (cam.view && cam.view.enabled) cam.clearViewOffset(); camP.set(0, 0, 0); fov = 100; lastDt = dt; FX.events(dt, null, false); FX.step(dt, null, st, now, 0, 0); return; }
-    if (st === 'menu' || st === 'end') {
+    const r = me, port = cam.aspect < 1; if (st === 'count' && window.Intro && Intro.cam(cd - 4.2, cam)) { if (cam.view && cam.view.enabled) cam.clearViewOffset(); camP.set(0, 0, 0); fov = 100; lastDt = dt; FX.events(dt, null, false); FX.step(dt, null, st, now, 0, 0); nuova = true; return; }
+    if (st === 'menu' || st === 'end') { nuova = true;
       orbit += dt * (st === 'end' ? .35 : reduce ? 0 : .12); r.path.at(r.s, F); const a = st === 'menu' ? 2.55 + Math.sin(orbit * 2) * .42 : orbit * 1.4 + 2.4, d = st === 'menu' ? (port ? 5 : 3.9) : (port ? 6.4 : 5.4), hg = st === 'menu' ? 1.15 : 2.1;
       v1.copy(r.w).addScaledVector(F.r, Math.sin(a) * d).addScaledVector(F.t, -Math.cos(a) * d).addScaledVector(F.u, hg); v2.copy(r.w).addScaledVector(F.u, st === 'menu' ? (port ? .3 : .8) : .5); if (!port && st === 'menu') { v2.addScaledVector(F.r, -.0); }
       cam.position.copy(st === 'menu' ? v1 : camP.copy(v1)); cam.up.copy(F.u); if (st === 'end') tieni(r.path, r.s, cam.position, dt, port); cam.lookAt(v2); fov = damp(fov, port ? 52 : 42, 5, dt);
       cam.clearViewOffset(); if (port && st === 'end') cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .24, innerWidth, innerHeight); if (!port && st === 'menu') cam.setViewOffset(innerWidth, innerHeight, innerWidth * .2, 0, innerWidth, innerHeight); camP.copy(cam.position);
     } else {
-      /* camera con peso: più bassa e vicina quando corri, resta indietro quando parte il turbo, si piega e guarda dentro la curva.
-         Verticale e orizzontale hanno tarature diverse: in verticale si vede poco di lato (campo più alto, meno scarto in curva), in orizzontale poco sopra (più bassa, più anticipo) */
-      if (cam.view && cam.view.enabled) cam.clearViewOffset(); const V = port ? CP : CL, md = r.mode, zz = r.zone, in_ = zz && (zz.k === 'indoor' || zz.k === 'under') || r.path.zoneAt && r.path.zones && r.path.zones.length && (r.path.zoneAt(r.s, 'indoor') || r.path.zoneAt(r.s, 'under')), Q = md === 'tuffo' ? V.tuffo : md === 'volo' ? V.volo : md === 'acqua' ? V.acqua : in_ ? V.interno : V.strada, dz = clamp(window.__cam || 1, .7, 1.5);
-      const bo = r.boost > 0 ? 1 : 0, E = FX.events(dt, r, true), p = r.path, W = Math.min(PATHHW(p, r.s), PATHHW(p, p.closed ? r.s - cd2 : Math.max(0, r.s - cd2))); spd = damp(spd, clamp((r.v - 27) / 47, 0, 1.12), 4.5, dt);
-      cx = damp(cx, r.x, 6.5 + spd * 2, dt); if (Math.abs(cx - r.x) > 4.5) cx = damp(cx, r.x, 14, dt); ch = damp(ch, Math.max(-3, r.h), r.glide ? 3.6 : r.air ? 9 : 7, dt); if (r.glide) ch = Math.max(ch, r.h - 1.6); cd2 = damp(cd2, (Q[0] - spd * .6 + bo * .5 + (r.air && !r.glide ? .8 : 0)) * dz * stretta(p, r.s - cd2 * .6, Q[1] * dz + Math.max(0, r.h) * .8), 4, dt); hgt = damp(hgt, (Q[1] - spd * .45) * (.45 + .55 * dz), 3, dt); cz = damp(cz, r.glide ? clamp(r.vy * .11, -1.6, 1.2) : 0, 3, dt);
-      p.at(r.s + 16, F2); kf = damp(kf, clamp(F2.k * r.v * 1.7, -1, 1), 3.2, dt); cr = damp(cr, r.th * .5 + r.drift * .07 + kf * .07, 4, dt);
-      const lat = clamp(cx * (r.glide ? .7 : .93), -Math.max(1, W - 1.3), Math.max(1, W - 1.3));
-      if (lookBack) { // sguardo indietro: davanti al rider, girati verso chi insegue
-        p.at(r.s + 4.6 * dz + 1, F); p.at(r.s - 9, F2); camP.copy(F.p).addScaledVector(F.r, lat + (port ? .5 : 1.3)).addScaledVector(F.u, Math.min(in_ && !track.libero ? (in_.h || 6.5) - .9 : 99, 2.1 + ch)).add(r.off); tieni(p, r.s + 4.6 * dz + 1, camP, dt, port); accosta(r, camP, dt, true); camL.copy(F2.p).addScaledVector(F2.r, cx * .9).addScaledVector(F2.u, 1 + ch * .9).addScaledVector(r.off, .7); cam.position.copy(camP); cam.up.copy(F.u); cam.lookAt(camL); wasBack = true; fov = damp(fov, port ? 68 : 54, 9, dt); FX.step(dt, r, st, now, 0, 0); cam.fov = fov; inquadra(r, port);
-      } else {
-        p.at(r.s - cd2 - E.lurch, F); p.at(r.s + 9, F2); const bend = smooth((.985 - F.u.dot(F2.u)) / .12); lk = damp(lk, 4.5 + (V.avanti + spd * 3) * smooth((F.u.dot(F2.u) - .72) / .26), 7, dt); { const m = Math.max(6, .85 / Math.max(.001, Math.abs(F2.k))); if (lk > m) p.at(r.s + m, F2); else p.at(r.s + lk, F2); } // nei tornanti si guarda più vicino
-        const top = in_ && !track.libero ? (in_.h || in_.H || 6.5) - .9 : 99; v1.copy(F.p).addScaledVector(F.r, lat).addScaledVector(F.u, Math.min(top, Math.max(.7, hgt + ch * (r.glide ? .97 : .84) + (r.glide ? 1.3 : 0) + E.dip - cz * .7))).add(r.off);
-        { const e = smooth((.985 - F.t.dot(r.f)) / .22); if (e > 0) { v2.copy(r.w).addScaledVector(r.f, -cd2).addScaledVector(r.u, hgt); v1.lerp(v2, e); } } // dossi, avvitamenti e gomiti: la camera si mette dietro al rider nel SUO riferimento, così la strada non lo copre
-        v2.copy(F2.p).addScaledVector(F2.r, cx * (r.glide ? .62 : .82) + r.th * 3 + kf * V.curva).addScaledVector(F2.u, Q[2] + ch * (r.glide ? .8 : .7) + cz + E.dip * .35).addScaledVector(r.off, .6);
-        if (!camP.lengthSq() || wasBack) { camL.copy(v2); wasBack = false; } camP.copy(v1); camL.lerp(v2, 1 - Math.exp(-20 * dt)); if (camL.distanceToSquared(v2) > 60) camL.copy(v2);
-        cam.up.copy(F.u).lerp(F2.u, .3).multiplyScalar(.45).addScaledVector(r.u, .75).addScaledVector(F.r, reduce ? cr * .4 : cr * V.piega).normalize(); cam.position.copy(camP); shake = Math.max(shake, FX.takeShake());
-        if (!reduce) { const sk = window.__shake ?? 1; shT += dt * (24 + spd * 20); const a = (shake * shake * .2 + shake * .05) * sk, b = ((spd > .5 && !r.air ? (spd - .5) * .022 : 0) + bo * .008 + (r.dive ? .02 : 0)) * sk; cam.position.addScaledVector(F.r, (Math.sin(shT * 1.7) + Math.sin(shT * 2.9 + 1)) * a + Math.sin(shT * 2.3) * b * .6).addScaledVector(F.u, (Math.sin(shT * 2.1 + 2) + Math.sin(shT * 3.3)) * a + Math.sin(shT * 3.1) * b); } tieni(p, r.s - cd2 - E.lurch, cam.position, dt, port); accosta(r, cam.position, dt, false); cam.lookAt(camL);
-        fov = damp(fov, V.fov + Q[3] + (reduce ? spd * 6 : spd * V.vel) + (reduce ? 0 : bend * 5 + r.drift * r.drift * 1.5), 5, dt); FX.step(dt, r, st, now, spd, bend); cam.fov = fov + E.fov; inquadra(r, port);
-      }
+      /* camera da inseguimento: vive nel mondo, attaccata al rider e alla sua direzione vera, mai alla strada. Ogni grandezza è smorzata, quindi cambi di strada, rail, onde e muri non la fanno scattare.
+         Se non sterzi la vedi andare dritta verso il muro. In volo guarda un po' verso il prossimo anello. Niente tremolii di velocità, niente colpi di zoom */
+      if (cam.view && cam.view.enabled) cam.clearViewOffset(); const V = port ? CP : CL, md = r.mode, zz = r.zone, p = r.path, in_ = zz && (zz.k === 'indoor' || zz.k === 'under') || p.zoneAt && p.zones && p.zones.length && (p.zoneAt(r.s, 'indoor') || p.zoneAt(r.s, 'under')), Q = md === 'tuffo' ? V.tuffo : md === 'volo' ? V.volo : md === 'acqua' ? V.acqua : in_ ? V.interno : V.strada, dz = clamp(window.__cam || 1, .7, 1.5), D = (k) => 1 - Math.exp(-k * dt);
+      FX.events(dt, r, true); spd = damp(spd, clamp((r.v - 27) / 47, 0, 1.12), 2.5, dt); cd2 = damp(cd2, (Q[0] + spd * .5) * dz * stretta(p, r.s - cd2 * .6, Q[1] * dz + Math.max(0, r.h) * .8), 2.5, dt); hgt = damp(hgt, Q[1] * (.45 + .55 * dz), 2.5, dt); lkh = damp(lkh, Q[2], 2.5, dt);
+      const g0 = p.kind === 'rail' ? 0 : p.ground(r.s, r.x, track.now), hv = r.h; if (nuova) ch = hv; ch = damp(ch, hv, md === 'acqua' && !r.air ? 2.6 : r.glide ? 7 : 8, dt); ch = clamp(ch, hv - 2.6, hv + 2.2); void g0;
+      /* direzione: muso vero (non tutto, così si vede il board girare) più un filo di anticipo nella sterzata */
+      const ps = clamp(r.lv / Math.max(14, r.v), -.6, .6), yaw = (p.kind === 'rail' ? 0 : ps * .62 + clamp(r.om || 0, -1.6, 1.6) * .07); v1.copy(r.f).multiplyScalar(Math.cos(yaw)).addScaledVector(r.rt, Math.sin(yaw));
+      if (r.glide) { let g = null, bd = 190; const L = track.main.len; for (const q of play.rings) { let d = q.s - r.s; if (d < -L / 2) d += L; if (d > 14 && d < bd) { bd = d; g = q; } } if (g) { track.main.at(g.s, F2); v2.copy(F2.p).addScaledVector(F2.r, g.x).addScaledVector(F2.u, g.h).sub(r.w).normalize(); const c = v2.dot(v1); if (c > .6) v1.lerp(v2, .45).normalize(); } }
+      if (nuova) { cF.copy(v1); cU.copy(r.u); cK.set(0, 0, 0); camP.copy(r.w); } cF.lerp(v1, D(r.glide ? 4.5 : cF.dot(v1) < .8 ? 11 : 7.5)).normalize(); cU.lerp(cV.copy(r.u).lerp(cW.set(0, 1, 0).addScaledVector(cF, -cF.y).normalize(), .5 * smooth((r.u.y - .55) / .3)).normalize(), D(7)).addScaledVector(cF, -cU.dot(cF)).normalize(); cr = damp(cr, reduce || p.kind === 'rail' ? 0 : clamp(r.om || 0, -1.4, 1.4) * .045, 4, dt);
+      if (lookBack !== wasBack) { cK.set(0, 0, 0); cT.set(0, 0, 0); wasBack = lookBack; } const sg = lookBack ? -1 : 1, H = lookBack ? 2.2 : hgt, dist = lookBack ? 5.2 * dz : cd2;
+      v3.copy(r.w).addScaledVector(r.u, ch - hv); cA.copy(v3).addScaledVector(cF, -sg * dist).addScaledVector(cU, H); cB.copy(cA); tieni(p, r.s - sg * dist, cB, dt, port); accosta(r, cB, dt, lookBack); cB.sub(cA); /* correzione per pareti e volte: entra ed esce piano */ if (nuova) { cK.copy(cB); cT.copy(cB); } { const k = D(cB.lengthSq() > cT.lengthSq() ? 16 : 5); cT.lerp(cB, k); cK.lerp(cT, D(16)); } cA.add(cK);
+      shake = Math.min(.7, Math.max(shake, FX.takeShake() * .5)); if (!reduce && shake > .01) { shT += dt * 26; const a = shake * shake * .16 * (window.__shake ?? 1); cA.addScaledVector(cU, Math.sin(shT * 2.1) * a).addScaledVector(r.rt, Math.sin(shT * 1.7 + 1) * a); }
+      camP.copy(cA); cam.position.copy(cA); camL.copy(v3).addScaledVector(cF, sg * (V.avanti + spd * 2)).addScaledVector(cU, lkh); cam.up.copy(cU).addScaledVector(r.rt, cr).normalize(); cam.lookAt(camL); nuova = false;
+      fov = damp(fov, V.fov + Q[3] * .6 + spd * (reduce ? 4 : 8) + (r.boost > 0 && !reduce ? 3 : 0), 3, dt); cam.fov = fov; FX.step(dt, r, st, now, spd, 0);
     }
     if (st === 'race') vicino(r.path, r.s); else cam.near = .35;
     if (st === 'menu' || st === 'end') { FX.events(dt, null, false); FX.step(dt, null, st, now, 0, 0); cam.fov = fov; } lastDt = dt;
@@ -239,14 +213,14 @@
   /* un pulsante resta giù finché c'è almeno un dito sopra, anche se il dito scivola fuori o ne arriva un altro */
   const ups = []; const btn = (id, dn, u) => { const b = $(id), P = new Set(); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } P.add(e.pointerId); b.classList.add('dn'); dn(); }); const f = e => { if (e && (!P.delete(e.pointerId) || P.size)) return; P.clear(); b.classList.remove('dn'); u && u(); }; ups.push(() => f()); b.addEventListener('pointerup', f); b.addEventListener('pointercancel', f); b.addEventListener('lostpointercapture', f); };
   const held = { jump: false, drift: false }, human = () => me && me.human && st === 'race';
-  btn('bJump', () => { held.jump = true; if (human()) me.c.je = true; }, () => held.jump = false); btn('bDrift', () => held.drift = held.dq = true, () => held.drift = false); btn('bTurbo', () => { if (human()) me.c.be = true; }); btn('bItem', () => { if (human()) me.c.ie = true; });
+  btn('bJump', () => { held.jump = true; if (human()) me.c.je = true; }, () => held.jump = false); btn('bDrift', () => { held.drift = held.dq = true; }, () => held.drift = false); btn('bTurbo', () => { if (human()) me.c.be = true; }); btn('bItem', () => { if (human()) me.c.ie = true; });
   addEventListener('keydown', e => { if (e.repeat) { if (/Arrow|Space/.test(e.code) && st === 'race') e.preventDefault(); return; } inp.k[e.code] = 1; if (st === 'race' || st === 'count') { if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.code === 'Space') me.c.je = true; if (/Shift|KeyJ/.test(e.code)) me.c.be = true; if (/KeyE|Enter/.test(e.code)) me.c.ie = true; if (/Escape|KeyP/.test(e.code)) pause(true); } else if (st === 'pause' && /Escape|KeyP/.test(e.code)) pause(false); });
   addEventListener('keyup', e => inp.k[e.code] = 0); /* pausa, cambio app, fine gara: iOS può non mandare mai il rilascio, e stick o pulsanti restavano premuti */
   function release() { inp.k = {}; for (const f of ups) f(); held.jump = held.drift = held.dq = false; inp.id = null; inp.x = inp.y = 0; stick.classList.remove('on'); if (UI.backOff) UI.backOff(); } addEventListener('blur', release);
   /* niente gesti di Safari (bordo, lente, zoom) sopra i comandi: annullavano la pressione a metà */
   $('race').addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   for (const ev of ['contextmenu', 'gesturestart', 'dblclick', 'selectstart']) document.addEventListener(ev, e => { if (!/INPUT/.test(e.target.tagName)) e.preventDefault(); }); document.addEventListener('touchmove', e => { if (!e.target.closest('.sc')) e.preventDefault(); }, { passive: false });
-  let ks = 0; function readInput(dt) { const k = inp.k, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0); ks = kx ? damp(ks, kx, 9, dt) : damp(ks, 0, 16, dt); const c = me.c; c.steer = clamp(inp.x + ks, -1, 1); c.back = !!(window.__back || k.KeyB); c.sy = inp.y || ky; c.jump = held.jump || !!k.Space; c.drift = held.drift || held.dq || !!(k.ControlLeft || k.KeyX || k.KeyK); held.dq = false; /* anche un colpetto più corto di un fotogramma arriva alla fisica */ }
+  let ks = 0; function readInput(dt) { const k = inp.k, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0); ks = kx ? damp(ks, kx, 9, dt) : damp(ks, 0, 16, dt); const c = me.c; c.steer = clamp(inp.x + ks, -1, 1); c.back = !!(window.__back || k.KeyB); c.sy = inp.y || (me.glide || me.air || me.path.kind === 'rail' ? ky : 0); c.jump = held.jump || !!k.Space; c.drift = held.drift || held.dq || !!(k.ControlLeft || k.KeyX || k.KeyK); held.dq = false; /* anche un colpetto più corto di un fotogramma arriva alla fisica */ }
 
   /* ---------- HUD ---------- */
   /* il disegno sta in ui.js: qui solo l'aggancio allo stato di gara */
@@ -302,7 +276,7 @@
   function sim(dt) {
     if (st === 'count') { if (net.on && net.go) { net.go = false; net.hold = false; cd = 4.2; } else if (net.on && net.hold && !play.fresh && cd - dt < 4.25) { cd = 4.25 + dt; net.pronto = true; } if (play.fresh) { play.fresh = false; cd = 4.2 + (window.Intro ? Intro.start(track, net.on) : 0); play.announce(); } cd -= dt; if (window.Intro && Intro.skipped && cd > 4.2) cd = 4.2; const n = Math.ceil(cd); if (n !== cdN && n <= 3) { cdN = n; if (n > 0) { say(String(n), 'big'); Snd.play('count'); } } if (cd <= 0) { st = 'race'; say('Via!', 'big'); Snd.play('go'); for (const r of riders) if (!r.rem) play.launchStart(r); } }
     if (st === 'race' || st === 'end') time += dt; track.now = wc();
-    if (st !== 'menu') { lookBack = st === 'race' && !!(window.__back || inp.k.KeyB); const live = st === 'count' || (me.human && !window.__auto); if (live) readInput(dt); for (const r of riders) if (!r.rem && (r !== me || !live)) { if (st !== 'count') think(r, dt); } if (st === 'count') { me.held = me.c.jump; me.ch = me.c.jump ? Math.min(1, me.ch + dt / .8) : 0; } const n = Math.max(1, Math.ceil(dt * 60 - .1)); for (let i = 0; i < n; i++) { subT = dt * (n - 1 - i) / n; for (const r of riders) if (st !== 'count') r.rem ? net.drive(r, dt / n) : step(r, dt / n); if (st !== 'count') interact(dt / n); } }
+    if (st !== 'menu') { lookBack = st === 'race' && !!(window.__back || inp.k.KeyB); const live = st === 'count' || (me.human && !window.__auto); if (live) readInput(dt); for (const r of riders) if (!r.rem && (r !== me || !live)) { if (st !== 'count') think(r, dt); } if (st === 'count') { { const k = me.c.jump; me.held = k; me.ch = k ? Math.min(1, me.ch + dt / .8) : 0; } } const n = Math.max(1, Math.ceil(dt * 60 - .1)); for (let i = 0; i < n; i++) { subT = dt * (n - 1 - i) / n; for (const r of riders) if (st !== 'count') r.rem ? net.drive(r, dt / n) : step(r, dt / n); if (st !== 'count') interact(dt / n); } }
     if (st === 'end' && results && results.t <= 0 && (listT += dt) > .5) { listT = 0; listResults(); }
     if (results && results.t > 0) { results.t -= dt; if (results.t <= 0) showResults(); }
   }
@@ -314,7 +288,7 @@
     window.__lf = t; const raw = lastT ? (t - lastT) / 1000 : .016; lastT = t; if (st === 'pause') return; const dt = clamp(raw, 0, .05) * FX.ts(raw, net.on); now += dt; if (window.__stage && st === 'menu') { window.__stage(dt); return; } if (!world || !riders.length || st === 'load') return;
     /* risoluzione adattiva (prima del disegno, o il canvas ridimensionato resterebbe vuoto un fotogramma): se il telefono fatica, scende da sola; se respira, risale */
     if (st === 'race' && raw < .2) { acc += raw; frames++; if (acc >= 2 || acc >= .8 && acc / frames > .034) { const a = acc / frames; if (a > .02 && dpr > 1) { dpr = Math.max(1, dpr * .87); resize(); slow++; } else if (a > .02 && FX.drop()) slow++; else if (a > .02 && dpr > .85) { dpr = Math.max(.85, dpr * .87); resize(); slow++; } else if (a < .0172 && dpr < dprMax && slow < 3) { dpr = Math.min(dprMax, dpr * 1.06); resize(); } acc = frames = 0; } }
-    sim(dt); lods(); for (const r of riders) if (st !== 'menu' || r === me) place3D(r, dt); ghostStep(dt); camera(dt); fx.update(dt); drawObjects(); guida(dt); if (wm() === 'nebbia') world.fogMul = .4; world.update(now, dt, cam, window.Intro && st === 'count' && Intro.fo || focus()); if (st === 'race' || st === 'count') drawHud(dt); else if (msgT > 0) { msgT -= dt; if (msgT <= 0) hud.msg.className = ''; }
+    sim(dt); lods(); for (const r of riders) if (st !== 'menu' || r === me) place3D(r, dt); ghostStep(dt); camera(dt); fx.update(dt); drawObjects(); if (wm() === 'nebbia') world.fogMul = .4; world.update(now, dt, cam, window.Intro && st === 'count' && Intro.fo || focus()); if (st === 'race' || st === 'count') drawHud(dt); else if (msgT > 0) { msgT -= dt; if (msgT <= 0) hud.msg.className = ''; }
     if (Snd.ctx && st !== 'menu') Snd.engine(st === 'end' ? me.v * .5 : me.v, me.boost > 0 ? 1 : 0, me.path.kind === 'rail' && me.h === 0);
     flash = Math.max(0, flash - dt * 1.6); $('flash').style.opacity = reduce ? 0 : flash; net.frame(now); FX.render(st === 'race' || st === 'count' ? camL : null, st === 'menu' ? null : me);
   }

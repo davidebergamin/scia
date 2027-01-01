@@ -92,7 +92,7 @@ const UI = (() => {
     function zone(me) {
       let z = me.zone; if (z === undefined && me.path && me.path.zoneAt) try { z = me.path.zoneAt(me.s); } catch { } const k = me.dim ? 'dim' : z ? z.k || z : null; if (k === zk) return; zk = k; el('zIc').innerHTML = ZI[k] || ''; if (typeof Snd !== 'undefined' && Snd.zone) Snd.zone(k);
       if (k === 'railnet' && api && !api.store.get('seenRail', 0)) { api.store.set('seenRail', 1); pill('Salta per cambiare rail', 'tip'); }
-      if (k === 'glide' && api) { const n = api.store.get('volo2', 0); if (n < 4) { api.store.set('volo2', n + 1); el('ghint').className = 'on'; clearTimeout(gT); gT = clear('ghint', 3600); } if (n < 2) UI.lesson(n ? 'In volo: Derapa per avvitarti di lato' : 'Voli tu! Su sali, giù picchiata, Salto batte le ali', n ? 'bDrift' : 'bJump', __g.time + 4); }
+      if (k === 'glide' && api) { const n = api.store.get('volo2', 0); if (n < 2) { api.store.set('volo2', n + 1); el('ghint').className = 'on'; clearTimeout(gT); gT = clear('ghint', 3600); } if (n < 1) UI.lesson('Voli tu: su sali, giù scendi, passa negli anelli', 'bJump', __g.time + 2.5); }
     }
     function map(track) {
       const M = track.main, P = M.P, cv = el('map'); g2 = cv.getContext('2d'); let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p of P) { a = Math.min(a, p.x); b = Math.max(b, p.x); c = Math.min(c, p.z); d = Math.max(d, p.z); } const s = 168 / Math.max(b - a, d - c); mp = p => [100 - (p.x - (a + b) / 2) * s, 100 - (p.z - (c + d) / 2) * s];
@@ -124,14 +124,14 @@ const UI = (() => {
   })();
 
   /* ---------- impostazioni ---------- */
-  const CF = { steer: 1, left: false, mus: .8, fx: .8, q: 'auto', ass: .5, gas: false, cam: 1, shake: 1, bz: 1, feed: true, vib: true, lab: 'auto' }; let api;
+  const CF = { steer: 1, left: false, mus: .8, fx: .8, q: 'auto', ass: .5, cam: 1, shake: 1, bz: 1, feed: true, vib: true, lab: 'auto' }; let api;
   function applyCF(save) {
-    window.__steer = CF.steer; window.__quality = CF.q; window.__assist = CF.ass; window.__gas = CF.gas; document.body.classList.toggle('autogas', !!CF.gas); window.__cam = CF.cam; window.__shake = CF.shake; window.__vib = CF.vib;
+    window.__steer = CF.steer; window.__quality = CF.q; window.__assist = CF.ass; window.__cam = CF.cam; window.__shake = CF.shake; window.__vib = CF.vib;
     const B = document.body; B.classList.toggle('lh', CF.left); B.classList.toggle('nofeed', !CF.feed); $('btns').style.setProperty('--bz', CF.bz); hud.labels(); if (typeof Snd !== 'undefined' && Snd.volume) Snd.volume(CF.mus, CF.fx); if (save && api) api.store.set('cf', CF);
     if (api && applyCF.q !== CF.q) { applyCF.q = CF.q; api.quality(CF.q); }
   }
   const RG = [['cSteer', 'steer', 'oSteer', v => v.toFixed(1).replace('.', ',') + '×'], ['cCam', 'cam', 'oCam', v => v < .97 ? 'Vicina' : v > 1.03 ? 'Lontana' : 'Normale'], ['cShake', 'shake', 'oShake', v => v ? Math.round(v * 100) : 'No'], ['cMus', 'mus', 'oMus', v => Math.round(v * 100)], ['cFx', 'fx', 'oFx', v => Math.round(v * 100)]];
-  const SG = [['cQ', 'q', v => v], ['cHand', 'left', v => v === '1'], ['cAss', 'ass', Number], ['cGas', 'gas', v => v === '1'], ['cBz', 'bz', Number], ['cFeed', 'feed', v => v === '1'], ['cVib', 'vib', v => v === '1'], ['cLab', 'lab', v => v]];
+  const SG = [['cQ', 'q', v => v], ['cHand', 'left', v => v === '1'], ['cAss', 'ass', Number], ['cBz', 'bz', Number], ['cFeed', 'feed', v => v === '1'], ['cVib', 'vib', v => v === '1'], ['cLab', 'lab', v => v]];
   function paintCF() { for (const [i, k, o, tx] of RG) { const e = $(i); e.value = CF[k]; $(o).textContent = tx(+CF[k]); e.style.setProperty('--p', (e.value - e.min) / (e.max - e.min) * 100 + '%'); } for (const [i, k, cv] of SG) for (const b of $(i).children) { const o = cv(b.dataset.q) === CF[k]; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); } }
 
   /* ---------- menu ---------- */

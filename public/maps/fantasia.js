@@ -9,7 +9,7 @@
   p('via', [18, 60, -186]); p('via2', [28, 60, -130]); p('via3', [63, 60, -78]); p('torre', ...arco(0, 0, 80, -18, 86, 60, 60, 4));
   /* 2 via del mercato, a curve fino alla porta */
   p('m1', [-68, 58, 84]); p('m2', [-136, 54, 106]); p('m3', [-176, 50, 160]); p('m4', [-190, 45, 222]); p('m5', [-226, 40, 272]); p('m6', [-290, 35, 290]); p('m7', [-350, 30, 268]); p('m8', [-384, 26, 216]);
-  p('m9', [-414, 21, 156]); p('m10', [-474, 17, 126]); p('m11', [-536, 13, 148]); p('m12', [-566, 10, 208]);
+  p('m9', [-414, 21, 156]); p('m10', [-474, 17, 126]); p('m11', [-550, 13, 138]); p('m12', [-572, 10, 206]);
   /* 3 porta e moli */
   p('porta', [-568, 7, 276]); p('mo1', [-574, 5, 340]); p('mo2', [-610, 4.4, 394]); p('mo3', [-672, 4, 414]);
   /* 4 baia attorno al faro */
@@ -25,27 +25,27 @@
   const N = P.length, U = (n, f = 0) => ((at[n] + f) % N + N) % N;
   const GROTTA = { h: 20, fog: 0x1a3f78, near: 50, far: 430, light: .95, tint: 0xffe8cc, hemi: 0x9cc8f4, ground: 0x4a7cc0, hemiI: 2.3, sky: 0, view: 320, m0: 30, m1: 60, hide: ['mare', 'baia', 'faro', 'acquedotto', 'collina', 'tetti', 'citta'] };
 
-  /* lastre color miele con guide blu e oro: la strada è la cosa più chiara e calda della città */
+  /* lastre quasi bianche fra due fasce blu notte: la carreggiata si stacca subito dalla piazza color miele */
   const via = (g, e, p, r) => {
-    g.fillStyle = '#c9a66c'; g.fillRect(0, 0, 512, 1024); const c = ['#f4dca8', '#eed29a', '#f8e4b8', '#e8c98e'];
+    g.fillStyle = '#d9c49a'; g.fillRect(0, 0, 512, 1024); const c = ['#fff6e0', '#fbeed2', '#fffaec', '#f6e8c8'];
     for (let j = 0; j < 20; j++) { const y = j * 51.2, o = j % 2 ? 0 : -32; for (let i = 0; i < 9; i++) { const x = o + i * 64; g.fillStyle = c[r() * 4 | 0]; g.beginPath(); g.roundRect(x + 2, y + 2, 60, 47, 7); g.fill(); g.fillStyle = 'rgba(255,252,236,.4)'; g.fillRect(x + 8, y + 4, 48, 4); g.fillStyle = 'rgba(120,84,40,.16)'; g.fillRect(x + 7, y + 43, 50, 4); } }
-    for (const x of [26, 458]) { g.fillStyle = '#2f5fc8'; g.fillRect(x, 0, 28, 1024); g.fillStyle = '#ffd979'; g.fillRect(x - 5, 0, 5, 1024); g.fillRect(x + 28, 0, 5, 1024); }
-    /* rosone d'oro ogni 24 metri */
-    g.strokeStyle = 'rgba(214,152,52,.85)'; g.lineWidth = 8; g.beginPath(); g.ellipse(256, 512, 74, 110, 0, 0, 7); g.stroke(); g.fillStyle = 'rgba(214,152,52,.85)'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = (k, b) => [256 + Math.cos(a + b) * 60 * k, 512 + Math.sin(a + b) * 90 * k]; g.beginPath(); g.moveTo(...q(1, 0)); g.lineTo(...q(.34, .3)); g.lineTo(...q(.34, -.3)); g.fill(); }
+    for (const x of [0, 470]) { g.fillStyle = '#1b3470'; g.fillRect(x, 0, 42, 1024); g.fillStyle = '#ffd979'; g.fillRect(x ? 463 : 42, 0, 7, 1024); }
   };
-  /* vicolo: ardesia blu con frecce d'oro, si riconosce subito come strada diversa */
-  const vicolo = (g, e, p, r) => { g.fillStyle = '#28427e'; g.fillRect(0, 0, 512, 1024); const c = ['#4a72c4', '#416ab8', '#567fd0', '#3c60aa']; for (let j = 0; j < 16; j++) for (let i = 0; i < 6; i++) { g.fillStyle = c[r() * 4 | 0]; g.beginPath(); g.roundRect((j % 2 ? 0 : -50) + i * 100 + 3, j * 64 + 3, 94, 58, 8); g.fill(); } g.fillStyle = '#ffd266'; for (const y of [150, 662]) { g.beginPath(); g.moveTo(256, y + 130); g.lineTo(380, y); g.lineTo(380, y - 60); g.lineTo(256, y + 64); g.lineTo(132, y - 60); g.lineTo(132, y); g.fill(); } g.fillRect(16, 0, 12, 1024); g.fillRect(484, 0, 12, 1024); };
+  /* vicolo: ardesia blu, si riconosce subito come strada diversa */
+  const vicolo = (g, e, p, r) => { g.fillStyle = '#28427e'; g.fillRect(0, 0, 512, 1024); const c = ['#4a72c4', '#416ab8', '#567fd0', '#3c60aa']; for (let j = 0; j < 16; j++) for (let i = 0; i < 6; i++) { g.fillStyle = c[r() * 4 | 0]; g.beginPath(); g.roundRect((j % 2 ? 0 : -50) + i * 100 + 3, j * 64 + 3, 94, 58, 8); g.fill(); } g.fillStyle = '#ffd266'; g.fillRect(16, 0, 12, 1024); g.fillRect(484, 0, 12, 1024); };
   if (typeof ROADS !== 'undefined') { ROADS.faVia = via; ROADS.faVicolo = vicolo; }
 
   MAP({
     id: 'fantasia', name: 'Porto Aurelia', sub: 'La città del cristallo sospeso', blurb: 'Mercato in discesa, baia fra i velieri, miniera di cristallo e volo sui tetti blu', level: 2, laps: 3,
     music: { bpm: 126, root: 45, prog: [0, 5, 3, 4], minor: false, style: 'fantasia' },
-    pal: { top: 0x2463c8, mid: 0x86c6f6, hor: 0xffeccb, sun: 0xfff0c4, fog: 0xbcdcf2, light: 0xffedc6, hemi: 0xc2d6ff, ground: 0xdccbb4, rim: 0xfff2cc, road: '#f4dca8', road2: '#e8c98e', line: '#ffffff', trim: 0x2f5fd0, trim2: 0xfff3d6, body: 0xcdbfa6, belly: 0xb4a894, sea1: 0x58e6e4, sea2: 0x0f6fc0 },
+    pal: { top: 0x2463c8, mid: 0x86c6f6, hor: 0xffeccb, sun: 0xfff0c4, fog: 0xbcdcf2, light: 0xffedc6, hemi: 0xc2d6ff, ground: 0xdccbb4, rim: 0xfff2cc, road: '#fff6e0', road2: '#f6e8c8', line: '#ffffff', trim: 0x2f5fd0, trim2: 0xfff3d6, body: 0xcdbfa6, belly: 0xb4a894, sea1: 0x58e6e4, sea2: 0x0f6fc0 },
     look: { cav: 1, rays: 1.2, sat: 1.12, shadow: 0x24407e, light: 0xffe8b8, half: .08 },
     sunDir: [.5, .55, -.5], sunI: 2.35, hemiI: 2.05, sea: 'water', seaY: 0, wave: .8, fogNear: 190, fogFar: 1700, fogH: .55, fogY: 14, road: 'faVia', widthK: 0,
     sky: { cloud: .8, ridge: 1, ridgeC: 0x7fa4d8 }, air: { n: 50, col: 0xfff6d8, size: .12, v: [.8, .15, .4], add: 1 },
     pts: P,
-    width: [[0, 16], [U('torre', 1), 15.5], [U('m1'), 13], [U('m3'), 12.5], [U('m5'), 13.5], [U('m7'), 14], [U('m9'), 12.5], [U('m11'), 14], [U('porta'), 13], [U('mo1'), 14], [U('mo2'), 16], [U('b0'), 17], [U('b3'), 19], [U('b6'), 19], [U('b8'), 16], [U('in'), 13], [U('spi'), 12.5], [U('spiF'), 12.5], [U('us'), 12], [U('ac1'), 12], [U('ac3'), 12], [U('mu1'), 18], [U('mu2'), 13], [U('mu4'), 13], [U('mu6'), 12], [U('mu8'), 13], [U('mu9', 2), 15.5], [N, 16]],
+    width: [[0, 16], [U('torre', 1), 15.5], [U('m1'), 13], [U('m3'), 12.5], [U('m5'), 13.5], [U('m7'), 14], [U('m9'), 12.5], [U('m10', .4), 10], [U('m11', .6), 10], [U('porta'), 13], [U('mo1'), 14], [U('mo2'), 16], [U('b0'), 17], [U('b3'), 19], [U('b6'), 19], [U('b8'), 16], [U('in'), 13], [U('spi'), 12.5], [U('spi', 7), 12.5], [U('spi', 8.5), 9], [U('spi', 10), 9], [U('spi', 11.5), 12.5], [U('spiF'), 12.5], [U('us'), 12], [U('ac1'), 12], [U('ac3'), 12], [U('mu1'), 18], [U('mu2'), 13], [U('mu4'), 13], [U('mu6'), 12], [U('mu8'), 13], [U('mu9', 2), 15.5], [N, 16]],
+    /* tre prove per giro: S attorno alla torre, chicane sulle mura, serpentina prima del traguardo */
+    esse: [[1.09, 7.59, 11, 2, 10], [61.1, 63.93, 21, 1, 10], [66, 72, 12, 2, 9]],
     surf: [[U('mo1', -.3), U('b0'), 'wood'], [U('in2', .2), U('spiF', .3), { road: 'wood', trim: 0x4fe0ff, trim2: 0xe8f6ff, curb: { h: .6, n: 5, g: .55 } }]],
     bank: [[U('us', .4), U('ac3'), .04], [U('spi', .4), U('spiF'), -.13]],
     flow: [[U('m2'), U('m8'), 1.06]],
@@ -53,21 +53,21 @@
       { k: 'water', a: U('mo3', .55), b: U('b8', .62), amp: 1.1, wide: 60, fluid: 'acqua', buoys: false },
       { k: 'indoor', a: U('in', .2), b: U('us', .8), ...GROTTA },
       { k: 'glide', a: U('ac3', .1), b: U('mu1', -.42), w: 50, top: 28, ups: [[U('v3', .2), -8, 8, 1], [U('v6'), 9, 8, 1]],
-        rings: [[U('v1', .2), 6, 9, 6.6], [U('v2', .8), -12, 18, 6.6], [U('v4', .3), 11, 10, 6.6], [U('v5', .7), -9, 19, 6.6], [U('v7', .2), 8, 10, 6.6]] }
+        rings: [[52.95, 4, 9, 6.6], [55.35, -7, 15, 6.6], [57.9, 7, 10, 6.6]] }
     ],
     kids: [
       /* 0 vicolo del mercato, dentro il primo tornante */
-      { kind: 'road', a: U('m4', .1), b: U('m8', .35), side: 1, sideOut: 1, hw: 5.8, via: [[-262, 38, 232], [-318, 33, 226]].map(([x, y, z]) => [x + OX, y, z + OZ]), e: 54, o: 54, road: 'faVicolo', pads: [[.5, 0]] },
+      { kind: 'road', a: U('m4', .1), b: U('m8', .35), side: 1, sideOut: 1, hw: 7, via: [[-272, 38, 245], [-324, 33, 238]].map(([x, y, z]) => [x + OX, y, z + OZ]), e: 54, o: 54, road: 'faVicolo', pads: [[.5, 0]] },
       /* 1 ponte sospeso accanto al grande cristallo */
-      { kind: 'road', a: U('spi', 2.1), b: U('spi', 6.9), side: -1, sideOut: -1, hw: 5.8, via: [[46, 29.5, -6], [12, 35, -42]].map(([x, y, z]) => [MX + x + OX, y, MZ + z + OZ]), e: 50, o: 50, road: 'wood', under: true, zones: [{ k: 'indoor', a: 0, b: 1, ...GROTTA, m0: 0, m1: 0 }], pads: [[.5, 0]] },
+      { kind: 'road', a: U('spi', 2.1), b: U('spi', 6.9), side: -1, sideOut: -1, hw: 7, via: [[52, 29.5, -22], [26, 35, -50]].map(([x, y, z]) => [MX + x + OX, y, MZ + z + OZ]), e: 50, o: 50, road: 'wood', under: true, zones: [{ k: 'indoor', a: 0, b: 1, ...GROTTA, m0: 0, m1: 0 }], pads: [[.5, 0]] },
       /* 2 segreto: l'arco aperto della gilda dei maghi, dentro il secondo tornante */
-      { kind: 'road', a: U('m8', .62), b: U('m12', .8), side: -1, sideOut: -1, hw: 6, via: [[-454, 18, 196], [-510, 13.5, 218]].map(([x, y, z]) => [x + OX, y, z + OZ]), e: 50, o: 50, secret: true, pads: [[.5, 0]] },
+      { kind: 'road', a: U('m8', .62), b: U('m12', .8), side: -1, sideOut: -1, hw: 7, via: [[-476, 18, 172], [-528, 13.5, 186]].map(([x, y, z]) => [x + OX, y, z + OZ]), e: 50, o: 50, secret: true, pads: [[.5, 0]] },
       /* 3 fune tesa sui moli · 4 corrimano dell'acquedotto */
       { kind: 'rail', a: U('mo1', .1), b: U('mo3', .2), side: -1, lift: 1.6 },
       { kind: 'rail', a: U('us', .95), b: U('ac2', .75), side: 1, lift: 1.2 }
     ],
     ramps: [{ u: U('m1', .5), x: -5, hw: 5 }, { u: U('mo3', .42), hw: 8 }, { u: U('mu4', .85), x: 4, hw: 5 }],
-    pads: [[U('via2', .5), 0], [U('m10', -.2), 6], [U('b8', .9), 0], [U('ac2', .9), 0], [U('mu6', .8), 0]], boxes: [U('m2', .4), U('m7', .4), U('porta', .7), U('b2', .4), U('b6'), U('spi', 8.5), U('ac0', .4), U('mu3')],
+    pads: [[U('via', .5), 0], [U('b8', .9), 0], [U('ac2', .9), 0], [U('mu5', .4), 0]], boxes: [U('m2', .4), U('m7', .4), U('porta', .7), U('b2', .4), U('b6'), U('spi', 8.5), U('ac0', .4), U('mu3')],
     start: { arch: true, stands: false },
     shots: [[U('via', .45), -5, 6, 4, 10, 72], [U('m4', .5), -8, 9, 10, -2, 72], [U('b3', .5), 8, 6, -12, 4, 72], [U('v2', .2), 0, 9, 4, -6, 72]],
     *build(C) {
@@ -155,14 +155,14 @@
       const rip = (x, a, b) => smooth(clamp((x - a) / (b - a), 0, 1));
       const H0 = (x, z) => {
         const X = x - OX, Z = z - OZ; let y = clamp(3.6 + (X + 590) * .1078, 2.2, 58.6);
-        let d = 1e9, e = null; for (const q of SU) { const g = Math.hypot(x - q[0], z - q[2]) - q[3]; if (g < d) { d = g; e = q; } } if (e && d < 60) y = lerp(y, e[1] - 1.5, 1 - rip(d, 8, 60));
+        let d = 1e9, e = null; for (const q of SU) { const g = Math.hypot(x - q[0], z - q[2]) - q[3]; if (g < d) { d = g; e = q; } } if (e && d < 60) y = lerp(y, e[1] - 2.1, 1 - rip(d, 8, 60));
         else if (X > -300) y += 5 * fbm(x, z, .012) - 2.5;
         y -= 34 * rip(X, 205, 330) + 24 * rip(-Z, 320, 430); y = lerp(-18, y, rip(X, -652, -622)); y = lerp(y, -18, rip(Z, 396 + 70 * rip(X, -500, -200), 440 + 80 * rip(X, -500, -200))); y = lerp(y, -18, rip(X, 360, 450)); y = lerp(y, -18, rip(-Z, 430, 505));
         /* collina della miniera, a picco sul mare */
         return lerp(-18, y, rip(Math.hypot(X - MX, Z - MZ), 130, 165));
       }, HC = (x, z) => { const r = Math.hypot(x - OX - MX, z - OZ - MZ) + 16 * (fbm(x, z, .02) - .5), k = 1 - rip(r, 134, 184); return -27 + 147 * k + (k > .02 ? 16 * (fbm(x, z, .035) - .5) : 0) + 6 * smooth(clamp((120 - r) / 90, 0, 1)); };
       const nelMonte = (x, z) => Math.hypot(x - OX - MX, z - OZ - MZ) < 192;
-      C.terrain({ x0: OX - 780, z0: OZ - 510, x1: OX + 470, z1: OZ + 530, cell: 10, min: -12, chunk: 64, reach: 18, pat: 'grass', bank: .34, h: H0,
+      C.terrain({ x0: OX - 780, z0: OZ - 510, x1: OX + 470, z1: OZ + 530, cell: 10, min: -12, chunk: 64, reach: 18, pat: 'grass', bank: .34, depth: 3, h: H0,
         col: (x, z, y, s, d) => y < 2 ? 0xf0dcae : s > 1.15 ? 0xf0dcb8 : s > .8 ? 0xdcc8a0 : d < 20 && y < 66 ? 0xcfc4b8 : (x - OX > -610 && x - OX < 70 && z - OZ > -60 && fbm(x, z, .03) < .55) ? 0xd6c8ac : fbm(x, z, .05) > .5 ? 0x92c85a : 0x74b84e });
       C.section('collina', .01, N - .01, { near: 1e5 }, () => C.terrain({ x0: MX + OX - 200, z0: MZ + OZ - 200, x1: MX + OX + 200, z1: MZ + OZ + 200, cell: 10, min: -12, chunk: 60, reach: 6, noShore: true, pat: 'rock', bank: 1.6, name: 'collina', h: HC, col: (x, z, y, s) => s < .75 && y > 60 ? 0x86c256 : y > 92 && s < 1.3 ? 0xa8cc74 : (Math.floor((y + 5 * fbm(x, z, .03)) / 22) % 2 ? 0xf2dcb6 : 0xead0a6) }));
       /* la collina si apre del tutto davanti alle due gallerie: via ogni triangolo che entra nel loro volume */
@@ -178,7 +178,7 @@
       /* ---------- case: file serrate lungo le vie, affacciate sulla strada ---------- */
       const CASE = [], KC = [1.5, 2, 1.5], DIST = [8, 9.8, 7, 10.1], RG = [[U('porta'), 38], [U('m1', -.2), 0]], libero = (x, z, r, y) => C.free(x, z, r, y - 3, y + 24);
       const angoli = (t, q, w) => { const k = Math.hypot(t.x, t.z), a = t.x / k, c = t.z / k; for (const i of [-1, 1]) for (const j of [-1, 1]) if (!libero(q.x + a * i * w - c * j * 7.6, q.z + c * i * w + a * j * 7.6, -3.2, q.y)) return true; return false; };
-      const fila = (ua, ub, sd, o = {}) => { const a = S(ua), b = S(ub) < a ? S(ub) + C.L : S(ub); let px = null, pr = 0, j = o.j || 0; for (let s = a; s < b; s += 1) { const ss = s % C.L, v = (o.v || [0, 1, 2, 0, 3, 2, 1])[j % (o.v ? o.v.length : 7)], R = DIST[v], x = sd * (main.hwAt(ss) + [10.2, 11.8, 10.2, 12][v] + (o.x || 0)), q = C.pos(ss, x, 0); if (px && Math.hypot(q.x - px.x, q.z - px.z) < pr + R + .2) continue; if (Math.abs(ss - S(U('porta'))) < 30) continue; if (!libero(q.x, q.z, 4.4, q.y) || angoli(main.T[Math.round(ss / main.ds) % main.N], q, R) || CASE.some(c => Math.hypot(c.x - q.x, c.z - q.z) < 14)) continue; const y = Math.min(q.y, main.P[Math.round(ss / main.ds) % main.N].y) - .5; CASE.push({ x: q.x, z: q.z, v, s: ss, m: C.frame(ss, x, y - q.y, { up: 1, ry: -sd * PI / 2, sc: KC }) }); px = q; pr = R; j++; } };
+      const fila = (ua, ub, sd, o = {}) => { const a = S(ua), b = S(ub) < a ? S(ub) + C.L : S(ub); let px = null, pr = 0, j = o.j || 0; for (let s = a; s < b; s += 1) { const ss = s % C.L, v = (o.v || [0, 1, 2, 0, 3, 2, 1])[j % (o.v ? o.v.length : 7)], R = DIST[v], x = sd * (main.hwAt(ss) + [10.2, 11.8, 10.2, 12][v] + (o.x || 0)), q = C.pos(ss, x, 0); if (px && Math.hypot(q.x - px.x, q.z - px.z) < pr + R + .2) continue; if (Math.abs(ss - S(U('porta'))) < 30) continue; if (!libero(q.x, q.z, v === 3 ? 6.6 : 4.4, q.y) || angoli(main.T[Math.round(ss / main.ds) % main.N], q, R) || CASE.some(c => Math.hypot(c.x - q.x, c.z - q.z) < 14)) continue; const y = Math.min(q.y, main.P[Math.round(ss / main.ds) % main.N].y) - .5; CASE.push({ x: q.x, z: q.z, v, s: ss, m: C.frame(ss, x, y - q.y, { up: 1, ry: -sd * PI / 2, sc: KC }) }); px = q; pr = R; j++; } };
       fila(U('m1', -.1), U('m8', .9), -1); fila(U('m1', .1), U('m4', -.2), 1, { j: 3 }); fila(U('m8', .6), U('porta', -.1), 1, { j: 2 }); fila(U('m9', .2), U('m12', .9), -1, { j: 1 }); fila(U('porta', .4), U('mo2', .2), -1, { j: 2, v: [1, 3, 0] }); fila(U('m5'), U('m7', .9), 1, { j: 4 }); fila(U('mu7', .6), U('mu9', 3.2), 1, { j: 1 });
       const SETT = [['case delle mura', U('mu7', .4), U('mu9', 3.6)], ['case alte', U('m1', -.5), U('m3', .5)], ['case di mezzo', U('m3', .5), U('m6', .5)], ['case basse', U('m6', .5), U('m9', .5)], ['case del porto', U('m9', .5), U('mo3')]];
       for (const [n, a, b] of SETT) { const l = CASE.filter(c => c.s >= S(a) && c.s < S(b)); C.section(n, a, b, { near: 205, tag: 'citta' }, () => { for (let v = 0; v < 4; v++) put('faCasa', { v }, l.filter(c => c.v === v), { cell: 3000, far: 260, name: 'case' + v }); }); }
@@ -199,8 +199,8 @@
         fianchi(U('mu1', -.42), U('mu8', .3)); C.inst(merlo, C.along(U('mu1', -.3), U('mu8', .3), 4.6, { x: 1.35, h: 0, up: 1 }), { name: 'merli', cell: 3000 });
         put('faArco', {}, [['mu3', .5], ['mu7', .1]].map(([n, f]) => ({ m: C.frame(S(U(n, f)), 0, -.5, { up: 1 }) })), { name: 'archi delle mura', cell: 3000 });
         uno('faFontana', {}, { pos: w3(84, 59.2, -190), name: 'fontana' }); for (const v of [0, 2]) put('faAlbero', { v }, [...Array(8)].map((_, i) => { const a = i * TAU / 8 + v * .2; return C.q(OX + 84 + cos(a) * (24 + v * 2.5), 58.6, OZ - 190 + sin(a) * (24 + v * 2.5), 1.25, i); }), { name: 'giardino' + v, cell: 3000 });
-        put('faTorretta', {}, [['mu1', -.38, 1], ['mu1', -.38, -1], ['mu2', .15, 1], ['mu4', .1, -1], ['mu5', .4, 1], ['mu6', .7, -1]].map(([n, f, sd]) => { const s = S(U(n, f)); return frm(s, sd * (main.hwAt(s) + 8.4), 1); }), { name: 'torrette', cell: 3000 });
-        put('faStendardo', { h: 8 }, C.along(U('mu1', .3), U('mu8', .1), 46, { x: 1.9, h: 0, up: 1, side: -1, ry: PI }), { name: 'stendardi', cell: 3000 });
+        put('faTorretta', {}, [['mu1', -.38, 1], ['mu1', -.38, -1], ['mu2', .15, 1], ['mu4', .1, -1], ['mu5', .4, 1], ['mu5', .85, -1]].map(([n, f, sd]) => { const s = S(U(n, f)); return frm(s, sd * (main.hwAt(s) + 8.4), 1); }), { name: 'torrette', cell: 3000 });
+        put('faStendardo', { h: 8 }, C.along(U('mu1', .3), U('mu8', .1), 46, { x: 2.6, h: 0, up: 1, side: -1, ry: PI }), { name: 'stendardi', cell: 3000 });
       });
       yield;
       C.section('acquedotto', U('us', .7), U('ac3', .2), { near: 420 }, () => {
@@ -214,13 +214,13 @@
 
       /* ---------- arredo della via ---------- */
       C.section('via alta', U('mu8', .5), U('m2', .5), { near: 240, tag: 'citta' }, () => {
-        put('faLampione', {}, C.along(U('mu9', .2), U('m1', -.1), 26, { x: 2.6, h: -.4, up: 1, side: -1 }), { name: 'lampioni', cell: 3000 });
+        put('faLampione', {}, C.along(U('mu9', .2), U('m1', -.1), 26, { x: 3.6, h: -.4, up: 1, side: -1 }), { name: 'lampioni', cell: 3000 });
         put('faStendardo', {}, C.along(U('mu9', 1), U('torre', 3.4), 34, { x: 4.4, h: -.6, up: 1, side: -1, off: 6, ry: PI }), { name: 'stendardi', cell: 3000 });
         for (const v of [0, 2]) put('faAlbero', { v }, C.along(U('mu9', .2), U('torre', 3.6), 17, { x: 8 + v * 2, h: -.8, up: 1, side: -1, off: v * 4, sc: j => .95 + (j * 7 % 5) * .09 }), { name: 'alberi' + v, cell: 3000 });
         put('faAlbero', { v: 1 }, [...Array(7)].map((_, i) => { const a = 2.2 + i * .62; return C.q(OX + cos(a) * 48, 58.4, OZ + sin(a) * 48, 1.1, i); }), { name: 'alberi1', cell: 3000 });
       });
       C.section('via del mercato', U('m1'), U('porta', .2), { near: 200, tag: 'citta' }, () => {
-        put('faLampione', {}, C.along(U('m1', .2), U('porta', -.5), 30, { x: 2.1, h: -.3, up: 1, side: 'alt' }), { name: 'lampioni', cell: 3000 });
+        put('faLampione', {}, C.along(U('m1', .2), U('porta', -.5), 30, { x: 3, h: -.3, up: 1, side: 'alt' }), { name: 'lampioni', cell: 3000 });
         for (let v = 0; v < 3; v++) put('faBanco', { v }, C.along(U('m1', .4), U('m11'), 84, { x: 2.9, h: -.35, up: 1, face: 'road', side: v % 2 ? 1 : -1, off: 14 + v * 27, rad: 2.2 }), { name: 'bancarelle', cell: 3000 });
         put('faStendardo', {}, C.along(U('m2'), U('porta', -.4), 62, { x: 2.6, h: -.3, up: 1, side: -1, off: 8, ry: PI }), { name: 'stendardi', cell: 3000 });
         /* festoni da casa a casa: tre, ben distanziati */
@@ -229,11 +229,11 @@
       });
       C.section('verde', .01, N - .01, { near: 1e5, tag: 'tetti' }, () => { for (const v of [0, 1, 2]) C.scatter({ n: 44, a: U('m1'), b: U('porta'), r: [19, 90], geo: lod('faAlbero', { v }).geo, mat: 'foliage', rad: 2.6, h: 9, sc: [.9, 1.5], min: 4, slope: .8, gap: 9, cell: 3000, far: 420, name: 'alberi sparsi', dy: -.4, where: (x, z) => nelMonte(x, z) || CASE.some(c => Math.hypot(c.x - x, c.z - z) < 9) ? 0 : 1 }); });
       { const s = S(U('porta')); uno('faPorta', { w: 15.4 }, { m: C.frame(s, 0, -.9, { up: 1 }), name: 'porta monumentale' }); }
-      { const k = main.kids[2], s = k.len * .5; C.section('gilda', U('m8'), U('porta'), { near: 260, tag: 'citta' }, () => { uno('faGilda', {}, { m: C.frame(s, 0, -.2, { path: k, up: 1 }), name: 'gilda' }); put('faCristalli', { h: 3.2 }, C.along(.26, .78, 15, { path: k, x: 2.4, h: -.4, up: 1 }), { name: 'cristalli della gilda', cell: 3000 }); const q = C.pos(s, 0, 8, k); C.glow([-17, 17].map(d => ({ p: C.pos(s + d, 0, 7, k), r: 9, c: 0x48c8ff })), .3); }); }
+      { const k = main.kids[2], s = k.len * .5; C.section('gilda', U('m8'), U('porta'), { near: 260, tag: 'citta' }, () => { uno('faGilda', {}, { m: C.frame(s, 0, -.2, { path: k, up: 1 }), name: 'gilda' }); put('faCristalli', { h: 3.2 }, C.along(.26, .78, 15, { path: k, x: 4.2, h: -.4, up: 1 }), { name: 'cristalli della gilda', cell: 3000 }); const q = C.pos(s, 0, 8, k); C.glow([-17, 17].map(d => ({ p: C.pos(s + d, 0, 7, k), r: 9, c: 0x48c8ff })), .3); }); }
       yield;
 
       /* ---------- moli e baia ---------- */
-      const nave = (X, Z, ry, su, k = 1) => ({ su, ...C.q(X + OX, 0, Z + OZ, k, ry) }), NV = [nave(-660, 352, -.2, 0, 1.15), nave(-706, 458, 1.2, 1, 1.25), nave(-752, 322, .5, 1, 1.3), nave(-730, 176, 2.9, 1, 1.15), nave(-748, 92, 3.3, 0, 1.15), nave(-868, 96, .3, 1, 1.35), nave(-858, 226, 2.9, 1, 1.25), nave(-760, 18, 2.9, 0, 1.15)];
+      const nave = (X, Z, ry, su, k = 1) => ({ su, ...C.q(X + OX, 0, Z + OZ, k, ry) }), NV = [nave(-660, 352, -.2, 0, 1.15), nave(-706, 458, 1.2, 1, 1.25), nave(-752, 322, .5, 1, 1.3), nave(-792, 176, 2.9, 1, 1.15), nave(-800, 92, 3.3, 0, 1.15), nave(-892, 96, .3, 1, 1.35), nave(-886, 226, 2.9, 1, 1.25), nave(-760, 18, 2.9, 0, 1.15)];
       C.section('baia', U('porta', .3), U('in', .1), { near: 420 }, () => {
         for (const su of [0, 1]) put('faVeliero', { su }, NV.filter(q => q.su === su), { mat: { anim: 'float', amp: .5 }, cell: 3000, name: 'velieri' + su });
         put('faBitta', {}, C.along(U('mo1', -.2), U('mo3', .4), 12, { x: 1.3, h: 0, up: 1, side: 1 }), { name: 'bitte', cell: 3000 }); put('faLampione', {}, C.along(U('mo1', -.2), U('mo3', .4), 30, { x: 1.5, h: -.2, up: 1, side: -1 }), { name: 'lampioni', cell: 3000 });

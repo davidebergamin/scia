@@ -39,3 +39,8 @@ AVATAR e CHIAREZZA chiusi; resta SOLIDO2.
 Meno roba e più guida: max 3 zone speciali a mappa, pochi attori, scenografia di contorno ferma, percorso largo. Via: coppe (solo statistica nel profilo), eventi casuali, valanga, cubi con alone, layer d'acqua sopra la galleria della baia, muri dipinti davanti ai segreti (ingressi aperti e visibili). Volo più manovrabile con anelli radi e grandi, acqua da surf reattiva, più distacco se non si guida, chat vocale (WebRTC), modalità fantasma in evidenza. Pubblicare quando finito.
 1/1 01:35 UTC: v3.3 pronta: motore snello (snello.js), volo diretto, segreti aperti, niente valanga, chat vocale P2P, 4 mappe nuove (egitto, fantasia, inferno, paradiso) con musica, giungla con 2 traversate di liane. Collaudo ok. Deploy repo v340.
 1/1 01:30 UTC: v3.3 ONLINE su beta e scia (repo Artifacts v341, import con depth:1 perché la storia supera 40 MB). Record baia/ghiaccio della v3.2 archiviati come @2.
+
+## v3.5 (1/1/2027, richieste di Davide): guida vera
+Sterzo: GU e guida() in play.js, il rider ha una direzione sua (r.lv), la strada non lo porta più. Muri e ostacoli: botta(), attori sempre solidi, scenografia in carreggiata solida da maps/solidi.js. Derapata = più aderenza e carica il Turbo. Niente pedali (provati e tolti: Davide non li vuole).
+Motore: raddrizza() per voli e acqua, esse:[[ua,ub,amp,onde,hw]], mare calmo sotto le strade (calma/uFz), cartelli di curva in segnali(), via frecce guida, tappeti e nuvole. Camera da inseguimento nel mondo.
+DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node tools/guida.js (fermo/princ/medio/bravo); python3 tools/registra.py <id> --foto 12; python3 tools/scatti.py <id>.

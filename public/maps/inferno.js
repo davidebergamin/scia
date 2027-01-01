@@ -20,12 +20,12 @@
   /* 7 guglie d'ossidiana */
   p('s1', 96, 82, -366); p('s2', 18, 79, -424); p('s3', -76, 77, -414); p('s4', -166, 80, -392); p('s5', -250, 85, -436); p('s6', -280, 91, -530); p('s7', -250, 96, -624); p('s8', -250, 100, -712); p('s9', -226, 102, -770); p('s10', -174, 103, -794); p('s11', -123, 104, -774);
   const N = P.length, U = (n, f = 0) => ((at[n] + f) % N + N) % N;
-  /* lastre di basalto chiaro: la strada è la cosa più fredda e più chiara della mappa; filo ciano ai bordi, frecce al centro */
+  /* lastre di basalto chiaro: la strada è la cosa più fredda e più chiara della mappa; filo ciano ai bordi */
   const lastre = (g, e, q, r) => {
     g.fillStyle = '#5d5374'; g.fillRect(0, 0, 512, 1024); const c = ['#948bab', '#897fa1', '#9d94b4', '#82789a'];
     for (let j = 0; j < 8; j++) { const y = j * 128; let x = 0; for (const w of j % 2 ? [176, 160, 176] : [88, 168, 168, 88]) { g.fillStyle = c[r() * 4 | 0]; g.beginPath(); g.roundRect(x + 4, y + 4, w - 8, 120, 12); g.fill(); g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(x + 14, y + 8, w - 28, 6); g.fillStyle = 'rgba(30,14,44,.25)'; g.fillRect(x + 12, y + 112, w - 24, 8); x += w; } }
     g.lineCap = e.lineCap = 'round'; for (let k = 0; k < 6; k++) { let x = k % 2 ? 34 + r() * 60 : 418 + r() * 60, y = 60 + k * 160; const l = [[x, y]]; for (let a = 0; a < 4; a++) l.push([x += (r() - .5) * 50, y += 16 + r() * 16]); for (const [t, w, h] of [[g, 11, '#4a1420'], [g, 5, '#ff8a2a'], [e, 5, '#ff7a1c']]) { t.strokeStyle = h; t.lineWidth = w; t.beginPath(); l.forEach(a => t.lineTo(...a)); t.stroke(); } }
-    for (const t of [g, e]) { t.fillStyle = t === g ? '#7ff4f6' : '#1fb9c0'; t.fillRect(12, 0, 9, 1024); t.fillRect(491, 0, 9, 1024); for (const y of [190, 702]) for (const [h, b] of [[0, 1], [64, .6]]) { t.globalAlpha = b; t.beginPath(); t.moveTo(206, y + h); t.lineTo(256, y + h - 46); t.lineTo(306, y + h); t.lineTo(306, y + h + 20); t.lineTo(256, y + h - 26); t.lineTo(206, y + h + 20); t.fill(); } t.globalAlpha = 1; }
+    for (const t of [g, e]) { t.fillStyle = t === g ? '#7ff4f6' : '#1fb9c0'; t.fillRect(12, 0, 9, 1024); t.fillRect(491, 0, 9, 1024); }
   };
   MAP({
     id: 'inferno', name: 'Inferno', sub: 'La corte del re di brace', blurb: 'Tornanti di basalto, fiume di lava, catene giganti e volo davanti al trono', level: 4, laps: 3,
@@ -35,28 +35,30 @@
     planets: [{ d: [.1, .25, 1], r: 330, a: 0xff8636, b: 0xff7028 }], look: { inkFar: 125, bloom: .75, th: 1.25, shadow: 0x2a0a4a, light: 0xffc080, weather: ['braci', .5] },
     sky: { cloud: .45, stars: 0, ridge: 1, ridgeC: 0x2a0a1c }, air: { n: 50, col: 0xffa040, size: .13, v: [.6, 1.2, .4] },
     start: { arch: false, stands: false }, road: lastre, pts: P,
-    width: [[U('via'), 14], [U('d1'), 13], [U('d4'), 14], [U('d6'), 14], [U('d9'), 13], [U('d13'), 14], [U('g1'), 12], [U('g5'), 13], [U('l1'), 15], [U('l4'), 16], [U('l8'), 14], [U('r2'), 13], [U('m1'), 13], [U('s1'), 14], [U('s4'), 13], [U('s6'), 13], [U('s8'), 13], [U('s10'), 13]],
+    width: [[U('via'), 14], [U('d1'), 13], [U('d4'), 14], [U('d6'), 14], [U('d9'), 13], [U('d13'), 14], [U('g1'), 12], [U('g5'), 13], [U('l1'), 15], [U('l4'), 16], [U('l8'), 14], [U('r2'), 13], [U('m1'), 13], [U('s1'), 14], [U('s4'), 13], [U('s6'), 13], [U('s8'), 13], [U('s8', .6), 10], [U('s10', .5), 10], [U('s11', .5), 13]],
+    /* tre prove per giro: curva e controcurva dal cancello, tornanti a serpentina, chicane all'approdo prima delle catene */
+    esse: [[.49, 2.5, 19, 1, 10], [4.08, 9.25, -13, 2, 10], [28.65, 30.61, 10, 1, 9]],
     zones: [
       { k: 'water', fluid: 'magma', a: U('l1', -.3), b: U('l8', .2), amp: 1, buoys: false, wide: 10, c: 0xffa828, c2: 0xd83408 },
       { k: 'railnet', a: U('r3', .15), b: U('m1', .1), w: 56 },
-      { k: 'glide', a: U('m2', .35), b: U('v6', .35), w: 50, top: 28, ups: [[U('v1', .2), -9, 7, 1], [U('v3', .1), 9, 7, 1], [U('v4', .8), -8, 7, 1]] }
+      { k: 'glide', a: U('m2', .35), b: U('v6', .35), w: 50, top: 28, rings: [[37.7, 0, 9, 6.6], [39.2, -7, 14, 6.6], [40.55, 8, 10, 6.6], [41.95, -6, 14, 6.6]], ups: [[U('v3', .1), 9, 7, 1], [U('v4', .8), -8, 7, 1]] }
     ],
     nets: [{ a: U('r3', .15), b: U('m1', .1), c: 0xffb070, c2: 0x35e6ea, r: .34, lines: [
       { pts: [[U('r3', .05), -5, .6], [U('c1'), -12, 5], [U('c2'), -9, 9], [U('c3'), -13, 4], [U('m1', .2), -5, .8]] },
       { pts: [[U('r3', .05), 0, .6], [U('c1', .5), 2, 1], [U('c2', .5), -1, 4], [U('c3', .5), 1, 1], [U('m1', .2), 0, .8]] },
       { pts: [[U('r3', .05), 5, .6], [U('c1'), 12, 3], [U('c2'), 10, 10], [U('c3'), 13, 8], [U('m1', .2), 5, .8]] }] }],
     kids: [
-      /* scivolo: taglia il primo tornante */
-      { kind: 'road', a: U('d2', 0), b: U('d10', .45), pads: [], side: 1, sideOut: 1, hw: 6.5, via: [[205 * KX + OX, 77, -566 * KX + OZ], [285 * KX + OX, 60, -560 * KX + OZ]], e: 44, o: 60 },
+      /* scivolo: taglia solo il tornante largo, la serpentina prima e dopo resta */
+      { kind: 'road', a: U('d4', .15), b: U('d9', .45), pads: [], side: 1, sideOut: 1, hw: 7.5, via: [[234 + OX, 71, -645 + OZ], [269 + OX, 63, -617 + OZ]], e: 44, o: 50 },
       /* segreto: dentro la bocca del teschio */
-      { kind: 'road', a: U('d11', .0), b: U('g1', .95), side: 1, sideOut: 1, secret: true, hw: 6.2, via: [[487 + OX, 28.5, -474 + OZ], [519 + OX, 24, -424 + OZ], [543 + OX, 19, -366 + OZ]], e: 42, o: 54 },
+      { kind: 'road', a: U('d11', .0), b: U('g1', .95), side: 1, sideOut: 1, secret: true, hw: 7, via: [[487 + OX, 28.5, -474 + OZ], [519 + OX, 24, -424 + OZ], [543 + OX, 19, -366 + OZ]], e: 42, o: 54 },
       /* cengia fra le guglie */
-      { kind: 'road', a: U('s3', .8), b: U('s7', .3), side: 1, sideOut: 1, hw: 6.5, via: [[-206 * KX + OX, 85, -470 * KX + OZ], [-216 * KX + OX, 91, -552 * KX + OZ]], e: 50, o: 54 },
+      { kind: 'road', a: U('s3', .8), b: U('s7', .3), side: 1, sideOut: 1, hw: 7.5, via: [[-206 * KX + OX, 85, -470 * KX + OZ], [-216 * KX + OX, 91, -552 * KX + OZ]], e: 50, o: 54 },
       { kind: 'rail', a: U('g1', 1.95), b: U('g4', .7), side: -1, lift: 3 },
       { kind: 'rail', a: U('s7', .1), b: U('s9', .5), side: -1, lift: 2 }
     ],
     ramps: [{ u: U('d12', .5), x: 4, hw: 5, gap: 0 }, { u: U('s2', .4), x: 4, hw: 5, gap: 0 }],
-    pads: [[U('via', .6), 0], [U('g4', .5), 0]], boxes: [U('d1', .5), U('g1', .8), U('l3', .5), U('s2', .1)],
+    pads: [[U('via', .25), 0], [U('g4', .5), 0]], boxes: [U('d1', .5), U('g1', .8), U('l3', .5), U('s2', .1)],
     shots: [[U('via', -.2), 0, 7, 0, 7, 64], [U('g1', .7), 2, 6, 0, 8, 68], [U('l5', .2), 4, 7, 22, 8, 68], [U('v3', -.35), -4, 14, 24, 6, 70]],
     *build(C) {
       const { S, rnd, gB, gC, gK, gS, gT, rock, facet, lathe, sweep, crystal, smooth, lerp, clamp, fbm, V3, THREE, main: M } = C, PI = Math.PI, sin = Math.sin, cos = Math.cos, G = () => new C.Geo(), W = (x, z) => [x + OX, z + OZ];
@@ -153,10 +155,10 @@
       const pil = G().add(facet(gC(3.4, 5.4, 34, 6)), PIETRA2, { t: [0, 5, 0] }).add(facet(gC(4.6, 4.6, 2.4, 6)), 0x6a5a80, { t: [0, 16, 0] }).add(facet(gK(3.4, 9, 6)), 0x6a4a9a, { t: [0, 26, 0] }).add(gT(3.9, .8, 5, 12), 0x8a7a92, { r: [1.571, 0, 0], t: [0, 11, 0] }); C.inst(pil, [[U('r3', -.12), 21], [U('m1', .62), 21]].flatMap(([u, x]) => [-1, 1].map(s => ({ m: C.frame(S(u), s * x, 0, { up: 1 }) }))), { name: 'piloni', cell: 4000, far: 700 });
       /* diavoletti: tifosi fermi sui loro sassi */
       const imp = G().add(facet(gC(2.1, 2.8, 5, 6)), PIETRA2, { t: [0, -1.4, 0] }).add(loft([[-1.3, 1, 1, 2.9], [-.3, 1.75, 1.8, 2.7], [.9, 1.6, 1.6, 2.6], [1.6, .9, .9, 2.5]], 10), 0xd8362a).add(gS(.9, 8, 6), 0xff8a5a, { s: [1, .9, .5], t: [0, 2.1, 1.35] }).add(gB(1.3, .35, .3), 0x3a0c14, { t: [0, 2.5, 1.72] }); specchio(imp, (g, s) => { g.add(gS(.55, 9, 7), 0xffffff, { t: [s * .62, 3.35, 1.25] }).add(gS(.27, 7, 5), 0x140a18, { t: [s * .58, 3.35, 1.7] }).add(sweep([[s * .9, 4, .2], [s * 1.5, 4.7, .1], [s * 1.35, 5.5, .2]], k => .42 * (1 - k) + .05, 6), OSSO).add(gK(.2, .5, 4), 0xffffff, { r: [PI, 0, 0], t: [s * .4, 2.25, 1.78] }).add(gC(.34, .42, 1, 6), 0xa82420, { t: [s * .7, 1.3, .2] }).add(sweep([[s * 1.5, 2.6, .2], [s * 2.5, 3.1, .5], [s * 2.6, 4.4, .6]], k => .3, 5), 0xd8362a, { an: 'wag', pv: [s * 1.5, 2.6, .2], sp: .9, am: .22, ph: s }); }); imp.add(gC(.12, .12, 5.4, 5), 0x6a5a72, { t: [2.6, 4.2, .7] }).add(gB(1.5, .2, .2), 0x6a5a72, { t: [2.6, 6.8, .7] }); for (const q of [-.65, 0, .65]) imp.add(gK(.2, 1.3, 4), 0x8a7a92, { t: [2.6 + q, 7.4, .7] });
-      const DI = [[U('d1', .2), -1], [U('d1', .32), -1], [U('d6', -.5), 1], [U('d6', -.3), 1], [U('d11', .9), -1], [U('r1', .9), -1], [U('r2', .1), -1], [U('s3', -.3), -1], [U('s8', .2), 1], [U('s8', .45), 1]].map(([u, s], i) => ({ m: C.frame(S(u), s * (M.hwAt(S(u)) + 5.2), .6, { up: 1, ry: -s * .7, sc: 1 + i % 3 * .16 }), c: C.color([0xffffff, 0xffc8ff, 0xffe0a0][i % 3]) })); C.inst(imp, DI, { mat: 'creature', name: 'diavoletti', far: 340, cell: 9000 });
+      const DI = [[U('d1', .2), -1], [U('d1', .95), -1], [U('d6', -.5), -1], [U('d6', -.3), -1], [U('d11', .9), -1], [U('r1', .9), -1], [U('r2', .1), -1], [U('s3', -.3), -1], [U('s8', .2), 1], [U('s8', .45), 1]].map(([u, s], i) => ({ m: C.frame(S(u), s * (M.hwAt(S(u)) + 5.2), .6, { up: 1, ry: -s * .7, sc: 1 + i % 3 * .16 }), c: C.color([0xffffff, 0xffc8ff, 0xffe0a0][i % 3]) })); C.inst(imp, DI, { mat: 'creature', name: 'diavoletti', far: 340, cell: 9000 });
       /* due martelli a pendolo, lenti: 5,6 s per andare e tornare */
       const R = 24, MU = [U('s5', .45), U('s7', .7)], mar = G().add(facet(gC(3, 3, 8.4, 8)), 0x6a5a80, { r: [0, 0, 1.571], t: [0, 3, 0] }).add(gC(3.3, 3.3, 1.2, 8), ORO, { r: [0, 0, 1.571], t: [-3.4, 3, 0], glow: .5 }).add(gC(3.3, 3.3, 1.2, 8), ORO, { r: [0, 0, 1.571], t: [3.4, 3, 0], glow: .5 }).add(gC(.55, .7, R - 6, 6), OSSO2, { t: [0, 6 + (R - 6) / 2, 0] });
-      C.actor({ name: 'martello', geo: mar, n: 2, r: 3, hgt: 6, hit: 'bounce', tell: { k: 'shadow', c: 0xff5a2a, r: 5 }, at(i, t, o) { const a = .72 * sin(t * 1.12 + i * 1.7); o.s = S(MU[i]); o.x = R * sin(a); o.h = .4 + R * (1 - cos(a)); o.rz = a; } });
+      C.actor({ name: 'martello', geo: mar, n: 2, r: 3, hgt: 6, hit: 'bounce', tell: { k: 'shadow', c: 0xff5a2a, r: 5 }, at(i, t, o) { const a = .476 * sin(t * 1.12 + i * 1.7); o.s = S(MU[i]); o.x = R * sin(a); o.h = .4 + R * (1 - cos(a)); o.rz = a; } });
       C.section('forche', U('s2'), U('via2'), 420, () => C.inst(G().add(facet(gC(1.8, 2.8, 34, 6)), PIETRA2, { t: [-20.5, 11, 0] }).add(facet(gC(1.8, 2.8, 34, 6)), PIETRA2, { t: [20.5, 11, 0] }).add(facet(gB(49, 2.8, 3)), 0x5a466a, { t: [0, 26.4, 0] }).add(gK(1.8, 6, 6), 0x6a4a9a, { t: [-20.5, 31, 0] }).add(gK(1.8, 6, 6), 0x6a4a9a, { t: [20.5, 31, 0] }), MU.map(u => ({ m: C.frame(S(u), 0, 0, { up: 1 }) })), { name: 'forche', cell: 4000 })); yield;
       C.section('pinnacoli', U('s10'), U('g1'), 460, () => C.scatter({ n: 16, a: U('d1', .6), b: U('d14', .5), r: [13, 50], side: -1, geo: gu, rad: 9, h: 40, sc: [.75, 1.3], min: 2, slope: 1.6, gap: 44, name: 'pinnacoli', far: 900, cell: 9000 }));
       /* lanterne spettrali: segnano il bordo esterno delle curve */

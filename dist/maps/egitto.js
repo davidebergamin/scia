@@ -12,7 +12,7 @@
   /* 3 la grande discesa sulla sabbia */
   p('s1', -520, 80, -155); p('s2', -510, 68, -240); p('s3', -440, 54, -290); p('s4', -402, 41, -362); p('s5', -425, 29, -445);
   /* 4 canyon dei colossi */
-  p('c1', -385, 20, -522); p('c2', -302, 16, -548); p('c3', -222, 15, -510); p('c4', -160, 15, -450); p('c5', -80, 16, -445); p('c6', -8, 17, -420); p('c7', 22, 18, -350); p('c8', -5, 18, -280); p('c9', -5, 18, -214);
+  p('c1', -385, 20, -522); p('c2', -302, 16, -548); p('c3', -222, 15, -510); p('c4', -160, 15, -450); p('c5', -80, 16, -445); p('c6', 14, 17, -436); p('c7', 28, 18, -360); p('c8', -5, 18, -280); p('c9', -5, 18, -214);
   /* 5 dentro la piramide */
   p('porta', 0, 18, -150); p('gal', -3, 18, -95);
   at.spi = P.length; for (const q of helix(0, 0, 48, .615, -.75, 18, 72, 16)) p('', ...q); at.spiF = P.length - 1;
@@ -61,29 +61,31 @@
     look: { cav: .9, rays: 1.4, sat: 1.12, light: 0xffe0a0, shadow: 0x4a3a8a, inkFar: 110, half: 0 },
     sunDir: [-.78, .34, .3], sunI: 2.5, hemiI: 1.55, sea: 'water', seaY: 2, wave: .7, fogNear: 260, fogFar: 1900, fogH: .25, fogY: -6, road: viale, sky: { cloud: .55, ridge: 1, ridgeC: 0xc9784e }, air: { n: 60, col: 0xffe6b0, size: .13, v: [1.6, .2, .6], add: 1 },
     pts: P,
-    width: [[0, 15], [U('via3'), 14], [U('t3'), 12.5], [U('d2'), 14], [U('d8'), 14], [U('s3'), 15], [U('s5'), 13], [U('c2'), 12.5], [U('c6'), 13], [U('c9'), 12], [U('gal'), 12], [U('spi'), 11.5], [U('spiF'), 11.5], [U('bal'), 13], [U('n1'), 18], [U('n6'), 17], [U('r1'), 13], [U('r4'), 13]],
+    width: [[0, 15], [U('via3'), 14], [U('t3'), 12.5], [U('d2'), 14], [U('d8'), 14], [U('s3'), 15], [U('s5'), 13], [U('c2'), 12.5], [U('c5'), 12.5], [U('c5', .8), 9.5], [U('c7', -.1), 9.5], [U('c8'), 13], [U('c9'), 12], [U('gal'), 12], [U('spi'), 11.5], [U('spi', 4), 11.5], [U('spi', 7), 8.5], [U('spi', 10), 8.5], [U('spi', 13), 11.5], [U('spiF'), 11.5], [U('bal'), 13], [U('n1'), 18], [U('n6'), 17], [U('r1'), 13], [U('r4'), 13]],
+    /* tre prove per giro: S stretta fra le dune, chicane sulla cresta, serpentina nella discesa */
+    esse: [[1.87, 5.31, -11, 2, 10], [8.01, 9.87, 15, 1, 10], [15.53, 18.98, -14, 2, 10]],
     surf: [[U('t1', .3), U('s5', .6), { road: pista, curb: { h: .5, n: 6, g: .05, wave: 1 } }], [U('porta', -.15), U('bal'), { road: lapis, trim: OR, trim2: TQ, curb: { h: .8, n: 4, g: .55 } }]],
     flow: [[U('d8', .5), U('s5'), 1.15], [U('spi'), U('spiF'), .92]],
     zones: [
       { k: 'atmo', a: U('s5', .6), b: U('c9'), fog: 0xf0a070, near: 120, far: 900 },
       { k: 'indoor', a: U('porta', .02), b: U('spiF', -.7), h: 24, fog: 0x1a2050, near: 60, far: 420, light: .62, tint: 0xffd48a, hemi: 0x8a9af0, ground: 0xb07a3a, hemiI: 1.5, sky: 0, hk: 0, view: 240, hide: ['piramide', 'mare'], m0: 8, m1: 30 },
-      { k: 'glide', a: U('bal'), b: U('n1', -.1), w: 50, top: 28, ups: [[U('v1', .4), -8, 9, 1], [U('v3', .5), 10, 9, 1]], rings: [[U('bal', .7), 0, 9], [U('v2', .1), -10, 14], [U('v3', .2), 11, 19], [U('v4', .4), -9, 9], [U('v5', .7), 6, 11]].map(q => [...q, 6.6]) },
+      { k: 'glide', a: U('bal'), b: U('n1', -.1), w: 50, top: 28, ups: [[U('v1', .4), -8, 9, 1], [U('v3', .5), 10, 9, 1]], rings: [[48.52, 0, 9], [50.05, -7, 14], [51.55, 8, 16], [53.05, -6, 10]].map(q => [...q, 6.6]) },
       { k: 'water', a: U('n1', -.16), b: U('n7', .2), amp: 1.15, flow: 4, wide: 0, fluid: 'acqua', buoys: false, c: 0x58f0d8, c2: 0x128a9c }
     ],
     kids: [
       /* 0 la cresta: taglia l'ansa delle dune */
-      { kind: 'road', a: U('d2', -.25), b: U('d5', .75), side: 1, sideOut: 1, hw: 6, via: W3([[-318, 60, 205], [-290, 68, 130]]), e: 50, o: 50, road: pista },
+      { kind: 'road', a: U('d2', -.25), b: U('d5', .75), side: 1, sideOut: 1, hw: 7.5, via: W3([[-330, 60, 192], [-297, 68, 124]]), e: 50, o: 50, road: pista },
       /* 1 l'arco spezzato nel canyon */
-      { kind: 'road', a: U('c5', -.1), b: U('c9', .1), side: 1, sideOut: 1, hw: 6, via: W3([[-66, 20, -368], [-56, 20, -296]]), e: 44, o: 48 },
+      { kind: 'road', a: U('c5', -.1), b: U('c9', .1), side: 1, sideOut: 1, hw: 7.5, via: W3([[-20, 19.5, -390], [-33, 20, -326]]), e: 44, o: 48 },
       /* 2 segreto: il cunicolo con le torce e la camera della regina */
-      { kind: 'road', a: U('porta', .12), b: U('bal', -.3), side: 1, sideOut: 1, hw: 5.8, via: W3([[-72, 22, -102], [-108, 31, -42], [-114, 40, 14], [-98, 49, 70], [-42, 60, 106], [24, 69, 99]]), e: 40, o: 46, secret: true, road: lapis, zones: [{ k: 'indoor', a: .02, b: .8, h: 9, fog: 0x3a1c14, near: 30, far: 240, light: .7, sky: 0, hk: 0, tint: 0xffb860, hemi: 0xd89a6a }] },
+      { kind: 'road', a: U('porta', .12), b: U('bal', -.3), side: 1, sideOut: 1, hw: 7, via: W3([[-72, 22, -102], [-108, 31, -42], [-114, 40, 14], [-98, 49, 70], [-42, 60, 106], [24, 69, 99]]), e: 40, o: 46, secret: true, road: lapis, zones: [{ k: 'indoor', a: .02, b: .8, h: 9, fog: 0x3a1c14, near: 30, far: 240, light: .7, sky: 0, hk: 0, tint: 0xffb860, hemi: 0xd89a6a }] },
       /* 3 barra dorata lungo la parete del canyon */
       { kind: 'rail', a: U('c2', .3), b: U('c4', .5), side: -1, lift: 3 },
       /* 4 barra dorata lungo gli obelischi del ritorno */
       { kind: 'rail', a: U('r1', .4), b: U('r4', -.1), side: 1, lift: 3 }
     ],
     ramps: [{ u: U('d8', .35), hw: 5.5 }, { u: U('c7', .2), hw: 5 }],
-    pads: [[U('via', .5), 0], [U('s5', .2), 0], [U('gal', -.3), 0], [U('spiF', .2), 0], [U('r4', .5), 0]],
+    pads: [[U('via', .5), 0], [U('c1', .2), 0], [U('gal', -.3), 0], [U('spiF', .2), 0], [U('r3', .5), 0]],
     boxes: [U('via3', .2), U('d1', .5), U('d6', .5), U('s3', .3), U('c5', .5), U('gal', .5), U('n3', .5), U('r2')],
     start: { arch: true, stands: false },
     shots: [[U('via', .2), -6, 5, 0, 6, 66], [U('d8', .9), 6, 6, 10, -4, 72], [U('c3', .1), -4, 5, 4, 10, 74], [U('spi', 4), -6, 5, -24, 10, 78]],
@@ -166,8 +168,6 @@
         /* rovine di un tempio che spuntano dalla sabbia, all'esterno di due curve */
         const ro = new Geo(), co = (h, x, z, a) => ro.add(gC(1.9, 2.4, h + 16, 10), PIE[0], { r: [a, 0, a * .6], t: [x, h / 2 - 11, z] }).add(gC(2.35, 2.35, 1.1, 10), BL, { r: [a, 0, a * .6], t: [x, h * .34 - 3, z] }); co(21, -9, 0, 0); co(21, 0, 0, 0); co(12, 9, 1, .06); co(7, 17, -2, -.1); ro.add(gB(14, 2.6, 4.6), PIE[2], { t: [-4.5, 19.2, 0] }).add(gB(14.4, .8, 5), OR, { t: [-4.5, 21, 0], glow: .15 }).add(gB(7, 2.4, 4), PIE[1], { r: [.2, .5, .3], t: [13, 0, 8] });
         C.inst(stacca(ro.build(), .01), [[U('d1', .7), -1, .5], [U('d3', .35), -1, 1.2], [U('d5', .3), 1, -.8], [U('s2', .2), -1, .6]].map(([u, k, r]) => { const v = C.pos(S(u), k * (hw(u) + 30), 0); return C.q(v.x, Math.max(v.y - 7, C.H(v.x, v.z)), v.z, 1.2, r); }), { mat: 'plaster', name: 'rovine', cell: 960 });
-        /* file di canne con bandiere turchesi all'esterno delle curve: dicono dove gira */
-        const ban = new Geo().add(gC(.12, .16, 8, 5), 0x8a5a34, { t: [0, 4, 0] }).add(C.plate([[0, 0], [3.6, .7], [0, 1.9]], .08), TQ, { t: [.1, 5.8, 0], glow: .15 }).build(), L = []; for (const [a, b, s] of [[U('t1'), U('t2'), -1], [U('d2', .1), U('d4', .1), -1], [U('d4', .7), U('d6', .3), 1], [U('d6', .6), U('d7', .6), 0], [U('s1', -.3), U('s2', .4), 0], [U('s3', -.3), U('s4', .3), 0]]) { const k = M.K[Math.round(S((a + b) / 2) / M.ds) % M.N]; L.push(...C.along(a, b, 15, { x: 3.4, h: -1, up: 1, side: k > 0 ? -1 : 1, rad: 3 })); } C.inst(ban, L, { name: 'bandierine', far: 320, cell: 480 });
       });
       yield;
 

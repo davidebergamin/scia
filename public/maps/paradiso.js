@@ -51,11 +51,13 @@
     sunDir: [.4, .55, -.55], sunI: 1.9, hemiI: 1.35, sea: 'clouds', seaY: -95, fogNear: 240, fogFar: 1700, fogH: .55, fogY: -62, road: lapis, curb: BORDO.curb,
     sky: { cloud: .55 }, air: { n: 60, col: 0xffe6a8, size: .14, v: [.4, .3, .3], add: 1 },
     pts: P, widthK: 0,
-    width: [[0, 16], [U('porta'), 15], [U('g1'), 15], [U('g3'), 16], [U('g5'), 15], [U('g7'), 17], [U('n1'), 15], [U('n3'), 17], [U('n5'), 17], [U('n6'), 15], [U('n8'), 17], [U('n10'), 15], [U('f1'), 16], [U('f3'), 18], [U('f5'), 16], [U('orlo'), 14], [U('posa'), 15], [U('h5'), 15], [U('t1'), 17], [U('t2'), 15], [U('t4'), 14], [U('t6'), 14], [U('spi'), 12], [U('spiF'), 12], [U('r1'), 14], [U('r3'), 16]],
+    width: [[0, 16], [U('porta'), 15], [U('g1'), 15], [U('g3'), 16], [U('g5'), 15], [U('g7'), 17], [U('n1'), 15], [U('n3'), 17], [U('n5'), 17], [U('n6'), 15], [U('n8'), 15], [U('n8', .7), 10.5], [U('n9', .4), 10.5], [U('n10'), 15], [U('f1'), 16], [U('f3'), 18], [U('f5'), 16], [U('orlo'), 14], [U('posa'), 15], [U('h5'), 15], [U('t1'), 17], [U('t2'), 15], [U('t4'), 14], [U('t6'), 14], [U('spi'), 12], [U('spi', 2), 12], [U('spi', 3.5), 9], [U('spi', 5), 9], [U('spi', 6.5), 12], [U('spiF'), 12], [U('r1'), 14], [U('r3'), 16]],
+    /* tre prove per giro: S sul ponte di nuvole, serpentina in uscita dall'arpa, chicane prima del tempio */
+    esse: [[8.13, 11.3, 24, 1, 10], [39.25, 42.15, -11, 2, 9], [45.2, 46.74, 11, 1, 9]],
     surf: [[U('g8', .1), U('f1', -.2), { road: nube, ...BORDO }]],
     zones: [
       { k: 'water', a: U('f1', -.3), b: U('orlo', .2), slope: true, amp: .95, flow: 6, wide: 1.2, fluid: 'acqua', c: 0x86e0f2, c2: 0x2a86d2, buoys: false },
-      { k: 'glide', a: U('orlo', .2), b: U('posa', -.3), w: 50, top: 28, rings: [[U('a1', -.1), 0, 9, 6.6], [U('a2', .2), -11, 18, 6.6], [U('a3', .4), 11, 7, 6.6], [U('a4', .6), -10, 19, 6.6], [U('a5', .8), 4, 9, 6.6]], ups: [[U('a2', .7), 8, 9, 1], [U('a4', .1), -8, 9, 1]] },
+      { k: 'glide', a: U('orlo', .2), b: U('posa', -.3), w: 50, top: 28, rings: [[27.6, 0, 9, 6.6], [29.05, -7, 15, 6.6], [30.45, 8, 10, 6.6], [31.85, -6, 15, 6.6]], ups: [[U('a2', .7), 8, 9, 1], [U('a4', .1), -8, 9, 1]] },
       { k: 'railnet', a: U('h1', -.3), b: U('h4', .62), w: 60 }
     ],
     nets: [{ a: U('h1', -.3), b: U('h4', .62), c: 0xffe49a, c2: 0xffa928, r: .36, lines: [
@@ -67,17 +69,17 @@
     ] }],
     kids: [
       /* 0 la terrazza dei giardini */
-      { kind: 'road', a: U('porta', .75), b: U('g3', .95), side: 1, sideOut: 1, hw: 5.6, via: sh([[14, 92.6, 166], [21, 90, 200]]), e: 40, o: 40, road: rosa, pads: [[.5, 0]] },
+      { kind: 'road', a: U('porta', .75), b: U('g3', .95), side: 1, sideOut: 1, hw: 7.5, via: sh([[14, 92.6, 166], [21, 90, 200]]), e: 40, o: 40, road: rosa, pads: [[.5, 0]] },
       /* 1 il giardino d'oro dentro la nuvola */
-      { kind: 'road', a: U('n2', .7), b: U('n6', .5), side: -1, sideOut: -1, hw: 6, via: sh([[346, 66.6, 150], [343, 64.6, 112], [333, 61.5, 76]]), e: 44, o: 44, secret: true, road: lapis, pads: [[.45, 0]] },
+      { kind: 'road', a: U('n2', .7), b: U('n6', .5), side: -1, sideOut: -1, hw: 7, via: sh([[346, 66.6, 150], [343, 64.6, 112], [333, 61.5, 76]]), e: 44, o: 44, secret: true, road: lapis, pads: [[.45, 0]] },
       /* 2 la scala di luce dentro il tempio */
-      { kind: 'road', a: U('spi', .7), b: U('spiF', -.9), side: -1, sideOut: -1, hw: 5.6, via: sh([[TX + 8, 38.5, TZ - 34], [TX - 14, 46, TZ - 20], [TX - 30, 52.5, TZ]]), e: 36, o: 36, road: rosa, pads: [[.5, 0]] },
+      { kind: 'road', a: U('spi', .7), b: U('spiF', -.9), side: -1, sideOut: -1, hw: 7, via: sh([[TX + 8, 38.5, TZ - 34], [TX - 14, 47, TZ - 20], [TX - 30, 55.6, TZ]]), e: 36, o: 36, road: rosa, pads: [[.5, 0]] },
       /* 3-4 balaustre d'oro */
       { kind: 'rail', a: U('n6', .5), b: U('n8', .1), side: 1, lift: 1.4 },
       { kind: 'rail', a: U('t4', -.3), b: U('t6', -.2), side: -1, lift: 1.6 }
     ],
     ramps: [{ u: U('g5', .05), hw: 5 }, { u: U('n6', .95), hw: 5 }, { u: U('r1', .9), hw: 5 }],
-    pads: [[U('g7', .5), 0], [U('t3', .1), 0], [U('spiF', .5), 0]], boxes: [U('g2', .6), U('g6', .5), U('n4', .5), U('f2', .5), U('t2', .5), U('t6'), U('r2', .4)],
+    pads: [[U('g5', .9), 0], [U('t3', .25), 0], [U('spiF', .5), 0]], boxes: [U('g2', .6), U('g6', .5), U('n4', .5), U('f2', .5), U('t2', .5), U('t6'), U('r2', .4)],
     start: { arch: false, stands: false },
     shots: [[U('r3', .1), -5, 6, 2, 12, 76], [U('f5', .2), 3, 5, 0, 3, 70], [U('posa', -.55), 0, 12, 0, 0, 72], [U('t4', .3), 0, 7, 0, 7, 74]],
     *build(C) {
@@ -180,7 +182,7 @@
         for (let s = a, j = 0; s <= b; s += 7.2, j++) { const e = (s - a) / (b - a), am = Math.sin(e * PI), W = 16.4 + 6 * am, H = 19 + 3 * am; for (let i = 0; i < 8; i++) { const t = (i + (j % 2) * .5 - .2) / 7 * PI; if (t > PI + .1) continue; const c = C.pos(s, -Math.cos(t) * W, Math.sin(t) * H - 1, k); if (!C.clear(c, 6.2, 9)) continue; B.push(C.q(c.x, c.y, c.z, 1.05 + .16 * Math.sin(i * 2 + j), i + j * 2)); } }
         const palla = nuvola([[0, 0, 0, 5]], 2, -.5, [0xe8b0b0, 0xf8d4c4, 0xfff2e2].map(col), .3); for (let s = a + 4, j = 0; s < b - 3; s += 6, j++) for (const x of [-1, 1]) { const c = C.pos(s, x * (11.5 + 2 * (j % 2)), -4.2, k); if (C.clear(new V3(c.x, c.y + 4, c.z), 4.4, 8)) B.push(C.q(c.x, c.y, c.z, .8, j)); } C.inst(palla, B, { name: 'nuvola cava', cell: 900 });
         const ar = new Geo(), A = (R, H, r, c) => ar.add(sweep(Array.from({ length: 15 }, (_, i) => [-Math.cos(i / 14 * PI) * R, -1 + Math.sin(i / 14 * PI) * H, 0]), r, 8), c); A(10, 13.5, 1.2, AVO); A(8.9, 12.3, .42, ORO); A(11.2, 14.7, .42, ORO); ar.add(C.plate(C.star(1.9, .9, 8), .6, .1), ORO, { t: [0, 13.2, .9], glow: .3 }).add(C.plate(C.star(1.9, .9, 8), .6, .1), ORO, { t: [0, 13.2, -1.4], glow: .3 }); C.inst(ar, [a - 7, b + 7].map(s => ({ m: C.frame(s, 0, 0, { path: k, up: 1 }) })), { name: 'arco segreto' });
-        const ga = a + 12, gb = b - 12, al = []; for (let s = ga, j = 0; s < gb; s += 9, j++) for (const x of [-1, 1]) al.push({ m: C.frame(s, x * (9 + (j % 2)), -.6, { path: k, up: 1, sc: .8 + (j % 3) * .12, ry: j }) }); C.inst(alO, lib0(al, 2), { name: 'alberi d\'oro' });
+        const ga = a + 12, gb = b - 12, al = []; for (let s = ga, j = 0; s < gb; s += 9, j++) for (const x of [-1, 1]) al.push({ m: C.frame(s, x * (10.8 + (j % 2)), -.6, { path: k, up: 1, sc: .8 + (j % 3) * .12, ry: j }) }); C.inst(alO, lib0(al, 2), { name: 'alberi d\'oro' });
         C.glow([.3, .5, .7].map(f => ({ p: C.pos(a + (b - a) * f, 0, 11, k), r: 6, c: 0xffd890 })), .16);
       });
       yield;
@@ -188,7 +190,7 @@
       /* ============ fiume celeste ============ */
       const portatrice = (() => { const g = new Geo().add(gC(3.4, 4, 3, 12), AVO2, { t: [0, 1.5, 0] }).add(gT(3.5, .35, 5, 20), ORO, { r: [PI / 2, 0, 0], t: [0, 3, 0] }); g.add(rete(24, 6, (u, v) => { const a = u * TAU, R = [2.7, 2.3, 1.9, 1.6, 1.3, 1.5, 1.2][Math.round(v * 6)], f = 1 + .12 * Math.sin(a * 7 + v * 2) * (1 - v); return [-Math.cos(a) * R * f, 3 + v * 10.5, Math.sin(a) * R * f * .85]; }), AVO).add(gS(1.15, 12, 9), 0xf2e6d6, { s: [.9, 1.1, 1], t: [0, 14.9, .1] }).add(gS(1.2, 10, 7), ORO, { s: [1, .8, 1], t: [0, 15.5, -.3] }); for (const s of [-1, 1]) { g.add(sweep([[s * 1.2, 13, 0], [s * 2.4, 11.6, 1.2], [s * 1.3, 11, 3]], k => .6 - .2 * k, 6), AVO); for (let i = 0; i < 6; i++) g.add(penna(7 - i * .6, .95), i % 2 ? 0xe6d3d6 : 0xcdbadc, { r: [0, 0, s * (.45 + i * .26)], t: [s * (.9 + i * .28), 12.6 + i * .3, -1.3 - i * .08] }); } g.add(lathe([[0, 0], [1, .2], [1.5, 1.4], [1, 2.6], [.7, 3], [1.1, 3.5]], 12), ORO, { r: [1.9, 0, 0], t: [0, 11.6, 2.6] }); return tinge2(g.build()); })();
       C.section('fiume', U('n10', -.4), U('a1', .4), 420, () => {
-        const q = [[.15, -.2, ORO], [.3, 1.1, ORO], [.9, 1.5, AVO], [2.6, 1.5, AVO], [2.9, 1.1, AVO2], [3.3, -5, LILLA]]; for (const s of [-1, 1]) fascia(U('f1', -.28), U('orlo', .17), s, q, { name: 'argine' });
+        const q = [[.15, -.2, ORO], [.3, 1.1, ORO], [.9, 1.5, AVO], [2.6, 1.5, AVO], [2.9, 1.1, AVO2], [3.3, -5, LILLA]]; for (const s of [-1, 1]) fascia(U('f1', -.28), U('orlo', .17), s, q.map(([a, b, c]) => [a + .4, b, c]), { name: 'argine' });
         C.inst(nBordo, lib0(puff(U('f1', -.2), U('orlo', .15), 10, 9, -.6, 1.5), 2.6), { name: 'bordo di nuvola', cell: 700, far: 300 });
         C.inst(nLunga, C.along(U('f1', -.2), U('orlo', .05), 24, { x: 'mid', h: -13, up: 1, ry: PI / 2, sc: 1.7 }), { name: 'letto di nuvola', cell: 700, far: 420 });
         const V = [[U('f2', -.5), 1], [U('f3', -.5), 1], [U('f4', -.1), 1], [U('f5', .2), -1], [U('f6', .2), 1]]; C.inst(portatrice, V.map(([u, s]) => fr(u, s * (hw(u) + 6.5), .6, { ry: -s * PI / 2, sc: 1.15 })), { name: 'portatrici d\'acqua', far: 500 });
