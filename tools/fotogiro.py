@@ -3,7 +3,7 @@ id=sys.argv[1]; land=len(sys.argv)>2 and sys.argv[2]=='l'; W,H=(844,390) if land
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     c=b.new_context(viewport={'width':W,'height':H},has_touch=True,is_mobile=True); c.route('**/fonts.g*/**',lambda r:r.abort()); c.add_init_script("localStorage.setItem('scia.seen','1')"); g=c.new_page(); E=[]; g.on('pageerror',lambda e:E.append(str(e)[:200])); g.on('console',lambda m:E.append(m.text[:200]) if m.type=='error' and 'net::' not in m.text else None)
-    g.goto('http://localhost:8790/'); g.wait_for_function("window.__g&&__g.riders&&document.getElementById('load').hidden",timeout=90000)
+    g.goto(f'http://localhost:{__import__("os").environ.get("PORTA","8790")}/'); g.wait_for_function("window.__g&&__g.riders&&document.getElementById('load').hidden",timeout=90000)
     g.evaluate("id=>{window.__auto=1;__g.sel.track=TRACKS.findIndex(t=>t.id===id);window.__r=__g.ren.render.bind(__g.ren);__g.ren.render=()=>{};__g.start()}",id); g.wait_for_function("__g.track&&__g.track.def.id==='%s'&&(__g.st==='count'||__g.st==='race')"%id,timeout=60000)
     g.evaluate("window.__fw=(cond,max=90)=>{let t=0;while(t<max&&!cond(__g.me)){__g.sim(1/60);t+=1/60}return t};0")
     out=[]

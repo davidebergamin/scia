@@ -96,6 +96,8 @@
       { k: 'atmo', a: U('spi', 1), b: U('orlo', .2), fog: 0xa6dcd8, near: 50, far: 460, hk: .5 },
       { k: 'atmo', a: U('t6', -.4), b: U('c8', .3), fog: 0xa4d6d0, near: 34, far: 380, tint: 0xfff2da, hemi: 0xace0e0, hk: 0 },
       { k: 'railnet', a: U('orlo', .25), b: U('lia3', .45), w: 64, fog: 0x98d8d0, near: 40, far: 420, hk: .8 },
+      /* seconda traversata: liane basse e intrecciate, si salta dall'una all'altra */
+      { k: 'railnet', a: U('sp4', .35), b: U('sp6', .45), w: 56, hk: .5 },
       { k: 'dim', a: U('velo'), b: U('velo2'), dim: 'spiriti' },
       { k: 'lowgrav', a: U('velo', .1), b: U('velo2', -.2), g: .55 },
       { k: 'glide', a: U('salto', .1), b: U('riva', -.32), w: 52, top: 30, fog: 0xb4e0d8, near: 70, far: 780, hk: .3, ups: [[U('a1', -.1), -9, 9, 1], [U('a4', .1), 12, 9, 1], [U('a5', .7), -2, 9, 1.1]],
@@ -111,6 +113,11 @@
       { fr: [[-.05, 0, .6], [.2, 1, 3], [.75, 3, 4], [1.01, 0, .8]], vite: [.24, .72, 2, 4.2] },
       { fr: [[-.05, 6, .6], [.38, 23, -8], [.62, 28, -11], [1.01, 5, .8]], gal: ['rocce', .28, .74, 9] },
       { secret: true, fr: [[.36, -33, 18], [.55, -40, 26], [.74, -30, 20], [1.01, -9, 2.4]], vite: [.3, .7, 1, 4] }
+      ] },
+      { a: U('sp4', .35), b: U('sp6', .45), c: 0x9aff6a, c2: 0x2f8a3a, r: .34, lines: [
+      { fr: [[-.05, -5.5, .6], [.35, -13, 7], [.68, -4, 10], [1.01, -5, .8]] },
+      { fr: [[-.05, 0, .6], [.3, 2, 4], [.7, -12, 3], [1.01, 0, .8]], vite: [.28, .66, 1, 3.6] },
+      { fr: [[-.05, 5.5, .6], [.35, 13, 2], [.68, 7, 5], [1.01, 5, .8]] }
       ] }],
     kids: [
       /* 0 il tronco caduto */
@@ -124,7 +131,7 @@
       /* 4 il ponte che le scimmie calano all'ultimo giro */
       { kind: 'road', a: U('vil3', -.25), b: U('velo', -.1), side: -1, sideOut: -1, hw: 5, via: sh([[378, 60, 296], [420, 57, 226]]), e: 40, o: 36, road: 'wood', pads: [[.5, 0]], open: l => l >= 2 }
     ],
-    ramps: [{ u: U('via', .72), hw: 5 }, { u: U('c3', .5), hw: 4.5 }],
+    ramps: [{ u: U('via', .72), hw: 5 }, { u: U('vil', .5), hw: 5 }, { u: U('sp1', .6), hw: 5 }, { u: U('t2', .3), hw: 4.5 }, { u: U('c3', .5), hw: 4.5 }],
     pads: [[U('via', .3), 0], [U('spiF', .35), 0], [U('t4', .1), 0], [U('c7', .5), 0]], boxes: [U('rad3', .3), U('vil2', .3), U('sp3', .5), U('sp7'), U('f2', .4), U('g4', .5), U('t1', .5), U('c4', .3)],
     start: { arch: true, stands: false },
     shots: [[U('rad6', -.2), -5, 5, 0, 10, 74], [U('vil2'), -8, 7, 8, -4, 70], [U('sp4'), 7, 5, -8, 4, 72], [U('a3', .55), 0, 9, 3, -4, 70]],
@@ -280,6 +287,11 @@
         C.scatter({ n: 6, a: U('orlo'), b: U('lia3'), r: [30, 80], geo: lib('cliff', { w: 20, h: 46, c: 0x8a7a5c, top: 0x5fae4a }), mat: 'rock', rad: 11, h: 40, gap: 30, y: (x, z, y) => y - 62, cell: 1700, name: 'guglie' });
       });
       yield;
+      /* il bosco dopo la gola: siepi alte e colossi attorno alla seconda traversata di liane */
+      if (C.def.q) {
+        siepe('bosco alto', U('velo', .2), U('sp4', .2), { h: -1.5, step: 17, near: 130 }); siepe('bosco alto 2', U('sp6', .6), U('velo2', .1), { h: -1.5, step: 17, near: 130 });
+        C.section('colossi del bosco', U('velo'), U('velo2'), 220, () => { for (const v of [0, 1]) put('gjColosso', { v, h: 92 }, C.scatter({ n: 8, a: U('velo', .3), b: U('velo2', -.3), r: [16, 52], rad: 8, h: 78, gap: 34, y: (x, z, y) => y - 40 }).map(q => ({ m: q.m })), { cell: 1700 }); });
+      }
       /* ---- 6. la foresta degli spiriti ---- */
       C.dimension('spiriti', { portal: 0x4affd8, pal: { top: 0x02020f, mid: 0x0a0a38, hor: 0x14406e, sun: 0x9affe8, fog: 0x0a1440, light: 0x7a9aff, hemi: 0x3a48c0, ground: 0x106a78, rim: 0x7affe0 }, look: { bloom: 1.05, sat: 1.25, th: .95, half: 0, rays: 0, weather: ['lucciole', 1.2] }, near: 24, far: 330, light: .55, hemiI: .8, fogY: -1e4 }, () => {
         const dy = (x, z, y) => y - 2.4, D = { a: U('velo', .05), b: U('velo2', -.05), y: dy, cell: 700 }, lum = (h, r, c, d) => lib('mushroom', { h, r, c, dot: d, stem: 0xa8c8ff, glow: .55 });
