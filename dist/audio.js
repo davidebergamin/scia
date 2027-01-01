@@ -58,6 +58,8 @@ const Snd = {
   },
   toggle() { this.on = !this.on; if (this.ctx) this.out.gain.setTargetAtTime(this.on ? .85 : 0, this.ctx.currentTime, .05); return this.on; },
   /* volumi 0..1 */
+  /* con la chat vocale accesa la musica scende: si sentono gli amici */
+  voce(on) { this.xv = on ? .42 : 1; this.volume(this.vm, this.vf); },
   volume(m, f) { this.vm = m; this.vf = f; if (this.ctx) { const t = this.ctx.currentTime; this.mus.gain.setTargetAtTime(m * (this.xv || 1) * (this.soft ? .6 : .8), t, .05); this.fx.gain.setTargetAtTime(f * .85, t, .05); } },
   engine(v, boost, grind) {
     if (!this.ctx) return; const t = this.ctx.currentTime, k = Math.min(1.7, v / 60), P = (p, x, c) => p.setTargetAtTime(x, t, c), q = `${Math.round(v * 2)}${boost}${grind}`; if (q === this._eq) return; this._eq = q;

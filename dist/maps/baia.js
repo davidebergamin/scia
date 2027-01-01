@@ -13,7 +13,8 @@
   P('t7', [748 + DX, -3, -170]); P('porta', [688 + DX, 3.4, -134]); P('porta2', [622.6 + DX, 4, -147.6]);
   P('spi', ...spir); at.spiF = pts.length - 1;
   P('balzo', [579.4 + DX, 44.8, -190]); P('volo1', [862, 50, -256]); P('volo2', [815, 40, -335]); P('arc1', [740, 27, -385]); P('arc2', [655, 24, -392]); P('arc3', [575, 38, -405]); P('arc4', [494, 63, -482]);
-  P('port1', [418, 84, -362 + DZ]); P('par1', [342, 86, -385 + DZ]); P('par2', [285, 91, -450 + DZ]); P('par3', [212, 97, -498 + DZ]); P('par4', [135, 98, -482 + DZ]); P('par5', [72, 93, -432 + DZ]); P('par6', [8, 88, -420 + DZ]); P('par7', [-36, 85, -372 + DZ]);
+  /* un volo solo, dal faro al molo: niente giardino di mezzo */
+  P('port1', [436, 72, -474]); ['par1', 'par2', 'par3', 'par4', 'par5', 'par6', 'par7'].forEach((n, i) => P(n, [436 - (i + 1) * 58.5, 76 + 10 * Math.sin((i + 1) / 8 * 3.14), -482 + 26 * Math.sin((i + 1) / 8 * 6.28)]));
   P('port2', [-32, 82, -302 + DZ]); P('vul', [-56, 70, -408]); P('vul2', [-46, 52, -334]); P('pl1', [-14, 37, -262]); P('pl2', [2, 22, -188]); P('att', [0, 6.6, -118]);
   const N = pts.length, U = (n, f = 0) => ((at[n] + f) % N + N) % N;
   /* apre i muri dove passa una strada figlia: toglie solo i triangoli (e le copie) che cadono nel volume in cui si guida */
@@ -64,9 +65,7 @@
     /* 3 oblo rotto del galeone */
     { kind: 'road', a: U('nave1', -.4), b: U('tuffo', .2), side: -1, sideOut: -1, hw: 4, via: [[622 + DX, 3, 43], [655 + DX, 2.4, 42]], e: 42, o: 44, road: 'wood', secret: true, cover: 'planks', coverH: 5, gift: true, pads: [[.36, 0], [.6, 0]] },
     /* 4 varco nel tunnel */
-    { kind: 'road', a: U('t1', .35), b: U('t4', .1), side: -1, sideOut: -1, hw: 4, via: [[824 + DX, -20.5, -18]], e: 46, o: 40, secret: true, cover: 'ivy', coverC: 0x5fd08a, coverC2: 0x146a5a, pads: [[.36, 0], [.62, 0]], atmo: { fog: 0x2a9ac8, near: 24, far: 220, light: 1.25, hemi: 0xb8f0ff, hemiI: 1.9, sky: 0, hk: 0, cau: .3 } },
-    /* 5 stelo d'arcobaleno nel giardino */
-    { kind: 'rail', a: U('par2', .1), b: U('par4', .3), side: 1, lift: 8, fuori: 12, vite: [.38, .64, 1, 4] }
+    { kind: 'road', a: U('t1', .35), b: U('t4', .1), side: -1, sideOut: -1, hw: 4, via: [[824 + DX, -20.5, -18]], e: 46, o: 40, secret: true, cover: 'ivy', coverC: 0x5fd08a, coverC2: 0x146a5a, pads: [[.36, 0], [.62, 0]], atmo: { fog: 0x2a9ac8, near: 24, far: 220, light: 1.25, hemi: 0xb8f0ff, hemiI: 1.9, sky: 0, hk: 0, cau: .3 } }
   ];
   MAP({
     id: 'baia', name: 'Baia Corallo', sub: 'La marea decide la strada', blurb: 'Un\'onda gigante, un galeone, un tunnel di corallo e due voli sopra le isole', level: 1, laps: 3,
@@ -74,20 +73,17 @@
     pal: { top: 0x1272d8, mid: 0x6fd0f8, hor: 0xffeccb, sun: 0xfff2c0, fog: 0xc2ecf4, road: '#e8c890', road2: '#d8b47a', line: '#ffffff', trim: 0xff5a4a, trim2: 0xfff6e6, body: 0x8a5e44, sea1: 0x62f4dc, sea2: 0x0a82c0, light: 0xfff0cc, hemi: 0xb8e6ff, ground: 0xcaa070, rim: 0xfff0c0 },
     sunDir: [.55, .52, .4], sea: 'water', seaY: 0, wave: 1, road: 'sand', sky: { cloud: 1.1 }, air: { n: 80, col: 0xffffff, size: .12, v: [1.5, .3, .6] },
     pts, fermo: [[3.2, 6.5], [65.3, 67]], width: [[0, 11], [U('scesa'), 11], [U('sp1'), 17], [U('sp2'), 20], [U('sp3'), 20], [U('riva'), 16], [U('m1'), 15], [U('m2'), 14], [U('m5'), 13], [U('nave0', -.3), 10], [U('nave0'), 7.4], [U('nave2', .1), 7.4], [U('tuffo'), 11], [U('t2'), 9.5], [U('t4'), 11], [U('t6'), 9], [U('t7'), 8], [U('porta'), 6.4], [U('spi'), 6.2], [U('spiF'), 6.2], [U('balzo'), 6.5], [U('volo1'), 10], [U('port1'), 11], [U('par1'), 11], [U('par3'), 13], [U('par4'), 9], [U('par6'), 13], [U('port2'), 11], [U('att'), 13], [N, 11]],
+    bucaMare: [U('tuffo', -.05), U('t1', .35), 3.2],
     surf: [[U('att', -.2), U('scesa', .35), 'wood'], [U('nave0'), U('nave2', .2), 'wood'], [U('tuffo', .2), U('t7'), { road: 'slab', trim: 0x46f0dc, trim2: 0xfff0d8 }], [U('t7'), U('balzo', .4), 'cobble'], [U('port1'), U('port2', .2), { road: 'moss', trim: 0xffd76a, trim2: 0xfff4ff, curb: { h: .5, n: 5, g: .5 } }]],
     pipe: [[ONDA[0], ONDA[1], { side: 1, h: OH }]],
     flow: [[U('spi'), U('spiF'), .84], [U('t1'), U('t4'), 1.1]],
     zones: [
       { k: 'water', a: U('riva', .35), b: U('nave0', -.12), amp: 1, buoys: false },
-      { k: 'under', a: U('tuffo', .25), b: U('t7', .3), open: true, fog: 0x1b90d2, near: 30, far: 330, light: 1.1, hemi: 0x9ae4ff, view: 200, m0: 5, m1: 12, hide: ['mare', 'cielo', 'dentro il faro'], cau: .28, tube: false, look: { ink: .45, cav: .5 } },
+      { k: 'under', a: U('tuffo', .25), b: U('t7', .3), open: true, fog: 0x1b90d2, near: 30, far: 330, light: 1.1, hemi: 0x9ae4ff, view: 200, m0: 5, m1: 12, hide: ['mare', 'cielo', 'dentro il faro'], sotto: 7.5, cau: .28, tube: false, look: { ink: .45, cav: .5 } },
       { k: 'atmo', a: U('porta', .55), b: U('spiF', -.1), light: .8, tint: 0xffe0b0, hemi: 0xd8ecff, ground: 0xc89a78, hemiI: 1.05, view: 90, m0: 20, m1: 45, hide: ['tunnel', 'cielo'], hk: 0 },
-      { k: 'glide', a: U('balzo', .12), b: U('port1', -.18), w: 52, top: 30, look: { bloom: .45, th: 1.4, flare: 0 }, ups: [[U('arc2', .4), -12, 8, 1], [U('arc3', .2), 11, 8, 1], [U('arc4', .05), -6, 9, 1.15]],
-        /* salita, picchiata fra le guglie, varco basso o alto, arco, trombe marine, corsa al portale */
-        rings: AN([[U('balzo', .6), 0, 13], [U('volo1', .35), 13, 22], [U('volo2', -.05), -11, 9], [U('volo2', .6), -14, 4.5], [U('volo2', .6), 14, 21],
-          [U('arc1', .35), 9, 5], [U('arc2', -.04), -2, 13], [U('arc2', .6), 13, 5], [U('arc2', .55), -12, 24], [U('arc3', .3), 11, 23], [U('arc3', .85), -13, 9], [U('arc4', .3), -6, 26], [U('arc4', .72), 6, 11]]) },
-      { k: 'dim', a: U('port1'), b: U('port2', -.1), dim: 'giardino', look: { bloom: .35, th: 1.5, flare: 0 } },
-      { k: 'glide', a: U('port2', .1), b: U('att', -.45), w: 50, top: 30, ups: [[U('vul', .02), 0, 11, 1.15]],
-        rings: AN([[U('port2', .55), 8, 8], [U('vul', .2), 0, 25], [U('vul', .85), -14, 11], [U('vul2', .45), 13, 5], [U('vul2', .5), -12, 22], [U('pl1', .2), -8, 15], [U('pl1', .9), 8, 6], [U('pl2', .3), 0, 9]]) }
+      { k: 'glide', a: U('balzo', .12), b: U('att', -.45), w: 52, top: 30, look: { bloom: .45, th: 1.4, flare: 0 }, ups: [[U('arc2', .4), -12, 8, 1], [U('arc3', .2), 11, 8, 1], [U('arc4', .05), -6, 9, 1.15], [U('par4'), 6, 9, 1], [U('vul', .02), 0, 11, 1.15]],
+        rings: [...AN([[U('balzo', .6), 0, 13], [U('volo1', .35), 13, 22], [U('volo2', -.05), -11, 9], [U('volo2', .6), -14, 4.5], [U('volo2', .6), 14, 21],
+          [U('arc1', .35), 9, 5], [U('arc2', -.04), -2, 13], [U('arc2', .6), 13, 5], [U('arc2', .55), -12, 24], [U('arc3', .3), 11, 23], [U('arc3', .85), -13, 9], [U('arc4', .3), -6, 26], [U('arc4', .72), 6, 11]]), ...AN([[U('par2'), 9, 14], [U('par5'), -10, 20], [U('port2', .55), 8, 8], [U('vul', .2), 0, 25], [U('vul', .85), -14, 11], [U('vul2', .45), 13, 5], [U('vul2', .5), -12, 22], [U('pl1', .2), -8, 15], [U('pl1', .9), 8, 6], [U('pl2', .3), 0, 9]])] }
     ],
     kids: KIDS, pads: [[U('molo2', -.5), 0]], boxes: [U('scesa', .3), U('m1b', .8), U('nave2', .6), U('t3', .3), U('par1', .6), U('par4', .5)],
     shots: [[U('o2', -.35), -4, 4.4, 9, 7, 72], [U('t2', .35), 3, 3.4, -6, 12, 72], [U('spi', .2), -2, 4, 9, 17, 76], [U('arc1', .1), 0, 9, 2, -3, 70]],
@@ -298,9 +294,13 @@ let ar; const ar_ = new C.Geo(), AP = Array.from({ length: 15 }, (_, i) => { con
       yield;
       /* ---- 5. tunnel sotto il mare ---- */
       const Ta = U('tuffo', .3), Tb = U('t7', .3);
-      C.section('tunnel', Ta, Tb, 95, () => {
+      C.section('tunnel', Ta, Tb, 240, () => {
         const rb = env('tunnelRib', { lod: 1 }).geo; C.inst(rb, C.along(Ta, Tb, 27, { x: 'mid', sc: 1 }).map(q => { const k = (C.main.hwAt(q.s) + 3) / 13; q.m.scale(new V3(k, 1.06, 1)); return q; }), { name: 'costole', pass: true, far: 200, cell: 190 });
         /* il vetro si intuisce soltanto: le costole e un corrimano di ottone, niente superficie davanti ai pesci */
+        /* la galleria comincia in superficie: due argini di pietra tengono fuori il mare, un arco segna l'imbocco e la rampa scende all'asciutto */
+        { const g = new C.Geo(), a = S(U('tuffo', -.05)), b = S(U('t1', .35)); for (let q = a; q < b; q += 4) for (const f of [-1, 1]) { const w = C.main.hwAt(q) + 2.5, P = C.pos(q, f * w, 0), Q = C.pos(q + 4, f * (C.main.hwAt(q + 4) + 2.5), 0), y0 = Math.min(P.y, Q.y) - 2, libero = !C.main.kids.some(k => { for (let i = 0; i < k.N; i += 2) if (Math.hypot(k.P[i].x - P.x, k.P[i].z - P.z) < k.hw + 4.5) return true; return false; }), y1 = Math.max(1.9, Math.min(P.y + 7, 3.4)), ry = Math.atan2(Q.x - P.x, Q.z - P.z), l = Math.hypot(Q.x - P.x, Q.z - P.z) + .5; if (libero) g.add(C.gB(1.3, y1 - y0, l), 0xe8cfa8, { t: [(P.x + Q.x) / 2, (y0 + y1) / 2, (P.z + Q.z) / 2], r: [0, ry, 0] }).add(C.gB(1.9, .5, l), 0xff6a5a, { t: [(P.x + Q.x) / 2, y1 + .22, (P.z + Q.z) / 2], r: [0, ry, 0] }); }
+          C.one(g, { name: 'argini', pass: true });
+          for (const [u, c] of [[U('tuffo', .02), 0xff6a5a], [U('tuffo', .5), 0xfff1d8]]) { const r = C.main.hwAt(S(u)) + 2.6, A = []; for (let i = 0; i <= 14; i++) { const t = Math.PI * i / 14; A.push([Math.cos(t) * r, Math.sin(t) * 9.5 - .4, 0]); } const q = new C.Geo().add(C.sweep(A, 1.25, 7), c).add(C.sweep(A.map(p => [p[0] * .93, p[1] * .93, 0]), .3, 5), 0xffe08a, { glow: 1.2 }); C.inst(q, [{ m: C.frame(S(u), 0, 0, { up: 1 }) }], { name: 'imbocco', pass: true }); } }
         const wire = (fx, h, r, c, g) => { const P = []; const a = S(Ta), b = S(Tb); for (let q = a; q <= b; q += 9) P.push(C.pos(q, fx * (C.main.hwAt(q) + 2.4), h).toArray()); return [C.sweep(P, r, 5), c, { glow: g }]; };
         const wr = new C.Geo(); for (const f of [-1, 1]) wr.add(...wire(f, 2.6, .13, 0xffd87a, .55)); C.one(wr, { name: 'filetti', pass: true });
         const bot = (x, z) => { const y = C.H(x, z); return y == null ? -34 : y; };

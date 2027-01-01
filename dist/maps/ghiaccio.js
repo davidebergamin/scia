@@ -61,7 +61,7 @@
     W: [{ on: false, s: 0 }, { on: false, s: 0 }], f: new Map(), T: 0, tk: 0, gift: new Map(),
     reset() { this.f.clear(); this.w.clear(); this.gift.clear(); this.T = 0; for (const w of this.W) w.on = false; },
     avanza(time, A) {
-      const dt = Math.min(.1, time - this.T); if (dt === 0) return; this.T = time; if (dt < 0) { for (const w of this.W) w.on = false; return; }
+      return; const dt = Math.min(.1, time - this.T); if (dt === 0) return; this.T = time; if (dt < 0) { for (const w of this.W) w.on = false; return; }
       const R = A.riders; for (const r of R) { if (r.path !== this.m || r.fin || r.s < this.a || r.s > this.a + 30) continue; let ok = true, k = null; for (const w of this.W) { if (w.on && w.s <= r.s && w.s > r.s - 260) ok = false; if (!w.on) k = w; } if (ok) { k = k || (this.W[0].s > this.W[1].s ? this.W[0] : this.W[1]); k.on = true; k.s = this.a - 58; k.t0 = time; k.go = 0; } }
       for (const w of this.W) { if (!w.on) continue; if (!w.go) { let coda = false; for (const r of R) if (r.path === this.m && r.s > w.s - 150 && r.s < w.s + 14) coda = true; if (time - w.t0 > .7 && !coda || time - w.t0 > 2.8) w.go = time; else continue; }
         let g = 1e9; for (const r of R) if (r.path === this.m && r.s > w.s && r.s < this.b + 30 && r.s - w.s < g) g = r.s - w.s; w.s += (63 + (time > 70 ? 3 : 0) + (g < 1e8 ? Math.max(0, Math.min(24, (g - 8) * .4)) : 4)) * dt * 1.39; /* la valanga insegue alla velocità di gara, non a quella del mondo */ if (w.s > this.b + 190) w.on = false; }
@@ -72,7 +72,7 @@
       if (this.m !== p) { this.m = p; this.a = p.sOf(U('to12', .1)); this.b = p.sOf(U('lip')); this.v0 = p.sOf(U('lan2')); this.v1 = p.sOf(U('ri7')); this.pup = p.kids[3]; } this.avanza(time, A); if (r.s > this.b + 200) mare(r, dt, A, p);
       if (r.glide && r.s > this.v0 && r.s < this.v1) { A.push(r, 0, 9 * dt); return; }
       if (r.s < this.a - 20 || r.s > this.b + 40) return; let q = this.f.get(r); if (!q) this.f.set(r, q = { g: 1, hit: 0, say: -99 }); q.hit = Math.max(0, q.hit - dt);
-      let w = null; for (const k of this.W) if (k.on && (!w || Math.abs(k.s - r.s) < Math.abs(w.s - r.s))) w = k; if (me && r.s > this.a && time - q.say > 20) { q.say = time; A.say(r, 'Valanga dietro di te', 'bad'); A.snd(r, 'warn'); } if (!w) { q.g = 1; return; }
+      let w = null; for (const k of this.W) if (k.on && (!w || Math.abs(k.s - r.s) < Math.abs(w.s - r.s))) w = k; if (!w) { q.g = 1; return; }
       const gap = r.s - w.s; if (w.go && gap > 0 && gap < 48 && !r.stun) A.push(r, 0, (1 - gap / 60) * 15 * dt);
       if (w.go && gap <= 0 && q.g > 0 && !q.hit && r.s < this.b) { q.hit = 4; if (A.hurt(r, 'attore')) { A.push(r, 0, 18); A.launch(r, 10); if (me) { A.say(r, 'Travolto', 'bad'); A.snd(r, 'explode'); } } } q.g = gap;
       if (me && gap > -20 && gap < 400) { const k = Math.max(.3, 1 - Math.max(0, gap) / 260); this.tk -= dt; if (this.tk <= 0) { this.tk = .42 + (1 - k) * .5; A.snd(r, 'geyser'); if (typeof FX !== 'undefined' && FX.shake) FX.shake(.1 + k * k * .3); }
@@ -82,7 +82,7 @@
   const cengia = (g, e, p, r) => { gatto(g, e, p, r); g.fillStyle = 'rgba(255,214,150,.62)'; g.fillRect(150, 0, 212, 1024); for (const x of [140, 356]) { g.fillStyle = '#ffb347'; g.fillRect(x, 0, 16, 1024); e.fillStyle = '#a05a08'; e.fillRect(x, 0, 16, 1024); } };
   Object.assign(ROADS, { gh_cengia: cengia, gh_neve: gatto, gh_vivo: vivo, gh_salto: salto });
   MAP({
-    id: 'ghiaccio', name: 'Picco Valanga', sub: 'Corri: la montagna viene giù', blurb: 'Una discesa enorme, una valanga alle spalle e un lago che si spacca', level: 4, laps: 2,
+    id: 'ghiaccio', name: 'Picco Aurora', sub: 'La discesa più lunga di tutte', blurb: 'Tornanti nel bosco, il grande salto, la gola di ghiaccio e il volo sotto l\'aurora', level: 4, laps: 2,
     music: { bpm: 116, root: 45, prog: [0, 5, 3, 7], minor: false, style: 'ghiaccio' },
     pal: { top: 0x0f1a52, mid: 0x3c5cc0, hor: 0xffb48c, sun: 0xffc890, fog: 0x9db4ea, road: '#a9c4ee', road2: '#93b2e6', line: '#ffffff', alt: '#ff7a3c', alt2: '#ffb347', trim: 0xff5a36, trim2: 0xfff4e6, body: 0x5a78b8, sea1: 0x7fe8ff, sea2: 0x0f4f9c, light: 0xffdcc0, hemi: 0x9cc0ff, ground: 0x6f86d0, rim: 0xffd0b8 },
     sunDir: [.62, .3, -.5], sea: 'water', seaY: -24, wave: 1.15, road: 'gh_neve', curb: { h: .5, n: 6, g: .12, wave: 1 }, mech: MX, look: { weather: ['neve', .42], cav: .85, rays: 1.1 }, sky: { cloud: .22, stars: 1, ridge: 1, ridgeC: 0x5a78c8, aur: 1 }, air: { n: 40, col: 0xffffff, size: .1, v: [2.5, -2.2, 1.2] },

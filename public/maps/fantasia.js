@@ -69,7 +69,7 @@
     ramps: [{ u: U('m1', .5), x: -5, hw: 5 }, { u: U('mo3', .42), hw: 8 }, { u: U('mu4', .85), x: 4, hw: 5 }],
     pads: [[U('via2', .5), 0], [U('m10', -.2), 6], [U('b8', .9), 0], [U('ac2', .9), 0], [U('mu6', .8), 0]], boxes: [U('m2', .4), U('m7', .4), U('porta', .7), U('b2', .4), U('b6'), U('spi', 8.5), U('ac0', .4), U('mu3')],
     start: { arch: true, stands: false },
-    shots: [[U('via', .1), -6, 7, 6, 12, 74], [U('m4', .5), -8, 9, 10, -2, 72], [U('b3', .5), 8, 6, -12, 4, 72], [U('v2', .2), 0, 9, 4, -6, 72]],
+    shots: [[U('via', .45), -5, 6, 4, 10, 72], [U('m4', .5), -8, 9, 10, -2, 72], [U('b3', .5), 8, 6, -12, 4, 72], [U('v2', .2), 0, 9, 4, -6, 72]],
     *build(C) {
       const { S, rnd, fbm, ridge, V3, Geo, smooth, lerp, clamp, main } = C, PI = Math.PI, TAU = PI * 2, T3 = C.THREE, K = ENV.kit, sin = Math.sin, cos = Math.cos;
       const { gB, gC, gK, gS, gT, gI, lathe, sweep, plate } = C;

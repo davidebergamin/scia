@@ -17,7 +17,11 @@ var TRACKS = {
   castello: { lap: 41, laps: 3 },
   neon: { lap: 42.7, laps: 3 },
   ghiaccio: { lap: 54.6, laps: 2 },
-  cosmo: { lap: 47.5, laps: 3 }
+  cosmo: { lap: 47.5, laps: 3 },
+  egitto: { lap: 50, laps: 3 },
+  fantasia: { lap: 50, laps: 3 },
+  inferno: { lap: 50, laps: 3 },
+  paradiso: { lap: 50, laps: 3 }
 };
 var WEEK_TRACKS = Object.keys(TRACKS);
 var MODS = [
@@ -791,6 +795,7 @@ __name(api, "api");
 var NAME = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
 var MAX_MSG = 6e3;
 var SILENT = 15e3;
+var MAX_VOCE = 14e3;
 var Room = class extends DurableObject {
   static {
     __name(this, "Room");
@@ -838,7 +843,8 @@ var Room = class extends DurableObject {
   webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment();
     if (!a?.id || typeof msg !== "string") return;
-    if (msg.length > MAX_MSG) return ws.close(1009, "troppo grande");
+    const voce = msg.startsWith('{"$":"r"');
+    if (msg.length > (voce ? MAX_VOCE : MAX_MSG)) return ws.close(1009, "troppo grande");
     const now = Date.now(), r = this.rate.get(a.id) || { n: 0, t: now };
     if (now - r.t > 1e3) {
       r.n = 0;
@@ -853,6 +859,16 @@ var Room = class extends DurableObject {
       return;
     }
     if (!p || typeof p !== "object" || Array.isArray(p)) return;
+    if (voce) {
+      if (typeof p.to !== "string" || !p.d || typeof p.d !== "object") return;
+      for (const w of this.ctx.getWebSockets()) if (w.deserializeAttachment()?.id === p.to) {
+        try {
+          w.send(JSON.stringify({ t: "r", id: a.id, d: p.d }));
+        } catch {
+        }
+      }
+      return;
+    }
     this.state.set(a.id, p);
     r.last = now;
     if (p.g) this.begin(a.id, p.g, now);

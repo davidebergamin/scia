@@ -143,7 +143,7 @@ svg,img{display:block}
     <div class="hub">
       <div class="tks"><button class="tk" id="pickT" type="button"><i id="tkA"></i><span><b id="tkN"></b><small id="tkS"></small></span></button><button class="tk" id="pickR" type="button"><i id="tkF"></i><span><b>Garage</b><small id="tkG"></small></span></button></div>
       <button class="cta" id="go" type="button">Gioca</button>
-      <div class="tri"><button class="sec" id="online" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.500"/><path d="M2 20c0-4 2-6 6-6s6 2 6 6M15 5a3.500 3.500 0 0 1 0 6.500M17 14.500c3 .5 5 2 5 5.500"/></svg>Online</button><button class="sec" id="cupB" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3c0 4 1 6 4 6M17 5h4c0 4-1 6-4 6M12 15v4M8 21h8"/></svg>Coppe</button><button class="sec" id="timeB" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.500"/><path d="M12 14V9.500M9.500 2.500h5M18.500 6.500l1.500 1.500"/></svg>A tempo</button></div>
+      <div class="tri"><button class="sec" id="online" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.500"/><path d="M2 20c0-4 2-6 6-6s6 2 6 6M15 5a3.500 3.500 0 0 1 0 6.500M17 14.500c3 .5 5 2 5 5.500"/></svg>Online</button><button class="sec" id="cupB" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5c4-2.5 8 2.500 13 0v9c-5 2.500-9-2.500-13 0"/></svg>Sfida</button><button class="sec" id="timeB" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.500"/><path d="M12 14V9.500M9.500 2.500h5M18.500 6.500l1.500 1.500"/></svg>Fantasma</button></div>
     </div>
   </div>
   <div class="v v-tracks sc">
@@ -162,9 +162,9 @@ svg,img{display:block}
     <div id="pB"></div>
   </div>
   <div class="v v-cup sc">
-    <div class="hd"><button class="ic bk" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Coppe e sfida</h2></div>
+    <div class="hd"><button class="ic bk" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Sfida</h2></div>
     <button id="wk" type="button"><span class="th" id="wkI"></span><small>Sfida della settimana</small><b id="wkT"></b><em id="wkS"></em></button>
-    <p>Coppe: quattro gare di fila, punti a ogni arrivo.</p><div id="cups"></div>
+    <p>Una pista e una regola nuove ogni settimana, uguali per tutti. Conta il tempo migliore.</p>
   </div>
 </main>
 
@@ -206,7 +206,7 @@ svg,img{display:block}
       </div>
     </div>
     <div class="vw" id="lbIn" hidden>
-      <div class="top"><h2 id="lbCode"></h2><claude-share hidden><button type="button" class="sec">Invita</button></claude-share><button class="sec" id="lbLeave" type="button" aria-label="Esci dalla stanza">Esci</button></div>
+      <div class="top"><h2 id="lbCode"></h2><button class="ic vc" id="lbVoce" type="button" hidden></button><claude-share hidden><button type="button" class="sec">Invita</button></claude-share><button class="sec" id="lbLeave" type="button" aria-label="Esci dalla stanza">Esci</button></div>
       <div id="lbEm" role="group" aria-label="Saluta la stanza"></div>
       <div id="lbTracks" role="group" aria-label="Pista"></div>
       <div id="lbOpt" role="group" aria-label="Regole della gara"></div>
@@ -247,6 +247,7 @@ svg,img{display:block}
 .rn{font-size:16px!important}#hKmh{position:absolute;left:0;right:0;top:30%;font-size:calc(29*var(--u));line-height:1;font-style:italic;font-weight:800;font-variant-numeric:tabular-nums;transition:color .2s}#spd.hot #hKmh{color:var(--sun)}#spd>small{position:absolute;left:0;right:0;top:62%;font-size:calc(11*var(--u));line-height:1;font-weight:600;opacity:.8}#zIc{position:absolute;left:50%;bottom:0;translate:-50% 12%;width:calc(24*var(--u));height:calc(24*var(--u));padding:4px;border-radius:50%;background:var(--ink);fill:var(--air)}#zIc:empty{display:none}
 #chips{position:absolute;left:0;top:calc(100% + 10px);display:flex;gap:4px}.cp{position:relative;width:26px;height:26px;border-radius:50%;background:#0c1c24b8;box-shadow:inset 0 0 0 2px var(--cc);animation:cpi .28s var(--pop)}.cp svg{width:26px;height:26px;padding:5px;fill:var(--cc)}.cp em{position:absolute;right:-7px;top:-5px;min-width:15px;height:15px;border-radius:8px;background:var(--cc);color:var(--ink);font:800 11px/15px Kanit,Arial,sans-serif;text-align:center;padding:0 3px}.cp.out{opacity:0;scale:.6;transition:opacity .2s,scale .2s}@keyframes cpi{from{scale:.2;rotate:-60deg}}
 /* secondo tasto a sinistra: guarda dietro, sopra il tachimetro */#bBack::before{content:"";position:absolute;inset:-7px;border-radius:50%}
+.vc{position:relative}.vc svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.vc .no{opacity:0}.vc.mu .no{opacity:1}.vc.mu{color:#ff8a7a}.vc.on::before{background:#2ff0c8!important}.vc.on{color:#0c1c24}.vc.att{opacity:.5}.vc.parla{box-shadow:0 0 0 3px #ffd21f}.vc em{position:absolute;right:-4px;top:-5px;font:800 11px/1 Kanit,Arial,sans-serif;background:#ffd21f;color:#0c1c24;border-radius:9px;padding:3px 5px}.vc em:empty{display:none}
 #bBack{width:max(38px,calc(44*var(--u)));height:max(38px,calc(44*var(--u)));inset-inline-end:calc(44*var(--u) + var(--se));bottom:calc(248*var(--u) + var(--sb));opacity:.8}#bBack svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#bBack.dn{background:#fff;color:var(--ink)}
 /* pulsanti: il contenitore si specchia per i mancini */
 #btns{position:absolute;inset:0;pointer-events:none;direction:ltr;--se:var(--sr);--u:calc(var(--u0)*var(--bz,1)*.89)}
@@ -266,7 +267,7 @@ svg,img{display:block}
 <section id="race" class="scr" aria-label="Gara">
   <div id="pad"></div><div id="stick"><div id="knob"></div></div>
   <div class="tl"><div id="posB" class="k"><span id="hPos">6</span><sup>º</sup></div><div class="lp k"><span id="laps"></span><span id="hLap">1/3</span></div><div class="k" id="hTime">0:00,00</div><div id="combo"><span id="cbN">×1</span><span id="cbS">0</span><em id="cbT"></em><div><i id="cbB"></i></div></div></div>
-  <div class="tr"><canvas id="map" width="200" height="200" aria-label="Mappa"></canvas><button id="bPause" class="ic" type="button" aria-label="Pausa"></button></div>
+  <div class="tr"><canvas id="map" width="200" height="200" aria-label="Mappa"></canvas><button id="bPause" class="ic" type="button" aria-label="Pausa"></button><button id="bVoce" class="ic vc" type="button" hidden></button></div>
   <div id="feed" aria-live="polite"></div>
   <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="mid"><div id="msg" class="k" role="status"></div></div>
@@ -381,33 +382,39 @@ svg,img{display:block}
 <script src="tap.js?v=d6c51119b7"></script>
 <script src="three.min.js?v=170c6789f4"></script>
 <script>if(!window.THREE)document.getElementById('loadT').textContent='Il motore 3D non si è caricato. Controlla la connessione e ricarica.';addEventListener('error',function(e){var l=document.getElementById('load');if(l&&!l.hidden&&window.THREE)document.getElementById('loadT').textContent='Questo dispositivo non riesce ad avviare il 3D ('+e.message+').'});</script>
-<script src="core.js?v=cd4c74248b"></script>
+<script src="snello.js?v=fb1e76c170"></script>
+<script src="core.js?v=f83e36b421"></script>
 <script src="assets_env.js?v=1c89eea16c"></script>
 <script src="assets_life.js?v=eb10fb2319"></script>
-<!--MAPPE--><script src="maps/baia.js?v=7ce978f298"></script>
-<script src="maps/giungla.js?v=1145810ba7"></script>
+<!--MAPPE--><script src="maps/baia.js?v=74cc739a11"></script>
+<script src="maps/giungla.js?v=41938526f7"></script>
 <script src="maps/lunapark.js?v=4cdb66bb1b"></script>
 <script src="maps/miniera.js?v=615f6fe128"></script>
 <script src="maps/castello.js?v=edf43f9e87"></script>
 <script src="maps/neon.js?v=9d8ee4af5c"></script>
-<script src="maps/ghiaccio.js?v=7c27711fa8"></script>
-<script src="maps/cosmo.js?v=7124fa4f08"></script>
+<script src="maps/ghiaccio.js?v=66627458eb"></script>
+<script src="maps/cosmo.js?v=b0c273de3a"></script>
+<script src="maps/egitto.js?v=149c1bcd2d"></script>
+<script src="maps/fantasia.js?v=5b70382e64"></script>
+<script src="maps/inferno.js?v=56b1650734"></script>
+<script src="maps/paradiso.js?v=40ce30ea34"></script>
 <script src="boards.js?v=4841dafedc"></script>
 <script src="avatar.js?v=b7fa964aed"></script>
 <script src="rider.js?v=3522b0f32a"></script>
 <script src="fx.js?v=8aa655492b"></script>
-<script src="play.js?v=7e99f7e7e1"></script>
-<script src="audio.js?v=234a2de226"></script>
-<script src="musica.js?v=f2888085ad"></script>
-<script src="ui.js?v=1d0ad89b41"></script>
+<script src="play.js?v=4ddcd25467"></script>
+<script src="audio.js?v=3831a8bb2d"></script>
+<script src="musica.js?v=ce505aeae6"></script>
+<script src="ui.js?v=47df8bbad1"></script>
 <script src="intro.js?v=3fffebac29"></script>
 <script src="stage.js?v=8597b5f18f"></script>
 <script src="garage.js?v=78b3c5bd77"></script>
 <script src="profile.js?v=ccf421a856"></script>
-<script src="game.js?v=c49835c9c7"></script>
-<script src="room.js?v=cbca80dd91"></script>
+<script src="game.js?v=b86ab8b83b"></script>
+<script src="room.js?v=cf1925a5ea"></script>
 <script src="account.js?v=734860c7e9"></script>
 <script src="net.js?v=84d7fc48d0"></script>
 <script src="lobby.js?v=1304d5849e"></script>
+<script src="voce.js?v=14065c6248"></script>
 </body>
 </html>
