@@ -108,6 +108,24 @@ class Path {
 }
 
 const _wf = newFrame();
+/* Voli e acqua quasi dritti: il tratto viene ridisegnato in pianta con la curvatura più dolce possibile che parte e arriva negli stessi punti e nelle stesse direzioni.
+   In volo resta un solo arco largo (gli anelli si vedono sempre tutti davanti), in acqua poche curve ampie e leggibili. Quote, zone e numeri u non cambiano. modi = quante onde di curvatura restano. */
+function raddrizza(raw, inz, z, modi, tieni) {
+  const M = raw.length; let i0 = -1; for (let i = 0; i < M; i++) if (inz(z, raw[i].w) && !inz(z, raw[(i + M - 1) % M].w)) i0 = i; if (i0 < 0) return null;
+  const P = []; for (let i = i0; P.length < M && inz(z, raw[i % M].w); i++) P.push(raw[i % M].p); const n = P.length; if (n < 40) return null;
+  const cum = [0]; for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z)); const L = cum[n - 1], th = [], dir = (a, b) => Math.atan2(b.z - a.z, b.x - a.x);
+  for (let i = 0; i < n; i++) { let a = dir(P[Math.max(0, i - 1)], P[Math.min(n - 1, i + 1)]); if (i) { while (a - th[i - 1] > Math.PI) a -= Math.PI * 2; while (a - th[i - 1] < -Math.PI) a += Math.PI * 2; } th.push(a); }
+  const D = th[n - 1] - th[0], dx = P[n - 1].x - P[0].x, dz = P[n - 1].z - P[0].z, S = 400, m = modi + 1, c = new Float64Array(m + 1); c[0] = D; c[m] = 1; // incognite: ampiezze della curvatura e scala di lunghezza
+  for (let j = 1; j < m; j++) { let q = 0; for (let i = 1; i < n; i++) q += (th[i] - th[i - 1]) * Math.cos(j * Math.PI * (cum[i] + cum[i - 1]) / 2 / L); c[j] = 2 * q * tieni; }
+  const gira = (c, out) => { let h = th[0], x = 0, y = 0; const l = L * c[m] / S; if (out) out.push([0, 0]); for (let i = 0; i < S; i++) { const t = (i + .5) / S; let k = 0; for (let j = 0; j < m; j++) k += c[j] * Math.cos(j * Math.PI * t); h += k / S / 2; x += Math.cos(h) * l; y += Math.sin(h) * l; h += k / S / 2; if (out) out.push([x, y]); } return [(h - th[0] - D) * L * .5, x - dx, y - dz]; };
+  let e = gira(c), er = 1e9; for (let it = 0; it < 60; it++) { er = Math.hypot(...e); if (er < .01) break; const J = [[], [], []]; for (let j = 0; j <= m; j++) { const q = c.slice(); q[j] += 1e-4; const f = gira(q); for (let a = 0; a < 3; a++) J[a][j] = (f[a] - e[a]) / 1e-4; }
+    const w = j => j === m ? .012 : 1 / (1 + j * j * .5), A = [0, 1, 2].map(a => [0, 1, 2].map(b => { let q = a === b ? 1e-3 : 0; for (let j = 0; j <= m; j++) q += J[a][j] * J[b][j] * w(j); return q; }).concat(-e[a]));
+    for (let p = 0; p < 3; p++) { let b = p; for (let r = p + 1; r < 3; r++) if (Math.abs(A[r][p]) > Math.abs(A[b][p])) b = r; [A[p], A[b]] = [A[b], A[p]]; for (let r = 0; r < 3; r++) if (r !== p) { const f = A[r][p] / A[p][p]; for (let q = p; q < 4; q++) A[r][q] -= f * A[p][q]; } }
+    const y = [0, 1, 2].map(a => A[a][3] / A[a][a]), d = new Float64Array(m + 1); for (let j = 0; j <= m; j++) for (let a = 0; a < 3; a++) d[j] += w(j) * J[a][j] * y[a]; let k = 1, ok = false; while (k > .02) { const q = c.map((v, j) => v + d[j] * k), f = gira(q); if (Math.hypot(...f) < er) { c.set(q); e = f; ok = true; break; } k /= 2; } if (!ok) break; }
+  if (er > .5 || c[m] < .68 || c[m] > 1.4) return { er, ok: false };
+  const O = []; gira(c, O); let sp = 0; const x0 = P[0].x, z0 = P[0].z; for (let i = 0; i < n; i++) { const q = cum[i] / L * S, a = Math.min(S - 1, q | 0), f = q - a, x = x0 + lerp(O[a][0], O[a + 1][0], f), y = z0 + lerp(O[a][1], O[a + 1][1], f); sp = Math.max(sp, Math.hypot(x - P[i].x, y - P[i].z)); P[i].x = x; P[i].z = y; }
+  return { ok: true, er, sp, lung: c[m], c };
+}
 function buildMain(def) {
   const N = def.pts.length, Q = 60, Y = new V3(0, 1, 0), sc = def.scale || 1;
   const c = new THREE.CatmullRomCurve3(def.pts.map(p => new V3(p[0] * sc, p[1] * (sc + 1) / 2, p[2] * sc)), true, 'centripetal');
@@ -117,6 +135,7 @@ function buildMain(def) {
     const o = new Float32Array(M); for (let i = 0; i < M; i++) if (inz(z, raw[i].w)) o[i] = 1; const e = o.slice();
     for (const dir of [1, -1]) for (let i = 0; i < M; i++) { const j = (i + dir + M) % M; if (!(e[i] && !e[j])) continue; let d = 0, q = j; while (d < D && !e[q]) { const nx = (q + dir + M) % M; d += raw[q].p.distanceTo(raw[(q - dir + M) % M].p); o[q] = Math.max(o[q], 1 - smooth(d / D)); q = nx; } } return o;
   };
+  def.dritti = []; for (const z of def.zones || []) if ((z.k === 'glide' || z.k === 'water') && z.dritto !== false) { let q = null; for (const [n, h] of z.k === 'glide' ? [[2, 0], [3, .3], [4, .5], [6, .6]] : [[3, .4], [4, .5], [5, .6], [7, .7]]) { q = raddrizza(raw, inz, z, z.dritto || n, h); if (!q || q.ok) break; } if (q) def.dritti.push([z.k, z.a, q]); }
   if (cus) for (const z of def.zones) if (z.k === 'water' && !z.slope) { let y = 0, n = 0; for (const r of raw) if (inz(z, r.w)) { y += r.p.y; n++; } y /= n || 1; if (z.y != null) y = z.y; else if (def.sea === 'water' && Math.abs(y - def.seaY) < 9) y = def.seaY; z.level = y; const o = blend(z, z.ease || 46); raw.forEach((r, i) => { r.p.y = lerp(r.p.y, y, o[i]); }); }
   for (let z = 0; z < (cus ? 2 : 3); z++) { const q = raw.map(r => r.p.clone()); raw.forEach((r, i) => { r.p.set(0, 0, 0); for (let d = -win; d <= win; d++) r.p.add(q[(i + d + M) % M]); r.p.divideScalar(win * 2 + 1); }); }
   const T = raw.map((_, i) => raw[(i + 1) % M].p.clone().sub(raw[(i + M - 1) % M].p).normalize());
