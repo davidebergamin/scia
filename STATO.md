@@ -67,3 +67,10 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 - Bordo: 50 -> circa 45 finché lo tocchi, niente scossa. Un oggetto solido attaccato al guardrail si comporta da bordo (`scena` in play.js). Gli ostacoli veri fermano ancora.
 - Impostazioni > Guida: Sensibilità del dito (`steer`), Velocità di spostamento (`lat`), Raddrizzamento (`rit`), Ripristina. Salvate sul telefono. Base circa 10% meno sensibile della v3.7.
 - Online: v3.8 su scia-beta; su scia c'è la v3.7.
+
+## v3.9 (1/1/2027, richieste di Davide): braccia naturali, derapata controllabile
+- Pose del menu rifatte (`MENU` in rider.js): mai braccia incrociate. Mani e gomiti non entrano nel busto, il gomito non salta da un lato all'altro (`mem` in `limb`).
+- Creare un personaggio non fa partire nessuna animazione. Righe nere sul palco: erano NaN nei fasci di luce su iPhone (`pow` di un numero negativo in stage.js).
+- Derapata (`GU.derapa`): lo stick decide la velocità laterale anche qui; a stick fermo tiene la linea. In derapata lo stick ha sempre la corsa piena (`inp.d`).
+- Sensibilità: il vecchio 0,7x è il nuovo normale (`BASE` in game.js); i valori salvati si convertono da soli (`sv`).
+- Online: v3.9 su scia-beta; su scia c'è la v3.7.

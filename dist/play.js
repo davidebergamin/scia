@@ -230,7 +230,7 @@ function makePlay(X) {
       /* parte sempre: verso dello sterzo anche se appena accennato; senza sterzo, dopo un attimo, verso della curva. Premuta in aria, aggancia all'atterraggio */
       const d = Math.abs(c.steer) > .05 ? Math.sign(c.steer) : r.dbt > .1 ? Math.abs(k) > .0025 ? Math.sign(k) : Math.abs(r.lv) > 1.5 ? Math.sign(r.lv) : 0 : 0; if (c.drift && !r.air && d && r.v > 18) startDrift(r, d); r.dbtn = c.drift; return; } r.dbtn = c.drift;
     if (!c.drift || r.v < 14) return endDrift(r, true); r.dt += dt;
-    if (c.steer * r.drift < (r.human ? -.9 : -.55) && k * r.drift < .004) { r.ds += dt; if (r.ds > (r.human ? .3 : .16)) { startDrift(r, -r.drift, r.dl * .8); stat('cambio'); return; } } else r.ds = 0;
+    if (c.steer * r.drift < (r.human ? -.97 : -.55) && k * r.drift < .002) { r.ds += dt; if (r.ds > (r.human ? .6 : .16)) { startDrift(r, -r.drift, r.dl * .8); stat('cambio'); return; } } else r.ds = 0;
     if (r.air) return; const a = r.dl | 0, turn = clamp(k * r.drift * 42, 0, 1), inn = clamp(r.x * r.drift / lim, 0, 1);
     if (r.human) r.en = Math.min(100, r.en + dt * (9 + 9 * turn + 3 * a)); r.dl = Math.min(3, r.dl + dt * (r.dl < 1 ? 1.45 : 1) * (.34 + .95 * turn + .45 * inn * turn + .2 * Math.max(0, steer * r.drift) * turn)); if ((r.dl | 0) > a) { stat('livello' + (r.dl | 0)); r.dlT = .3; if (mine(r)) { snd('drift' + (r.dl | 0)); X.vib(10 + 5 * (r.dl | 0)); } }
   }
@@ -297,15 +297,15 @@ function makePlay(X) {
      dem quanta curva tocca al giocatore (1 = tutta; .7 = la pista aiuta, resta da sterzare ma non si lotta), dri quanto in fretta il muso si raddrizza a stick lasciato, max angolo massimo */
   const GU = {
     /* v3.6: lo stick decide la VELOCITÀ laterale, non una rotazione che si accumula. lat m/s a fondo corsa, k quanto in fretta ci si arriva (e ci si raddrizza a stick lasciato), grip spinta massima: una curva più stretta di così si fa solo derapando */
-    strada: { lat: 20.5, k: 9.5, grip: 220, dem: .6, max: .62 }, aria: { lat: 21, k: 8, grip: 170, dem: .6, max: .6 }, derapa: { w0: 1.15, cur: .95, grip: 132, dem: 1, max: .66 },
-    acqua: { lat: 21.5, k: 8, grip: 190, dem: .65, max: .62 }, volo: { lat: 30, k: 8, grip: 230, dem: .8, max: .65 }, tuffo: { lat: 28, k: 7, grip: 180, dem: .7, max: .6 }, ghiaccio: { lat: 24, k: 4.6, grip: 110, dem: .8, max: .62 }, fango: { lat: 20, k: 10, grip: 170, dem: .85, max: .52 } };
+    strada: { lat: 22, k: 9.5, grip: 220, dem: .6, max: .62 }, aria: { lat: 24, k: 8, grip: 170, dem: .6, max: .6 }, derapa: { lat: 17, k: 6, grip: 150, dem: .4, max: .6, int: 1.2 },
+    acqua: { lat: 23, k: 8, grip: 190, dem: .65, max: .62 }, volo: { lat: 32, k: 8, grip: 230, dem: .8, max: .65 }, tuffo: { lat: 28, k: 7, grip: 180, dem: .7, max: .6 }, ghiaccio: { lat: 24, k: 4.6, grip: 110, dem: .8, max: .62 }, fango: { lat: 20, k: 10, grip: 170, dem: .85, max: .52 } };
   const guTipo = (r, zk) => r.drift && !r.air ? GU.derapa : r.glide ? r.dive ? GU.tuffo : GU.volo : r.air ? GU.aria : r.mode === 'acqua' ? GU.acqua : zk === 'ice' ? GU.ghiaccio : zk === 'mud' ? GU.fango : GU.strada;
   const domanda = (g, as) => g.dem * lerp(1, .5, as); // impostazione Aiuto: a metà chiede tre quarti della curva
   /* stick che serve per avere l'accelerazione laterale a (per chi guida da solo) */
   const stick = (g, v, a, lv, man) => clamp((lv + a / g.k) / (g.lat * man * clamp(v / 42, .45, 1.08)), -1, 1);
   function guida(r, steer, k, dt, as, zk, lat) {
     const g = guTipo(r, zk), v = Math.max(8, r.v), K = k * v, D = domanda(g, as), man = r.st.man * (r.glide || r.air ? r.st.air : 1); let a;
-    if (g === GU.derapa) { const d = r.drift, e = steer * d; r.om = d * Math.min((.42 + .62 * e) * g.w0 * man + g.cur * Math.max(0, K * d) * D * clamp(.75 + .5 * e, .2, 1.1), g.grip / v); a = v * r.om; }
+    if (g === GU.derapa) { /* v3.9: a stick fermo tiene la linea (scivola appena all'interno), lo stick la stringe o la allarga. Non si accumula più spinta, quindi non va a muro da sola */ const d = r.drift, e = steer * d, t = d * g.int + steer * g.lat * man * (r.human && mine(r) && !window.__auto ? window.__lat || 1 : 1) * clamp(v / 42, .45, 1.08); a = clamp((t - r.lv) * g.k, -g.grip * man, g.grip * man); r.om = d * clamp(.55 + .4 * e, .15, 1); }
     else { const L = g.lat * man * (r.human && mine(r) && !window.__auto ? window.__lat || 1 : 1) * clamp(v / 42, .45, 1.08), t = steer * L, giro = t * r.lv < 0 || Math.abs(t) < Math.abs(r.lv) ? 1.8 : 1; a = clamp((t - r.lv) * g.k * giro, -g.grip * man, g.grip * man); r.om = clamp(steer * L * g.k, -g.grip, g.grip) / v; }
     r.lv += (a - v * D * K + lat) * dt; const m = v * g.max; if (Math.abs(r.lv) > m) r.lv = damp(r.lv, Math.sign(r.lv) * m, 14, dt);
   }
@@ -682,7 +682,7 @@ function makePlay(X) {
     const kv = B.k * r.v * r.v, dv = r.drift, need = CF * kv * (1 - .56 * assist(r)) / (LATV * r.st.man * clamp(r.v / 46, .25, 1.06));
     if (dv) c.steer = dv * clamp((tx - r.x) * dv * .2 + .15, -.5, 1); else c.steer = clamp((tx - r.x) * .13 - r.lv * .022 + need, -1, 1);
     if (r.human) { /* pilota di prova e fine gara: guida davvero, con sterzo, gas e freno */
-      const g = guTipo(r, r.zone ? r.zone.k : ''), v = Math.max(8, r.v), D = domanda(g, assist(r)), kk = A.k * .6 + B.k * .4, vd = clamp((tx - r.x) * 1.25, -13, 13), w = D * kk * v + (vd - r.lv) / v * 5; c.steer = g === GU.derapa ? 0 : stick(g, v, w * v, r.lv, r.st.man * (r.air ? r.st.air : 1)); if (r.drift) { const d = r.drift, C = g.cur * Math.max(0, kk * v * d) * D; c.steer = g !== GU.derapa ? c.steer : d * clamp((w * d - .42 * g.w0 * r.st.man - .75 * C) / (.62 * g.w0 * r.st.man + .5 * C), -.85, 1); }
+      const g = guTipo(r, r.zone ? r.zone.k : ''), v = Math.max(8, r.v), D = domanda(g, assist(r)), kk = A.k * .6 + B.k * .4, vd = clamp((tx - r.x) * 1.25, -13, 13), w = D * kk * v + (vd - r.lv) / v * 5; c.steer = g === GU.derapa ? 0 : stick(g, v, w * v, r.lv, r.st.man * (r.air ? r.st.air : 1)); if (r.drift) { const d = r.drift; c.steer = g !== GU.derapa ? c.steer : d * clamp(d * stick(g, v, w * v, r.lv - d * g.int, r.st.man), -.85, 1); }
     }
     c.drift = !r.human && !r.air && !a.want && (dv ? B.k * dv > .004 && r.dl < 1.2 + M_[2] * 2 || r.dl < 1 && r.dt < .9 && B.k * dv > -.002 : Math.abs(kv) > 24 && Math.abs(A.k) > .004 && Math.random() < dt * (3 + 5 * D.b)); if (c.drift && !dv) c.steer = Math.sign(B.k) * Math.max(.4, Math.abs(c.steer));
     if (Math.abs(r.x) > lim - .4 && !r.air && p.kind !== 'rail' && !a.want && !(p.pipeAt && p.pipeAt(r.s) > .5) && r.mode === 'strada') { a.wr = a.wr || (Math.random() < M_[1] * .12 ? .5 + Math.random() : 0); if (a.wr > 0) press = true; } a.wr = Math.max(0, (a.wr || 0) - dt);

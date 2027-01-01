@@ -181,8 +181,8 @@ function riderGeo(a, C, bdId, fino) {
     b.loft([[.018, .021, .027], [-.012, .021, .029, 0, 0, 2.5], [-.05, .021, .039, 0, 0, 2.6], [-.08, .019, .04, 0, 0, 2.6], [-.092, .013, .034, 0, 0, 2.4]], 10, hc, { ...HT, w: hw, spec: hsp });
     if (!bare) b.loft([[.03, .024, .03], [.026, .029, .035], [-.004, .027, .034], [-.008, .021, .03]], 10, C.g1 === W ? A : W, { ...HT, w: hw });
     if (gv === 'Muffole') b.loft([[-.07, .022, .042], [-.1, .026, .046, -k * .004], [-.135, .021, .036, -k * .014], [-.152, .008, .016, -k * .018]], 10, hc, { ...HT, w: hw + 1 });
-    else for (let f = 0; f < 4; f++) { const l = [.052, .06, .056, .044][f], z = -.029 + f * .0195, a2 = -k; b.loft([[-.078, .0115, .0102], [-.09 - l * .5, .0116, .0102, a2 * .006], [-.092 - l * .85, .0098, .009, a2 * .018], [-.092 - l, .0055, .005, a2 * .024]], 5, fc, { s: HT.s, t: [x, wy, z * hs], w: hw + 1, out: .6, spec: hsp, cap: [0, 1], col: i => i === 0 && gv === 'Mezze dita' ? hc : fc }); }
-    b.loft([[.01, .013, .014], [-.02, .0145, .0145], [-.042, .0125, .0125], [-.058, .006, .006]], 6, gv === 'Mezze dita' ? SK : hc, { s: HT.s, r: [-.75, 0, -k * .3], t: [x - k * .006, wy - .022 * hs, -.026 * hs], w: hw, out: .6, spec: hsp, cap: [0, 1] });
+    else for (let f = 0; f < 4; f++) { const l = [.052, .06, .056, .044][f], z = -.029 + f * .0195, a2 = -k; b.loft([[-.074, .0125, .0112], [-.088 - l * .4, .0126, .0112, a2 * .006], [-.088 - l * .75, .0112, .0102, a2 * .02], [-.086 - l * .95, .0068, .0064, a2 * .032]], 6, fc, { s: HT.s, t: [x, wy, z * hs], w: hw + 1, out: .6, spec: hsp, cap: [0, 1], col: i => i === 0 && gv === 'Mezze dita' ? hc : fc }); }
+    b.loft([[.01, .013, .014], [-.02, .0145, .0145], [-.042, .0125, .0125], [-.058, .006, .006]], 6, hc, { s: HT.s, r: [-.55, 0, -k * .25], t: [x - k * .008, wy - .024 * hs, -.027 * hs], w: hw, out: .6, spec: hsp, cap: [0, 1], });
   }
 
   /* ----- testa ----- */
@@ -299,7 +299,7 @@ gl_FragColor=vec4(o,1.);
    f = verso dove guarda il busto (lato della tavola), a = verso la punta, y = su. h bacino, c petto, k testa,
    F mano davanti, R mano dietro (relative al bacino, o alla tavola se FG/RG=1), p/q piede davanti/dietro (pD/qD = staccato), b tavola */
 const CN = 'hy hf ha hp hw hr cp cw cr kp kw kr Ff Fy Fa FG Rf Ry Ra RG pf py pa pD qf qy qa qD bp bw br by bf ba cF cR sq'.split(' '), NC = CN.length, I = {}; CN.forEach((n, i) => I[n] = i);
-const OM = new Float32Array(NC), ZE = new Float32Array(NC); CN.forEach((n, i) => { const g = n[0]; OM[i] = g === 'h' ? 15 : g === 'c' ? 13 : g === 'k' ? 17 : g === 'F' || g === 'R' ? 14 : g === 'b' ? 24 : g === 's' ? 24 : 30; ZE[i] = g === 'h' ? .55 : g === 'c' ? .6 : g === 'k' ? .75 : g === 'F' || g === 'R' ? .62 : g === 's' ? .32 : .85; }); OM[I.FG] = OM[I.RG] = 24; ZE[I.FG] = ZE[I.RG] = 1; OM[I.cF] = OM[I.cR] = 20; ZE[I.cF] = ZE[I.cR] = .9;
+const OM = new Float32Array(NC), ZE = new Float32Array(NC); CN.forEach((n, i) => { const g = n[0]; OM[i] = g === 'h' ? 15 : g === 'c' ? 13 : g === 'k' ? 17 : g === 'F' || g === 'R' ? 14 : g === 'b' ? 24 : g === 's' ? 24 : 30; ZE[i] = g === 'h' ? .55 : g === 'c' ? .6 : g === 'k' ? .75 : g === 'F' || g === 'R' ? .9 : g === 's' ? .32 : .85; }); OM[I.FG] = OM[I.RG] = 24; ZE[I.FG] = ZE[I.RG] = 1; OM[I.cF] = OM[I.cR] = 20; ZE[I.cF] = ZE[I.cR] = .9;
 /* chiavi: [t, {canale: valore}]; canale assente in una chiave = posa di base */
 function keys(...K) { const cs = [...new Set(K.flatMap(k => Object.keys(k[1])))]; return { t: K.map(k => k[0]), c: cs.map(n => I[n]), v: K.map(k => cs.map(n => k[1][n] ?? 0)), w: K.map(k => cs.map(n => n in k[1] ? 1 : 0)) }; }
 function applyKeys(k, t, o, W = 1) { const T = k.t, n = T.length; let i = 0; while (i < n - 2 && t > T[i + 1]) i++; let u = n < 2 ? 0 : clamp((t - T[i]) / (T[i + 1] - T[i]), 0, 1); u = u * u * (3 - 2 * u); const j = Math.min(n - 1, i + 1), c = k.c; for (let q = 0; q < c.length; q++) { const w0 = k.w[i][q], w1 = k.w[j][q], w = w0 + (w1 - w0) * u; if (w <= 0) continue; const v = w0 && w1 ? k.v[i][q] + (k.v[j][q] - k.v[i][q]) * u : w0 ? k.v[i][q] : k.v[j][q]; o[c[q]] += (v - o[c[q]]) * w * W; } }
@@ -379,15 +379,15 @@ const STAND = { hy: .78, hw: .75, cw: .6, cp: .02, kp: 0 }, EM = {
 function X_(o) { return LAT(Object.assign({}, STAND, o)); }
 const ALIAS = { ciao: 'wave', saluta: 'wave', balla: 'dance', ballo: 'dance', festa: 'flex', via: 'point', muscoli: 'flex', siediti: 'sit', indica: 'point', ridi: 'laugh', triste: 'lose' };
 /* menu: posa con carattere; win: ciclo di esultanza. Uno diverso a testa */
-const MENU = {
-  vega: keys([0, LAT({ hy: .78, ha: -.04, hr: -.1, hw: .75, cw: .6, cp: -.06, cr: .07, kr: .08, Ff: .02, Fy: .1, Fa: .27, cF: -.5, Rf: .04, Ry: -.1, Ra: -.34, cR: .1 })]),
-  orso: keys([0, LAT({ hy: .72, hw: .8, cw: .7, cp: -.1, Ff: .26, Fy: .3, Fa: -.06, Rf: .3, Ry: .25, Ra: .06, cF: -.4, cR: -.4, kp: .08 })]),
-  lira: keys([0, { hy: .74, hw: .7, cw: .6, cp: .12, cr: .15, kr: .18, Ff: -.14, Fy: .88, Fa: .8, cF: -.35, Rf: .12, Ry: .0, Ra: -.42 }], [.5, { hy: .7, hw: .7, cw: .6, cp: .12, cr: .15, kr: -.06, Ff: -.14, Fy: 1.02, Fa: .62, cF: -.35, Rf: .12, Ry: .04, Ra: -.44 }], [1, { hy: .74, hw: .7, cw: .6, cp: .12, cr: .15, kr: .18, Ff: -.14, Fy: .88, Fa: .8, cF: -.35, Rf: .12, Ry: .0, Ra: -.42 }]),
-  kito: keys([0, { hy: .74, hf: -.04, hw: .8, cw: .7, cp: .18, hr: .1, cr: -.08, Ff: .1, Fy: -.02, Fa: .26, Rf: .2, Ry: .66, Ra: -.24, cR: .5, kr: -.12, kp: .1 }]),
-  nova: keys([0, { hy: .77, hw: .8, cw: .55, cp: -.08, hr: .2, cr: -.14, kr: -.12, Ff: .06, Fy: .06, Fa: .24, cF: .8, Rf: .22, Ry: .95, Ra: -.4, cR: -.2 }]),
-  rusco: keys([0, { hy: .42, hf: -.16, hw: 1, cw: .55, cp: .75, hp: .5, kp: -.05, Ff: .42, Fy: .08, Fa: .34, Rf: .4, Ry: .02, Ra: -.3, cF: .7, cR: .7 }]),
-  isa: keys([0, { hy: .78, hw: .75, cw: .6, cp: -.04, Ff: -.2, Fy: .12, Fa: .1, Rf: -.2, Ry: .12, Ra: -.08, cF: .5, cR: .5, kr: .2 }]),
-  zeno: keys([0, { hy: .77, hw: .75, cw: .6, cp: -.06, Ff: .0, Fy: .8, Fa: .66, cF: -.1, Rf: -.02, Ry: .05, Ra: -.26, cR: 1, kp: -.08 }]) };
+const MENU = { /* v3.9: pose semplici, braccia ai lati e mai incrociate; una sola saluta */
+  vega: keys([0, LAT({ hy: .78, ha: -.04, hr: -.1, hw: .75, cw: .6, cp: -.06, cr: .07, kr: .08, Ff: .04, Fy: .08, Fa: .31, cF: .5, Rf: .05, Ry: -.06, Ra: -.33, cR: .25 })]),
+  orso: keys([0, LAT({ hy: .74, hw: .75, cw: .62, cp: -.1, kp: .04, Ff: .1, Fy: -.01, Fa: .39, cF: 1, Rf: .1, Ry: -.01, Ra: -.39, cR: 1 })]),
+  lira: keys([0, LAT({ hy: .76, hw: .75, cw: .6, cp: -.02, cr: .08, kr: .1, Ff: .12, Fy: .82, Fa: .62, cF: -.1, Rf: .05, Ry: -.05, Ra: -.34, cR: .25 })], [.5, LAT({ hy: .76, hw: .75, cw: .6, cp: -.02, cr: .08, kr: .04, Ff: .12, Fy: .87, Fa: .54, cF: -.1, Rf: .05, Ry: -.05, Ra: -.34, cR: .25 })], [1, LAT({ hy: .76, hw: .75, cw: .6, cp: -.02, cr: .08, kr: .1, Ff: .12, Fy: .82, Fa: .62, cF: -.1, Rf: .05, Ry: -.05, Ra: -.34, cR: .25 })]),
+  kito: keys([0, LAT({ hy: .74, ha: .05, hr: .09, hw: .75, cw: .6, cp: .06, cr: -.07, kr: -.1, kp: .04, Ff: .07, Fy: -.05, Fa: .31, cF: .3, Rf: .07, Ry: -.04, Ra: -.31, cR: .3 })]),
+  nova: keys([0, LAT({ hy: .79, ha: .03, hr: .08, hw: .75, cw: .6, cp: -.12, cr: -.05, kp: -.06, kr: -.05, Ff: .04, Fy: -.05, Fa: .34, cF: .3, Rf: .04, Ry: .08, Ra: -.31, cR: .5 })]),
+  rusco: keys([0, LAT({ hy: .6, hf: -.06, hw: .9, cw: .66, cp: .2, hp: .2, Ff: .14, Fy: .12, Fa: .44, cF: .2, Rf: .1, Ry: .1, Ra: -.44, cR: .2 })]),
+  isa: keys([0, LAT({ hy: .78, hw: .75, cw: .6, cp: -.04, Ff: .06, Fy: -.04, Fa: .33, Rf: .06, Ry: -.04, Ra: -.33, cF: .4, cR: .4, kr: .1 })]),
+  zeno: keys([0, LAT({ hy: .77, hw: .75, cw: .6, cp: -.06, Ff: .04, Fy: -.05, Fa: .33, cF: .3, Rf: .04, Ry: .08, Ra: -.31, cR: .5, kp: -.04 })]) };
 const up2 = { hy: .78, hw: .6, cw: .45, cp: -.2 };
 /* pose scritte come fronte/lato del busto: f = davanti al petto, a = verso il lato del braccio avanti */
 function LAT(o) { const q = Object.assign({}, o), c = Math.cos(.58), s = Math.sin(.58); for (const k of ['F', 'R']) if (k + 'f' in q || k + 'a' in q) { const f = q[k + 'f'] || 0, a = q[k + 'a'] || 0; q[k + 'f'] = f * s - a * c; q[k + 'a'] = f * c + a * s; } return q; }
@@ -434,8 +434,9 @@ class RiderMesh {
   wr(i, X, Y, Z, p, sx = 1, sy = 1, sz = 1) { const m = this.sk.boneMatrices, o = i * 16, b = this.bd[i], a0 = X.x * sx, a1 = X.y * sx, a2 = X.z * sx, b0 = Y.x * sy, b1 = Y.y * sy, b2 = Y.z * sy, c0 = Z.x * sz, c1 = Z.y * sz, c2 = Z.z * sz; m[o] = a0; m[o + 1] = a1; m[o + 2] = a2; m[o + 3] = 0; m[o + 4] = b0; m[o + 5] = b1; m[o + 6] = b2; m[o + 7] = 0; m[o + 8] = c0; m[o + 9] = c1; m[o + 10] = c2; m[o + 11] = 0; m[o + 12] = p.x - a0 * b.x - b0 * b.y - c0 * b.z; m[o + 13] = p.y - a1 * b.x - b1 * b.y - c1 * b.z; m[o + 14] = p.z - a2 * b.x - b2 * b.y - c2 * b.z; m[o + 15] = 1; }
   wq(i, q, p, sx, sy, sz) { this.wr(i, _bx.set(1, 0, 0).applyQuaternion(q), _by.set(0, 1, 0).applyQuaternion(q), _bz.set(0, 0, 1).applyQuaternion(q), p, sx, sy, sz); }
   /* due segmenti: A -> T con piega verso pole; zs=-1 ginocchio in avanti, +1 gomito indietro. Lascia in T il punto raggiunto */
-  limb(i, A, T, pole, l1, l2, zs) {
+  limb(i, A, T, pole, l1, l2, zs, mem, dt) {
     const D = _p[8].subVectors(T, A); let d = D.length(); D.multiplyScalar(1 / (d || 1)); d = clamp(d, Math.abs(l1 - l2) + .06, (l1 + l2) * .995); T.copy(A).addScaledVector(D, d); const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), h = l1 * Math.sqrt(Math.max(0, 1 - c * c)), B = _p[9].copy(pole).addScaledVector(D, -pole.dot(D)).normalize();
+    if (mem) { if (!mem.ok) { mem.ok = 1; mem.copy(B); } else { mem.addScaledVector(D, -mem.dot(D)); if (mem.lengthSq() < 1e-4) mem.copy(B); mem.normalize().lerp(B, 1 - Math.exp(-13 * dt)); mem.addScaledVector(D, -mem.dot(D)); if (mem.lengthSq() < 1e-4) mem.copy(B); B.copy(mem.normalize()); } } /* il gomito non salta mai da un lato all'altro: ricorda dov'era e ci gira piano */
     _jn.copy(A).addScaledVector(D, l1 * c).addScaledVector(B, h); _ax.crossVectors(D, B).multiplyScalar(-zs);
     _by.subVectors(A, _jn).normalize(); _bz.crossVectors(_ax, _by); this.wr(i, _ax, _by, _bz, A); _by.subVectors(_jn, T).normalize(); _bz.crossVectors(_ax, _by); this.wr(i + 1, _ax, _by, _bz, _jn);
   }
@@ -470,7 +471,7 @@ class RiderMesh {
     const wl = s.wl; if (Math.abs(wl) > .05) { const w = Math.abs(wl); g[I.hy] = lerp(g[I.hy], .5, w); g[I.Ff] = lerp(g[I.Ff], .1, w); g[I.Fy] = lerp(g[I.Fy], .7, w); g[I.Ry] = lerp(g[I.Ry], -.1, w); g[I.Rf] = lerp(g[I.Rf], wl * m * -.5, w); g[I.cr] += .1 * w; }
     if (s.wg > .02 && !TR) { const w = sst(.15, .9, s.wg), f = clamp((o.vy || 0) * .045, -1, 1); applyKeys(GLIDE, 0, g, w); g[I.hp] -= f * .4 * w; g[I.cp] -= f * .55 * w; g[I.hy] += f * .1 * w; g[I.kp] -= f * .2 * w; g[I.Fy] += (m * L * .22 + f * .05) * w; g[I.Ry] += (-m * L * .22 + f * .05) * w; g[I.kr] -= L * .1 * w; }
     if (idle) { const look = Math.sin(t * .43) * Math.sin(t * .23 + 1); g[I.kw] += sst(.25, .7, Math.abs(look)) * Math.sign(look) * .55 * (E ? 0 : 1); if (!menu) { g[I.hy] = .7 + br * .012; g[I.hp] = .15; g[I.cp] = .22 + br * .02; } }
-    if (menu) { const M = MENU[o.calm ? 'vega' : sty]; applyKeys(M, M.t.length > 1 ? t * .9 % 1 : 0, g); g[I.hy] += br * .01; g[I.cp] += br * .03; g[I.kr] += Math.sin(t * .8) * .05; g[I.kw] += .5; g[I.hr] += Math.sin(t * .95) * .05; g[I.cr] -= Math.sin(t * .95 - .5) * .05; }
+    if (menu) { const M = MENU[o.calm ? 'vega' : sty]; applyKeys(M, M.t.length > 1 ? t * .55 % 1 : 0, g); g[I.hy] += br * .01; g[I.cp] += br * .03; g[I.kr] += Math.sin(t * .8) * .05; g[I.kw] += .5; g[I.hr] += Math.sin(t * .95) * .05; g[I.cr] -= Math.sin(t * .95 - .5) * .05; }
     if (o.grind) { const G = GRD[o.grind.id] || GRD['50-50'], k = Math.sin(t * 5.3) * .1 + Math.sin(t * 2.9) * .09; applyKeys(G, 0, g); g[I.cr] += k; g[I.hf] += k * .4; g[I.Fy] += k * 1.8; g[I.Ry] -= k * 1.8; }
     if (s.push < .85 && !TR && !o.air) applyKeys(DRV.push, s.push / .85, g); if (TR) applyKeys(TRK[tid], tt, g); if (s.uk && !hitting) applyKeys(s.uk[1], s.use / s.uk[0], g, TR ? .5 : 1); if (s.bk > .02 && !hitting && !TR) applyKeys(BACK, 0, g, s.bk); if (hitting) applyKeys(DRV[hk], s.hitT / 1.05, g);
     if (E && !hitting) { applyKeys(E[1], s.et / E[0] % 1, g); if (menu) g[I.kw] += .3; } else if (win && !hitting) applyKeys(WIN[sty][1], t / WIN[sty][0] % 1, g);
@@ -532,7 +533,9 @@ class RiderMesh {
       const A = _p[2].set(sg * q.sh * H, .28 * H, 0).applyQuaternion(cq).add(cp), pl = _p[0].set(sg * .75, -.55, .7).applyQuaternion(cq); A.y += clamp((T.y - A.y) * .1, -.02, .05);
       if (G > .01) { const n = _p[7].subVectors(A, T).normalize().multiplyScalar(.09 * G * H); T.add(n); }
       { const r = .275 * H * q.hd, c0 = _w0.set(0, .2 * H * q.hd, 0).applyQuaternion(kq).add(hp), n = _w1.subVectors(T, c0), l = n.length(); if (l < r && l > .001) T.copy(c0).addScaledVector(n, r / l); } // la mano non entra mai nella testa
-      this.limb(i, A, T, pl, A1 * H, A2 * H, 1); this.wr(i + 2, _ax, _by, _bz, T); const cu = x[fr ? I.cF : I.cR] * 1.5 * -sg, C = Math.cos(cu), N = Math.sin(cu), kp = _p[7].copy(T).addScaledVector(_by, -.085 * H); _jn.copy(_ax).multiplyScalar(C).addScaledVector(_by, N); _by.multiplyScalar(C).addScaledVector(_ax, -N); this.wr(i + 3, _jn, _by, _bz, kp);
+      /* la mano resta fuori dal busto e dalla sua parte: busto = colonna ovale orientata col petto */
+      if (G < .5 && !TR) { const ux = _w0.set(1, 0, 0).applyQuaternion(cq), uy = _w1.set(0, 1, 0).applyQuaternion(cq), uz = _w2.set(0, 0, 1).applyQuaternion(cq), c0 = _p[7].copy(T).sub(cp), y = c0.dot(uy); if (y > -.34 * H && y < .33 * H) { let a = c0.dot(ux), b = c0.dot(uz); const a1 = a * sg < .02 * H ? .02 * H * sg : a, rx = (q.ch + .085) * H, rz = (q.ch * .8 + .085) * H, e = Math.hypot(a1 / rx, b / rz); let a2 = a1, b2 = b; if (e < 1) { const f = 1 / Math.max(e, .15); a2 = a1 * f; b2 = b * f; } T.addScaledVector(ux, a2 - a).addScaledVector(uz, b2 - b); } }
+      this.limb(i, A, T, pl, A1 * H, A2 * H, 1, (this.gom || (this.gom = [new V3(), new V3()]))[sd], dt); this.wr(i + 2, _ax, _by, _bz, T); const cu = x[fr ? I.cF : I.cR] * 1.5 * -sg, C = Math.cos(cu), N = Math.sin(cu), kp = _p[7].copy(T).addScaledVector(_by, -.085 * H); _jn.copy(_ax).multiplyScalar(C).addScaledVector(_by, N); _by.multiplyScalar(C).addScaledVector(_ax, -N); this.wr(i + 3, _jn, _by, _bz, kp);
     }
     /* ---- compagno, alucce, girelle ---- */
     _iq.copy(Q).invert(); const CH = this.CH;
