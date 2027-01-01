@@ -37,7 +37,7 @@ const Stage = (() => {
   }
   const free = r => { sc.remove(r.g); solo.remove(r.m.root); try { r.m.dispose(); } catch { } if (r.tag) r.tag.remove(); r.sm.geometry.dispose(); r.sm.material.dispose(); };
   const hashN = s => [...String(s)].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
-  function mesh(d) { try { if (d.av && typeof AVATAR !== 'undefined') return new RiderMesh({ av: d.av, bd: d.bd }); } catch (e) { console.warn('avatar', e); } return new RiderMesh({ av: AVATAR.random(String(d.id)), bd: d.bd }); }
+  function mesh(d) { try { if (d.av && typeof AVATAR !== 'undefined') return new RiderMesh({ av: d.av, bd: d.bd, fino: 1 }); } catch (e) { console.warn('avatar', e); } return new RiderMesh({ av: AVATAR.random(String(d.id)), bd: d.bd }); }
   /* posti: io davanti al centro, gli altri a ventaglio; in verticale chi avanza sta dietro */
   const SPOT = n => { if (n < 2) return [[0, 0]]; if (n === 2) return [[.72, .5], [-.78, -.1]]; if (innerHeight > innerWidth) return [[0, 1.3], [-1.35, .1], [1.35, .1], [-.72, -1.7], [.78, -1.7]].slice(0, n); return [[0, .7], [-1.75, .1], [1.75, .1], [-3.3, -.7], [3.3, -.7]].slice(0, n); };
   function set(list) {

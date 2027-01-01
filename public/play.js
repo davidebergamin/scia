@@ -65,7 +65,7 @@ function boardStats(bd) {
 const BOT_K = { castello: .972, neon: .992, giungla: .992, miniera: 1.01, lunapark: 1.008, ghiaccio: 1.015, cosmo: 1.015 };
 
 function makePlay(X) {
-  const BASE = 53.4, VB = 71, VMAX = 82, LIM = .55, CF = .122, GRAV = 27, LATV = 15.5, TAU = Math.PI * 2, A = newFrame(), B = newFrame(), hz = {}, nr = { s: 0, x: 0, y: 0, r: 0, w: 0, d: 0, c: 1 }, n2 = { s: 0, x: 0, y: 0, r: 0, w: 0, d: 0, c: 1 };
+  const BASE = 49.6, VB = 66.5, VMAX = 77, /* v3.6: tutti circa il 7% più piano */ LIM = .55, CF = .122, GRAV = 27, LATV = 15.5, TAU = Math.PI * 2, A = newFrame(), B = newFrame(), hz = {}, nr = { s: 0, x: 0, y: 0, r: 0, w: 0, d: 0, c: 1 }, n2 = { s: 0, x: 0, y: 0, r: 0, w: 0, d: 0, c: 1 };
   const m4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), va = new V3(), vb = new V3(), vc = new V3(), vs = new V3(), cc = new THREE.Color(), qq = new THREE.Quaternion(), UP = new V3(0, 1, 0), ao = {};
   const P = { vBox: [], vMine: [], vShot: [], boxes: [], ents: [], shots: [], drones: [], haz: [], props: [], rings: [], lifts: [], spots: [], apex: [], acts: [], hits: [], ev: EVENTS[0], seed: 1, stats: {} };
   let track = null, main = null, L = 1, group = null, idN = 0, lead = null, ink = null, stormT = -99, mech = null;
@@ -296,20 +296,22 @@ function makePlay(X) {
      w0 prontezza (rad/s a 53 m/s), cur quanto lo sterzo si apre quando giri nel verso della curva, grip accelerazione laterale massima (oltre si va larghi: frena o derapa),
      dem quanta curva tocca al giocatore (1 = tutta), dri quanto in fretta il muso si raddrizza a stick lasciato, max angolo massimo */
   const GU = {
-    strada: { w0: 1, cur: .75, grip: 64, dem: 1, dri: 1.7, max: .5 }, aria: { w0: .75, cur: .5, grip: 48, dem: .8, dri: .6, max: .5 }, derapa: { w0: .95, cur: .9, grip: 112, dem: 1, dri: 0, max: .6 },
-    acqua: { w0: .95, cur: .75, grip: 58, dem: 1, dri: 1, max: .52 }, volo: { w0: 1.35, cur: .8, grip: 85, dem: 1, dri: 2.1, max: .5 }, tuffo: { w0: 1.2, cur: .6, grip: 80, dem: .8, dri: 2, max: .45 }, ghiaccio: { w0: .8, cur: .8, grip: 50, dem: 1, dri: .5, max: .55 }, fango: { w0: 1, cur: .7, grip: 60, dem: 1, dri: 3, max: .45 } };
+    /* v3.6: lo stick decide la VELOCITÀ laterale, non una rotazione che si accumula. lat m/s a fondo corsa, k quanto in fretta ci si arriva (e ci si raddrizza a stick lasciato), grip spinta massima: una curva più stretta di così si fa solo derapando */
+    strada: { lat: 25, k: 6, grip: 128, dem: 1, max: .62 }, aria: { lat: 25, k: 5, grip: 110, dem: .8, max: .6 }, derapa: { w0: 1.15, cur: .95, grip: 132, dem: 1, max: .66 },
+    acqua: { lat: 26, k: 4.6, grip: 108, dem: 1, max: .62 }, volo: { lat: 33, k: 5, grip: 145, dem: 1, max: .65 }, tuffo: { lat: 29, k: 4.6, grip: 125, dem: .8, max: .6 }, ghiaccio: { lat: 25, k: 2.9, grip: 72, dem: 1, max: .62 }, fango: { lat: 20, k: 6, grip: 100, dem: 1, max: .52 } };
   const guTipo = (r, zk) => r.drift && !r.air ? GU.derapa : r.glide ? r.dive ? GU.tuffo : GU.volo : r.air ? GU.aria : r.mode === 'acqua' ? GU.acqua : zk === 'ice' ? GU.ghiaccio : zk === 'mud' ? GU.fango : GU.strada;
   const domanda = (g, as) => g.dem * lerp(1, .5, as); // impostazione Aiuto: a metà chiede tre quarti della curva
-  const sterzata = (g, v, k, man) => Math.min((g.w0 * Math.sqrt(53 / clamp(v, 22, 90)) + g.cur * Math.max(0, k)) * man, g.grip * (.5 + .5 * man) / Math.max(12, v));
+  /* stick che serve per avere l'accelerazione laterale a (per chi guida da solo) */
+  const stick = (g, v, a, lv, man) => clamp((lv + a / g.k) / (g.lat * man * clamp(v / 42, .45, 1.08)), -1, 1);
   function guida(r, steer, k, dt, as, zk, lat) {
-    const g = guTipo(r, zk), v = Math.max(8, r.v), K = k * v, D = domanda(g, as), man = r.st.man * (r.glide || r.air ? r.st.air : 1); let w, dri;
-    if (g === GU.derapa) { const d = r.drift, e = steer * d; w = d * Math.min((.42 + .62 * e) * g.w0 * man + g.cur * Math.max(0, K * d) * D * clamp(.75 + .5 * e, .2, 1.1), g.grip / v); dri = 0; }
-    else { const sd = Math.sign(steer); w = steer * sterzata(g, v, K * sd, man) * (r.lv * steer < 0 ? 1.7 : 1); dri = g.dri * Math.pow(1 - Math.min(1, Math.abs(steer) * 1.4), 2); }
-    r.om = w; r.lv += (v * (w - D * K) + lat) * dt; r.lv *= Math.exp(-dri * dt); const m = v * g.max; if (Math.abs(r.lv) > m) r.lv = damp(r.lv, Math.sign(r.lv) * m, 14, dt);
+    const g = guTipo(r, zk), v = Math.max(8, r.v), K = k * v, D = domanda(g, as), man = r.st.man * (r.glide || r.air ? r.st.air : 1); let a;
+    if (g === GU.derapa) { const d = r.drift, e = steer * d; r.om = d * Math.min((.42 + .62 * e) * g.w0 * man + g.cur * Math.max(0, K * d) * D * clamp(.75 + .5 * e, .2, 1.1), g.grip / v); a = v * r.om; }
+    else { const L = g.lat * man * clamp(v / 42, .45, 1.08), t = steer * L, giro = t * r.lv < 0 || Math.abs(t) < Math.abs(r.lv) ? 1.35 : 1; a = clamp((t - r.lv) * g.k * giro, -g.grip * man, g.grip * man); r.om = clamp(steer * L * g.k, -g.grip, g.grip) / v; }
+    r.lv += (a - v * D * K + lat) * dt; const m = v * g.max; if (Math.abs(r.lv) > m) r.lv = damp(r.lv, Math.sign(r.lv) * m, 14, dt);
   }
   /* botta: quanto di petto si prende il muro o l'ostacolo (0..1) decide quanta velocità resta */
-  function botta(r, n, k, dx) {
-    r.v *= lerp(.8, .3, k); r.boost = 0; r.slow = Math.max(r.slow, .25 + .6 * k); r.flow *= .3; r.lineN = 0; r.hitT = Math.max(r.hitT, .25 + .2 * k); r.hk = 'bounce'; endDrift(r, false); if (r.combo.n) drop(r); stat(n); r.urtoT = X.time + .22;
+  function botta(r, n, k, dx, ost) { // ost = ostacolo in pista: costa molto più di un muro, e dopo si riparte piano (r.botT)
+    r.v *= ost ? lerp(.55, .16, k) : lerp(.8, .3, k); r.boost = 0; r.slow = Math.max(r.slow, ost ? .7 + 1.1 * k : .25 + .6 * k); if (ost) { r.botT = Math.max(r.botT || 0, .7 + 1.1 * k); r.bk = 0; r.slip = 0; } r.flow *= .3; r.lineN = 0; r.hitT = Math.max(r.hitT, .25 + .2 * k); r.hk = 'bounce'; endDrift(r, false); if (r.combo.n) drop(r); stat(n); r.urtoT = X.time + .22;
     if (mine(r)) { snd(r.mode === 'acqua' ? 'splash' : k > .45 ? 'bonk' : 'hit'); bump(.25 + k * .45); X.vib(25 + 35 * k | 0); } spark(r, dx * .8, 3 + 5 * k | 0);
   }
 
@@ -355,8 +357,8 @@ function makePlay(X) {
     r.wing = to(r.wing, r.glide ? r.dive ? .4 : 1 : 0, dt * (r.glide ? 3.2 : 2.4)); r.mode = r.glide ? r.dive ? 'tuffo' : 'volo' : r.wing > .5 && r.air ? 'volo' : zk === 'water' ? 'acqua' : 'strada'; const wat = r.mode === 'acqua', vol = r.glide, fl_ = wat ? fluidOf(z) : null; r.fluid = wat ? z.fluid || 'acqua' : null; r.surf = to(r.surf, wat ? 1 : 0, dt * 3); r.muro = 0; let sx = 0; if (wat && !r.air) { const g = p.ground(r.s, r.x, X.time); sx = (p.ground(r.s, r.x + 1.6, X.time) - p.ground(r.s, r.x - 1.6, X.time)) / 3.2; r.muro = clamp((p.ground(r.s + 2.5, r.x, X.time) - g) / 2.5, -.4, .4); } if (wat) liquid(r, z, fl_, dt); else r.heat = 0;
     /* sterzo: il pollice comanda, ma con una velocità massima di variazione. Entra morbido, si raddrizza svelto */
     /* pollice nervoso: quando torni indietro lo sterzo ti anticipa e frena la deriva; il fondo corsa si apre solo se lo tieni */
-    const r0 = stun ? 0 : c.steer; r.dr = damp(r.dr, clamp((r0 - r.r0) / dt, -9, 9), 14, dt); r.r0 = r0; const ret = !r.drift && !vol && (r.dr * r0 < 0 || r.dr * r.sm < 0), raw = ret ? clamp(r0 + r.dr * .13 * as, -1, 1) : r0, rate = raw * r.sm < 0 ? 16 : Math.abs(raw) > Math.abs(r.sm) ? 5.3 : 14; r.hold = Math.abs(r.sm) > .6 && r.dr * r.sm > -.5 ? Math.min(1, r.hold + dt * 1.8) : Math.max(0, r.hold - dt * 5);
-    r.sm = to(r.sm, raw, rate * r.st.man * dt); const steer = r.sm * (r.drift || vol ? 1 : 1 - .3 * as * (1 - r.hold) * Math.abs(r.sm));
+    const r0 = stun ? 0 : c.steer; r.dr = damp(r.dr, clamp((r0 - r.r0) / dt, -9, 9), 14, dt); r.r0 = r0; const ret = !r.drift && !vol && (r.dr * r0 < 0 || r.dr * r.sm < 0), raw = ret ? clamp(r0 + r.dr * .13 * as, -1, 1) : r0, rate = raw * r.sm < 0 ? 26 : Math.abs(raw) > Math.abs(r.sm) ? r.human ? 12 : 5.3 : 18; r.hold = Math.abs(r.sm) > .6 && r.dr * r.sm > -.5 ? Math.min(1, r.hold + dt * 1.8) : Math.max(0, r.hold - dt * 5);
+    r.sm = to(r.sm, raw, rate * r.st.man * dt); const steer = r.sm * (r.drift || vol ? 1 : 1 - (r.human ? .08 : .3) * as * (1 - r.hold) * Math.abs(r.sm));
     /* surf: una curva piena carica il bordo (r.carv), cambiare lato la scarica in velocità. Serpeggiare rende, andare dritti no */
     if (wat && !r.air && go && !stun) { const a = Math.abs(r.sm), d = Math.sign(r.sm); if (a > .35) { if (r.carvS && r.carvS !== d && r.carv > .3) { boost(r, .25 + r.carv * .55, .95 + r.carv * .05, .6, r.carv > .8); stat('carv'); if (mine(r)) { snd('splash'); X.vib(10); } puff(r, 5 + r.carv * 9 | 0, fluidOf(r.zone).c, 10); r.carv = 0; } r.carvS = d; r.carv = Math.min(1, (r.carv || 0) + a * dt * 1.5); } else r.carv = Math.max(0, (r.carv || 0) - dt * .8); } else if (!wat) r.carv = 0;
     if (wat && !r.air) { if (Math.abs(r.sm) > .7) { const d = Math.sign(r.sm); if (r.carve && r.carve !== d && r.carT > 0) surfTrick(r, 'cutback', 1.8); r.carve = d; r.carT = .7; } }
@@ -370,12 +372,12 @@ function makePlay(X) {
     if (!r.drift && !rail && !r.led && !r.air) top *= 1 - .075 * clamp((Math.abs(kv) - 22) / 70, 0, 1) * (.3 + .7 * clamp(.5 - r.x * Math.sign(kv) / lim * .5, 0, 1)); // curva presa larga = si perde
     if (wat) top = top * (r.human ? .955 + .05 * Math.min(1, Math.abs(r.lv) / 9) + .03 * (r.carv || 0) : 1) * fl_.top * r.st.wat * (r.air ? 1 : 1 - r.muro * fl_.sal) + (+z.flow || 0); else if (zk === 'conveyor' && !r.air) top += +z.flow || 0; else if (zk === 'mud' && !r.air) top *= .74; else if (zk === 'ice') top *= 1.03;
     if (drp) top = Math.max(top, 66 + Math.min(10, r.airT * 5)) + (r.c.sy < 0 ? 6 : -9) * Math.abs(r.c.sy); else if (vol) top = top * 1.07 * (r.human && X.time - (r.rgT ?? -9) < 1.6 ? 1.04 : 1) * r.st.air + r.aero;
-    if (r.boost > 0) top = Math.max(top, VB * r.bk * lerp(1, ai, .85)); if (r.star > 0) top = Math.max(top, 79); if (rail || r.led) top = Math.max(top, 63); if (r.mag > 0) top *= 1.2; if (r.ink > 0) top *= .9; if (r.slow > 0 && r.star <= 0) top *= .62; if (stun) top = 22;
+    if (r.boost > 0) top = Math.max(top, VB * r.bk * lerp(1, ai, .85)); if (r.star > 0) top = Math.max(top, 79); if (rail || r.led) top = Math.max(top, 59); if (r.mag > 0) top *= 1.2; if (r.ink > 0) top *= .9; if (r.slow > 0 && r.star <= 0) top *= .62; if (stun) top = 22;
     if (!drp) top *= A.t.y < 0 ? 1 + Math.min(.6, -A.t.y) * .3 : 1 - Math.min(.55, A.t.y) * .17;
     if (ru && ru.topMult) top *= clamp(ru.topMult, .6, 1.3); top = Math.min(top, VMAX); const fl = p.flowAt ? p.flowAt(r.s, r.x, X.time) : null; if (fl != null && fl === fl && !r.air) top *= clamp(fl, .5, 1.5); top = go ? Math.max(12, top) : 0;
     /* niente pedali: si va avanti da soli. A tutto sterzo in una curva oltre il limite di aderenza il board striscia e rallenta: così la curva stretta si chiude, ma piano. Chi derapa la fa in velocità */
     if (r.human && go && !r.drift && !r.air && !vol && !rail && !r.led) top *= 1 - .3 * clamp((Math.abs(r.sm) - .72) / .28, 0, 1) * clamp((Math.abs(kv) * domanda(GU.strada, as) - 34) / 34, 0, 1);
-    r.v += (top - r.v) * (1 - Math.exp(-(r.v < top ? (r.boost > 0 ? 5.5 : vol ? 2.4 : 1.3 * r.st.acc + (A.t.y < -.08 ? -A.t.y * 2.4 : 0)) : r.slow > 0 ? 5 : r.boost > 0 ? 3 : 2.1) * dt)); if (r.v < .05) r.v = 0; if (zk === 'boostfloor' && !r.air && go) boost(r, .28, .98, r.boost > 0 ? 0 : .5);
+    r.v += (top - r.v) * (1 - Math.exp(-(r.v < top ? (r.botT > 0 ? .8 : r.boost > 0 ? 5.5 : vol ? 2.4 : 1.3 * r.st.acc + (A.t.y < -.08 ? -A.t.y * 2.4 : 0)) : r.slow > 0 ? 5 : r.boost > 0 ? 3 : 2.1) * dt)); if (r.v < .05) r.v = 0; if (zk === 'boostfloor' && !r.air && go) boost(r, .28, .98, r.boost > 0 ? 0 : .5);
     if (r.mag > 0) { const t = r.magT, d = t ? t.prog - r.prog : 0; if (!t || d < 5 || d > 260) { r.mag = 0; if (t && d < 9) { boost(r, .9, 1.02); say(r, 'Fionda'); } } }
     /* laterale: un'unica velocità r.lv, sempre continua. Il centro della carreggiata è il riferimento, la curva spinge fuori e l'aiuto ne assorbe una parte */
     r.wall = 0; const push = r.air || vol ? kv * .02 : CF * kv * (1 - .56 * as) * (zk === 'ice' ? 1.15 : 1) + (wat && !r.air ? sx * fl_.onda - corrente(r.s, X.time) * fl_.corr : 0) + (mod() === 'vento' ? vento(X.time) * -6 : 0), LM = LATV * r.st.man * clamp(r.v / 46, .25, 1.06); let q = 0;
@@ -407,10 +409,11 @@ function makePlay(X) {
         else if (!r.air) {
           if (c.jump && !stun && r.v > 26 && r.wallT < 3) { // parete: tieni Salto sul bordo
             r.wall = sd; r.wallT += dt; if (!r.wallOn) { r.wallOn = true; combo(r, 'wall', 'Wallride', 90); stat('wallride'); if (mine(r)) snd('wall'); } r.combo.t = .75; r.combo.score += 80 * dt; r.en = Math.min(100, r.en + 7 * dt); spark(r, sd * .8); r.lv = sd * .5;
-          } else if (r.human && out > 2.5 && !(r.urtoT > X.time) && r.star <= 0) { // urto: più lo prendi di petto più perdi, e rimbalzi dentro
-            const k = clamp((out - 2.5) / 13, 0, 1) * (as > .75 ? .5 : 1); botta(r, 'urto', k, sd); r.lv = -sd * (2.5 + out * .3); r.x = sd * (lim - .12); r.edgeT += dt;
-          } else { r.edgeT += dt; if (out > 0) r.lv = 0; if (r.human) r.v -= Math.max(0, r.v - 20) * 2.6 * dt; r.v -= r.v * .42 * dt; if (!wat) r.scr = .12; if (mine(r) && X.now - r.dbg > .35) { r.dbg = X.now; snd(wat ? 'splash' : 'bump'); bump(.12); } if (r.human) spark(r, sd * .8, 1); }
-        } else if (out > 0) { if (r.human && vol && out > 4 && !(r.urtoT > X.time)) { botta(r, 'urto volo', clamp(out / 22, .15, .7), sd); r.lv = -sd * (4 + out * .4); } else r.lv = 0; }
+          } else if (r.human) { /* bordo: ci si struscia, non ci si pianta. Un tocco all'impatto secondo quanto era deciso, poi velocità che cala finché resti a contatto; lo sterzo verso l'interno stacca subito */
+            if (out > 3 && !(r.urtoT > X.time) && r.star <= 0) { const k = clamp((out - 3) / 20, 0, 1) * (as > .75 ? .5 : 1); r.v *= 1 - .16 * k; r.urtoT = X.time + .35; stat('urto'); if (k > .45) endDrift(r, false); if (mine(r)) { snd(wat ? 'splash' : 'bump'); bump(.06 + k * .14); X.vib(8 + 14 * k | 0); } spark(r, sd * .8, 2 + 4 * k | 0); }
+            if (out > 0) r.lv = damp(r.lv, 0, 16, dt); r.edgeT += dt; r.boost = Math.max(0, r.boost - dt * 1.5); r.v -= Math.max(0, r.v - 24) * 1.15 * dt * (steer * sd > .15 ? 1.35 : 1); if (!wat) r.scr = .12; spark(r, sd * .8, 1);
+          } else { r.edgeT += dt; if (out > 0) r.lv = 0; r.v -= r.v * .42 * dt; if (!wat) r.scr = .12; if (mine(r) && X.now - r.dbg > .35) { r.dbg = X.now; snd(wat ? 'splash' : 'bump'); bump(.12); } }
+        } else if (out > 0) { r.lv = r.human ? damp(r.lv, 0, 14, dt) : 0; if (r.human && vol) { if (out > 5 && !(r.urtoT > X.time)) { r.urtoT = X.time + .35; stat('urto volo'); } r.v -= Math.max(0, r.v - 30) * .9 * dt; } }
       } else if (p === main) { tryJoin(r, dt); if (r.path !== p) return finishStep(r, dt, go); }
     }
     if (r.human && !rail && !r.led) r.th = damp(r.th, clamp(r.lv / Math.max(24, r.v) * .75 + (r.om || 0) * .16, -.5, .5), 16, dt); else r.th = rail || r.led ? damp(r.th, 0, 10, dt) : clamp((r.lv + (r.air || wat ? 0 : push)) / Math.max(24, r.v), -.5, .5);
@@ -450,7 +453,7 @@ function makePlay(X) {
     if (r.h > 0 || r.vy > 0) { r.vy -= 19 * dt; r.h += r.vy * dt; if (r.h <= 0) { r.h = 0; r.vy = 0; railLand(r); } } else if (r.grind) { r.grind.t += dt; cambia(r); r.combo.score += 60 * dt; r.en = Math.min(100, r.en + 6 * dt); }
     runTrick(r, dt); r.combo.t = Math.max(r.combo.t, .5);
   }
-  const TIMERS = ['stun', 'inv', 'shield', 'boost', 'star', 'mag', 'slow', 'jcd', 'ink', 'flick', 'dhop', 'hopT', 'actT', 'wvT', 'dlT', 'hitT', 'nmT', 'recG', 'surfT', 'carT'];
+  const TIMERS = ['botT', 'stun', 'inv', 'shield', 'boost', 'star', 'mag', 'slow', 'jcd', 'ink', 'flick', 'dhop', 'hopT', 'actT', 'wvT', 'dlT', 'hitT', 'nmT', 'recG', 'surfT', 'carT'];
   /* volo: stick su = sali (piano), giù = picchiata (veloce). Il corridoio è morbido e verso la fine ti riporta giù da solo */
   function glideStep(r, dt) {
     /* comando diretto: stick su = sali, giù = scendi, lasciato = tieni la quota. Salto = colpo d'ala, Derapa = avvitamento.
@@ -617,7 +620,7 @@ function makePlay(X) {
       if (dh > a.hgt * sc * .6 && r.vy < 0 && !r.glide) { fly(r, 12, true); stat('rimbalzo'); if (!(r.actT > 0)) { r.actT = .4; urtoA(r, a, i); } continue; }
       if (r.led || r.path.kind === 'rail') { if (!(r.actT > 0)) { r.actT = .7; r.v *= .6; urtoA(r, a, i); } continue; }
       const sd = dx < 0 ? -1 : 1, lim = limS(r.path, r.s), l = Math.hypot(dx, d) || 1, fr = clamp(d / l, 0, 1), via = a.c[j + 1] + sd * Math.sqrt(Math.max(0, Q * Q - d * d)) * 1.01, lib = Math.abs(via) < lim; // fr: 1 = preso in pieno
-      if (!(r.actT > 0) && r.star <= 0) { const scudo = r.shield > 0; if (scudo) r.shield = 0; if (r.human) botta(r, 'attore:' + a.hit, scudo ? .1 : clamp(.25 + fr * .85, 0, 1) * clamp(r.v / 50, .3, 1), -sd); else { r.v *= lerp(.85, .5, fr); endDrift(r, false); } r.actT = .45; urtoA(r, a, i); }
+      if (!(r.actT > 0) && r.star <= 0) { const scudo = r.shield > 0; if (scudo) r.shield = 0; if (r.human) scudo ? botta(r, 'attore:' + a.hit, .1, -sd) : botta(r, 'attore:' + a.hit, clamp(.3 + fr * .85, 0, 1) * clamp(r.v / 42, .4, 1), -sd, true); else { r.v *= lerp(.85, .5, fr); endDrift(r, false); } r.actT = .45; urtoA(r, a, i); }
       r.lv = (lib ? sd : -sd) * Math.max(Math.abs(r.lv) * .3, 7); if (fr > .8 && d > 0) { const t = Math.sqrt(Math.max(0, Q * Q - dx * dx)); let s1 = r.s - t + d; if (r.path === main) { if (s1 < 0) { s1 += L; r.lap--; } } else s1 = Math.max(0, s1); sposta(r, s1, r.x); r.v = Math.min(r.v, 14); } else sposta(r, r.s, clamp(via, -lim, lim));
     } }
   }
@@ -629,8 +632,8 @@ function makePlay(X) {
   function scena(r, dt) {
     if (!P.sol || r.fall || r.path.kind === 'rail' || r.led || !r.human) return; const l = celle(r, r.s); if (!l) return; for (const [a, b, h0, h1] of l) { if (r.x < a - .2 || r.x > b + .2 || r.h < h0 - .9 || r.h > h1) continue;
       const lim = limS(r.path, r.s), dl = r.x - a, dr = b - r.x, sx = a - .5 > -lim, dx_ = b + .5 < lim, sd = sx && (dl < dr || !dx_) ? -1 : dx_ ? 1 : 0, larg = Math.min(dl, dr);
-      if (larg < .7 && sd) { if (!(r.actT > 0)) { botta(r, 'scena di striscio', .15, -sd); r.actT = .35; } sposta(r, r.s, sd < 0 ? a - .25 : b + .25); r.lv = sd * 5; return; }
-      if (!(r.actT > 0)) { botta(r, 'scena', clamp(r.v / 55, .2, .95), 0); r.actT = .6; } let s1 = r.s - Math.max(1.4, r.v * dt * 1.5); if (r.path === main && s1 < 0) { s1 += L; r.lap--; } else s1 = Math.max(0, s1); sposta(r, s1, r.x); r.v = Math.min(r.v, 10); if (sd) r.lv = sd * 9; else if (r.glide) r.vy = r.h > (h0 + h1) / 2 ? 9 : -9; else if (!r.air) fly(r, 11, false); return; }
+      if (larg < .7 && sd) { if (!(r.actT > 0)) { botta(r, 'scena di striscio', .1, -sd, true); r.actT = .35; } sposta(r, r.s, sd < 0 ? a - .25 : b + .25); r.lv = sd * 5; return; }
+      if (!(r.actT > 0)) { botta(r, 'scena', clamp(r.v / 42, .35, 1), 0, true); r.actT = .6; } let s1 = r.s - Math.max(1.4, r.v * dt * 1.5); if (r.path === main && s1 < 0) { s1 += L; r.lap--; } else s1 = Math.max(0, s1); sposta(r, s1, r.x); r.v = Math.min(r.v, 10); if (sd) r.lv = sd * 9; else if (r.glide) r.vy = r.h > (h0 + h1) / 2 ? 9 : -9; else if (!r.air) fly(r, 11, false); return; }
   }
   function urtoA(r, a, i) { if (a.bump) a.bump[i] = X.time; if (a.onHit) a.onHit(r, i, X.time); if (a.hit !== 'spin') { r.hk = a.hit === 'launch' ? 'launch' : 'bounce'; r.hitT = Math.max(r.hitT, .35); puff(r, 8, [0xffffff, r.d.glow]); } else { r.hk = 'spin'; r.hitT = 0; } if (mine(r)) { snd(a.sound || (a.hit === 'spin' ? 'bonk' : 'bounce')); bump(.35); X.vib(25); } }
   const T0 = () => X.time;
@@ -659,7 +662,7 @@ function makePlay(X) {
     let tx = a.x * (p === main ? 1 : .35) + clamp(B.k * 200, -.5, .5) * W, press = false; a.want = null;
     if (r.glide) {
       let g = null, bd = 90; for (const q of P.rings) { const d = wrap(q.s - r.s); if (d > 2 && d < bd) { bd = d; g = q; } } if (g) { c.steer = clamp((g.x - r.x) * .12 - r.lv * .035, -1, 1); c.sy = clamp((g.h - r.h - .8) * .24 - r.vy * .03 + .15, -1, 1); if (g.h - r.h > 7 && r.flap <= 0) c.je = true; } else { c.steer = clamp((a.x - r.x) * .1, -1, 1); c.sy = r.h > 11 ? -.4 : r.h < 7 ? .6 : .2; }
-      if (r.human) { const gg = guTipo(r, ''), v = Math.max(8, r.v), K = A.k * .6 + B.k * .4, tx = g ? g.x : 0, T = g ? clamp(bd / v, .6, 2) : 1.5, w = gg.dem * lerp(1, .5, assist(r)) * K * v + (clamp((tx - r.x) / T * 1.3, -16, 16) - r.lv) / v * 5; c.steer = clamp(w / sterzata(gg, v, K * v * Math.sign(w), r.st.man), -1, 1); }
+      if (r.human) { const gg = guTipo(r, ''), v = Math.max(8, r.v), K = A.k * .6 + B.k * .4, tx = g ? g.x : 0, T = g ? clamp(bd / v, .6, 2) : 1.5, w = gg.dem * lerp(1, .5, assist(r)) * K * v + (clamp((tx - r.x) / T * 1.3, -16, 16) - r.lv) / v * 5; c.steer = stick(gg, v, w * v, r.lv, r.st.man * r.st.air); }
       c.drift = c.jump = false; itemAI(r, dt, M_); return;
     }
     if (p === main) {
@@ -677,7 +680,7 @@ function makePlay(X) {
     const kv = B.k * r.v * r.v, dv = r.drift, need = CF * kv * (1 - .56 * assist(r)) / (LATV * r.st.man * clamp(r.v / 46, .25, 1.06));
     if (dv) c.steer = dv * clamp((tx - r.x) * dv * .2 + .15, -.5, 1); else c.steer = clamp((tx - r.x) * .13 - r.lv * .022 + need, -1, 1);
     if (r.human) { /* pilota di prova e fine gara: guida davvero, con sterzo, gas e freno */
-      const g = guTipo(r, r.zone ? r.zone.k : ''), v = Math.max(8, r.v), D = domanda(g, assist(r)), kk = A.k * .6 + B.k * .4, vd = clamp((tx - r.x) * 1.25, -13, 13), w = D * kk * v + (vd - r.lv) / v * 5; c.steer = clamp(w / Math.max(.2, sterzata(g, v, kk * v * Math.sign(w), r.st.man)), -1, 1); if (r.drift) { const d = r.drift, C = g.cur * Math.max(0, kk * v * d) * D; c.steer = d * clamp((w * d - .42 * g.w0 * r.st.man - .75 * C) / (.62 * g.w0 * r.st.man + .5 * C), -.85, 1); }
+      const g = guTipo(r, r.zone ? r.zone.k : ''), v = Math.max(8, r.v), D = domanda(g, assist(r)), kk = A.k * .6 + B.k * .4, vd = clamp((tx - r.x) * 1.25, -13, 13), w = D * kk * v + (vd - r.lv) / v * 5; c.steer = g === GU.derapa ? 0 : stick(g, v, w * v, r.lv, r.st.man * (r.air ? r.st.air : 1)); if (r.drift) { const d = r.drift, C = g.cur * Math.max(0, kk * v * d) * D; c.steer = g !== GU.derapa ? c.steer : d * clamp((w * d - .42 * g.w0 * r.st.man - .75 * C) / (.62 * g.w0 * r.st.man + .5 * C), -.85, 1); }
     }
     c.drift = !r.human && !r.air && !a.want && (dv ? B.k * dv > .004 && r.dl < 1.2 + M_[2] * 2 || r.dl < 1 && r.dt < .9 && B.k * dv > -.002 : Math.abs(kv) > 24 && Math.abs(A.k) > .004 && Math.random() < dt * (3 + 5 * D.b)); if (c.drift && !dv) c.steer = Math.sign(B.k) * Math.max(.4, Math.abs(c.steer));
     if (Math.abs(r.x) > lim - .4 && !r.air && p.kind !== 'rail' && !a.want && !(p.pipeAt && p.pipeAt(r.s) > .5) && r.mode === 'strada') { a.wr = a.wr || (Math.random() < M_[1] * .12 ? .5 + Math.random() : 0); if (a.wr > 0) press = true; } a.wr = Math.max(0, (a.wr || 0) - dt);
@@ -720,7 +723,7 @@ function makePlay(X) {
     P.shift = R() * 10; for (const z of P.haz) z.p0 == null ? z.p0 = z.p || 0 : 0; for (const z of P.haz) z.p = z.p0 + P.shift; for (const r of X.riders) r.ev = P.ev.n; actorsAt(0);
   }
   /* campi aggiunti a ogni rider */
-  const fields = () => ({ item2: null, itemN: 1, aero: 0, flap: 0, rollT: 0, rollB: false, star: 0, mag: 0, magT: null, slow: 0, ink: 0, jcd: 0, wall: 0, wallT: 0, wallOn: false, led: null, grind: null, pipe: false, sm: 0, lv: 0, gr: 0, gv: GRAV, tm: 9, up: false, rep: {}, score: 0, lapT: 0, urtoT: 0, railN: 0, rtOk: false, combo: { n: 0, real: 0, score: 0, mult: 1, t: 0, name: '' }, ev: P.ev.n, zone: null, mode: 'strada', glide: false, glideEnd: false, wing: 0, use: null, sec: 0, secs: [], hop: false, real: false, hopN: 0, hopT: 0, flick: 0, fd: 0, dhop: 0, dt: 0, ds: 0, dbtn: false, dlT: 0, wvT: 0, actT: 0, airT: 0, dive: false, dim: null, xf: 0, netX: -9, r0: 0, dr: 0, hold: 0, flow: 0, flowOn: false, mus: 1, dirty: 0, lineN: 0, nmT: 0, recX: false, recC: false, recG: 0, surfT: 0, fat: 0, carve: 0, carT: 0, wave: false, surf: 0, fluid: null, heat: 0, muro: 0, hk: null, hitT: 0, edgeT: 0, ok: 0, rg: -1 });
+  const fields = () => ({ item2: null, itemN: 1, aero: 0, flap: 0, rollT: 0, rollB: false, star: 0, mag: 0, magT: null, slow: 0, botT: 0, ink: 0, jcd: 0, wall: 0, wallT: 0, wallOn: false, led: null, grind: null, pipe: false, sm: 0, lv: 0, gr: 0, gv: GRAV, tm: 9, up: false, rep: {}, score: 0, lapT: 0, urtoT: 0, railN: 0, rtOk: false, combo: { n: 0, real: 0, score: 0, mult: 1, t: 0, name: '' }, ev: P.ev.n, zone: null, mode: 'strada', glide: false, glideEnd: false, wing: 0, use: null, sec: 0, secs: [], hop: false, real: false, hopN: 0, hopT: 0, flick: 0, fd: 0, dhop: 0, dt: 0, ds: 0, dbtn: false, dlT: 0, wvT: 0, actT: 0, airT: 0, dive: false, dim: null, xf: 0, netX: -9, r0: 0, dr: 0, hold: 0, flow: 0, flowOn: false, mus: 1, dirty: 0, lineN: 0, nmT: 0, recX: false, recC: false, recG: 0, surfT: 0, fat: 0, carve: 0, carT: 0, wave: false, surf: 0, fluid: null, heat: 0, muro: 0, hk: null, hitT: 0, edgeT: 0, ok: 0, rg: -1 });
   /* partenza a razzo: 0.55..0.96 di carica è perfetto, troppo a lungo surriscalda */
   function launchStart(r) { r.v = 12; r.lapT = 0; if (r.human) { if (r.held && r.ch > .5) { const top = r.ch < .97; boost(r, top ? 1.7 : .9, top ? 1.06 : .95, top ? 1.8 : .8, true); say(r, top ? 'Partenza a razzo' : 'Buona partenza'); if (top) snd('boost'); } } else if (Math.random() < .5) boost(r, .5 + Math.random() * .9, .97); r.held = false; r.ch = 0; }
   const announce = () => { if (P.ev.id !== 'classica') X.say('Evento: ' + P.ev.n, 'tip'); };
