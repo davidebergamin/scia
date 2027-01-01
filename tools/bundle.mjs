@@ -14,7 +14,7 @@ fs.rmSync(OUT, { recursive: true, force: true }); const all = walk(SRC), keep = 
 for (const f of keep) { const q = path.join(OUT, f); fs.mkdirSync(path.dirname(q), { recursive: true }); fs.copyFileSync(path.join(SRC, f), q); }
 
 /* tabella dello spazio libero (tools/spazio.js): la carica game.js da solo, con la sua versione */
-const SPZ = 'maps/spazio.js'; if (keep.includes(SPZ)) { const g = path.join(OUT, 'game.js'), t = fs.readFileSync(g, 'utf8'); if (!t.includes(`'${SPZ}'`)) die('game.js non carica più ' + SPZ); fs.writeFileSync(g, t.replace(`'${SPZ}'`, `'${SPZ}?v=${sha(fs.readFileSync(path.join(OUT, SPZ))).slice(0, 10)}'`)); } else console.warn('ATTENZIONE: manca maps/spazio.js, lanciare node tools/spazio.js');
+const TAB = ['maps/spazio.js', 'maps/solidi.js']; for (const SPZ of TAB) if (keep.includes(SPZ)) { const g = path.join(OUT, 'game.js'), t = fs.readFileSync(g, 'utf8'); if (!t.includes(`'${SPZ}'`)) die('game.js non carica più ' + SPZ); fs.writeFileSync(g, t.replace(`'${SPZ}'`, `'${SPZ}?v=${sha(fs.readFileSync(path.join(OUT, SPZ))).slice(0, 10)}'`)); } else console.warn(`ATTENZIONE: manca ${SPZ}, lanciare node tools/${path.basename(SPZ)}`);
 
 /* index.html: via gli script esclusi, versione su quelli rimasti */
 const ip = path.join(OUT, 'index.html'); let html = fs.readFileSync(ip, 'utf8'); const used = [];
@@ -27,10 +27,10 @@ fs.writeFileSync(ip, html); if (!used.length) die('nessuno script trovato in ind
 /* controlli */
 for (const f of keep.filter(f => f.endsWith('.js'))) { const r = spawnSync(process.execPath, ['--check', path.join(OUT, f)], { encoding: 'utf8' }); if (r.status) die(`${f} non si compila\n${r.stderr}`); }
 for (const m of html.matchAll(/(?:href|src)="([^"#:?]+\.(?:png|svg|webmanifest|css|jpg|webp|mp4|html))"/g)) if (!fs.existsSync(path.join(OUT, m[1].replace(/^\//, '')))) die(`index.html chiede ${m[1]}, che non esiste`);
-const maps = keep.filter(f => f !== SPZ && /^maps\/[a-z0-9-]+\.js$/.test(f)), lost = maps.filter(f => !used.includes(f)); if (lost.length) die('mappe non caricate da index.html: ' + lost.join(', '));
+const maps = keep.filter(f => !TAB.includes(f) && /^maps\/[a-z0-9-]+\.js$/.test(f)), lost = maps.filter(f => !used.includes(f)); if (lost.length) die('mappe non caricate da index.html: ' + lost.join(', '));
 const srv = (await import(path.join(ROOT, 'src/tracks.js'))).TRACKS, ids = maps.map(f => f.slice(5, -3)).sort(), known = Object.keys(srv).sort(); if (ids.join() !== known.join()) die(`mappe (${ids}) diverse da src/tracks.js (${known})`);
 for (const id of ids) { const m = /\blaps:\s*(\d+)/.exec(fs.readFileSync(path.join(OUT, 'maps', id + '.js'), 'utf8')), n = m ? +m[1] : 3; if (n !== srv[id].laps) die(`${id}: ${n} giri nella mappa, ${srv[id].laps} in src/tracks.js`); }
-const idle = keep.filter(f => f.endsWith('.js') && f !== SPZ && !used.includes(f)); if (idle.length) console.warn('ATTENZIONE, script copiati ma non caricati: ' + idle.join(', '));
+const idle = keep.filter(f => f.endsWith('.js') && !TAB.includes(f) && !used.includes(f)); if (idle.length) console.warn('ATTENZIONE, script copiati ma non caricati: ' + idle.join(', '));
 
 /* manifesto: _headers non è un file da caricare, va nella configurazione degli asset */
 const man = {}; let tot = 0; for (const f of walk(OUT).sort()) {

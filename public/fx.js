@@ -155,21 +155,23 @@ float z=min(s*(.55+fract(iR.w*13.)*.9),-m.z*.034/projectionMatrix[1][1]);vec3 r=
     v.toArray(A.iP.array, i * 3); F.t.toArray(A.iD.array, i * 3); w.toArray(A.iS.array, i * 3); const c = pal3[i % 3], j = i * 4; A.iC.array[j] = c.r; A.iC.array[j + 1] = c.g; A.iC.array[j + 2] = c.b; A.iC.array[j + 3] = ground ? .6 : .35 + rnd() * .45; S.dirty = true;
   }
   function streaks(me, st) {
-    const on = st === 'race' && !!me, u = S.m.material.uniforms; streakA = damp(streakA, on ? Math.pow(clamp((me.v - 26) / 46, 0, 1.2), .95) * (calm ? .25 : 1) : 0, 6, .016); S.m.visible = streakA > .012; if (!S.m.visible || !me) return;
+    const on = st === 'race' && !!me, u = S.m.material.uniforms; streakA = damp(streakA, on ? (me.boost > 0 ? .4 : 0) * (calm ? .4 : 1) : 0, 6, .016); S.m.visible = streakA > .012; if (!S.m.visible || !me) return;
     const P = S.A.iP.array; cam.getWorldDirection(z); for (let i = 0; i < SN; i++) { const x = P[i * 3] - cam.position.x, y = P[i * 3 + 1] - cam.position.y, q = P[i * 3 + 2] - cam.position.z, d = x * z.x + y * z.y + q * z.z; if (d < -7 || x * x + y * y + q * q > 32000) spawnS(i, me, d < -7 && d > -60); }
     u.a.value = streakA; u.t.value = now % 600; u.wv.value = damp(u.wv.value, mode === 'volo' ? 1 : 0, 3, .016); u.L.value = .8 + me.v * .055 + (me.boost > 0 ? 2.4 : 0) + u.wv.value * 5; if (S.dirty) { S.dirty = false; for (const n in S.A) S.A[n].needsUpdate = true; }
   }
 
   /* ---------- aspetto: ogni mappa sceglie, il resto si adatta da solo ---------- */
-  const LK = { ink: .85, inkFar: 95, inkW: 1.25, sat: 1.14, con: .2, lift: 0, bloom: .7, th: 1.12, split: 1, half: 0, paper: .25, rays: 1, flare: 1, ana: .25, wet: 0, cav: .75, rim: .6, vig: .22, cau: 0, drops: 0, ca: 1, wob: 0 }, LN = Object.keys(LK);
+  const LK = { ink: .85, inkFar: 95, inkW: 1.25, sat: 1.12, con: .16, lift: 0, bloom: .45, th: 1.2, split: .6, half: 0, paper: 0, rays: .5, flare: 0, ana: 0, wet: 0, cav: .7, rim: .6, vig: .08, cau: 0, drops: 0, ca: 0, wob: 0 }
+  /* v3.5: effetti di schermo tolti ovunque (aberrazione, riflessi d'obiettivo, retino, gocce, vignetta forte, pioggia di particelle): conta vedere la strada */
+  const TETTO = { bloom: .55, half: 0, ana: 0, flare: 0, ca: 0, wob: 0, drops: 0, paper: 0, vig: .1, rays: .5, wet: .35 }, LN = Object.keys(LK);
   const LOOKS = {
     baia: { sat: 1.18, rays: 1.3, weather: ['polvere', .5] }, miniera: { half: .4, bloom: .9, cav: 1, shadow: 0x2a1a50, weather: ['polvere', .6] }, castello: { half: .5, ana: .3, shadow: 0x1c1a5a, light: 0xffc890, weather: ['lucciole', .5] }, neon: { ana: .7, wet: .9, bloom: .95, half: .25, sat: 1.2, light: 0xff9ad8, shadow: 0x0a2a6a, rim: .8, weather: ['pioggia', .9] },
     giungla: { cav: 1, rays: 1.4, sat: 1.18, shadow: 0x0c4a5a, light: 0xffe08a, weather: ['foglie', .7] }, lunapark: { ana: .5, bloom: .95, half: .45, weather: ['coriandoli', .35] }, ghiaccio: { ink: .75, con: .24, shadow: 0x2a4ab8, light: 0xfff0dc, weather: ['neve', .8] }, cosmo: { ana: .6, bloom: 1, half: .2, inkFar: 120, weather: ['stelline', .6] }
   };
   const L0 = { ...LK }, L = { ...LK }, Lz = { on: null }; const shC = new V3(), hiC = new V3(), shT = new V3(), hiT = new V3(), lookSrc = { d: null };
   const tint = (c, k, o) => { const m = (c.r + c.g + c.b) / 3; o.set(c.r - m, c.g - m, c.b - m); const l = o.length(); o.multiplyScalar(l > .001 ? k / Math.max(l, .25) : 0); };
-  function setLook(o, snap) { const p = def && def.pal || {}; for (const k of LN) L0[k] = o[k] != null ? +o[k] : LK[k]; tint(cc.set(o.shadow != null ? o.shadow : p.top || 0x224466), .075 * L0.split, shT); tint(cc.set(o.light != null ? o.light : p.sun || 0xfff0d0), .06 * L0.split, hiT); if (o.inkCol != null) { cc.set(o.inkCol); FU.ic.value.set(cc.r, cc.g, cc.b); } else FU.ic.value.set(.10, .05, .14); if (snap) { Object.assign(L, L0); shC.copy(shT); hiC.copy(hiT); } }
-  const setWx = o => { if (!o) { wx.nk = ''; return; } const a = Array.isArray(o); const k = a ? o[0] : o; wx.nk = WX[k] ? k : ''; wx.nn = a ? o[1] ?? .7 : .7; };
+  function setLook(o, snap) { const p = def && def.pal || {}; for (const k of LN) { L0[k] = o[k] != null ? +o[k] : LK[k]; if (k in TETTO) L0[k] = Math.min(L0[k], TETTO[k]); } tint(cc.set(o.shadow != null ? o.shadow : p.top || 0x224466), .075 * L0.split, shT); tint(cc.set(o.light != null ? o.light : p.sun || 0xfff0d0), .06 * L0.split, hiT); if (o.inkCol != null) { cc.set(o.inkCol); FU.ic.value.set(cc.r, cc.g, cc.b); } else FU.ic.value.set(.10, .05, .14); if (snap) { Object.assign(L, L0); shC.copy(shT); hiC.copy(hiT); } }
+  const setWx = o => { if (!o) { wx.nk = ''; return; } const a = Array.isArray(o); const k = a ? o[0] : o; wx.nk = WX[k] ? k : ''; wx.nn = (a ? o[1] ?? .7 : .7) * .3; };
 
   /* ---------- modo dell'ambiente: strada, acqua, volo, under, dim ---------- */
   let mode = 'strada', modeMan = null, zl = null, under = 0, drops = 0, pk = 0, pkMan = false, wetPrev = false, inDim = null; const pc = new THREE.Color(0xffffff);
@@ -413,7 +415,7 @@ a=min(a,1.)*c.a;if(a<.01)discard;gl_FragColor=vec4(k*1.2,a);${OUT}}` }), 4.5, ne
       hz = damp(hz, st === 'race' && r && !calm ? (r.boost > 0 ? 1 : spd * .2) : 0, 6, dt); if (FU.fl.value.w > 0) FU.fl.value.w = Math.max(0, FU.fl.value.w - dt * 3);
       const race = st === 'race' && r, s = race ? Math.pow(clamp((r.v - 34) / 43, 0, 1.17), 1.3) : 0, b = race && r.boost > 0 ? 1 : 0;
       if (race && (wx.k === 'pioggia') && wx.a > .3 && mode !== 'volo' && under < .3) for (let i = 0; i < 2; i++) if (rnd() < dt * 45) { r.path.at(r.s + 9 + rnd() * 40, F); const h = (r.path.hwAt ? r.path.hwAt(r.s) : 8), x = (rnd() * 2 - 1) * h; v.copy(F.p).addScaledVector(F.r, x).addScaledVector(F.u, .15 + Math.max(0, r.path.ground(r.s + 20, x) || 0)); parts.emit(v.x, v.y + .15, v.z, 0, 0, 0, 0xcfeaff, .2, .14, 0, SH.corona); }
-      FU.bl.value = damp(FU.bl.value, calm ? 0 : (s * .11 + b * .04 + tun * s * .03) * (FU.as.value > 1 ? .42 : 1), 6, dt); FU.ca.value = damp(FU.ca.value, calm ? 0 : (s * .009 + b * .008) * L.ca, 6, dt); FU.vg.value = damp(FU.vg.value, L.vig + s * .14 + tun * .12, 6, dt);  FU.tm.value = t % 60; FU.sp.value = damp(FU.sp.value, calm ? 0 : b * .55, b ? 9 : 5, dt);
+      FU.bl.value = damp(FU.bl.value, calm ? 0 : (b * .035) * (FU.as.value > 1 ? .42 : 1), 6, dt); FU.ca.value = damp(FU.ca.value, calm ? 0 : (s * .009 + b * .008) * L.ca, 6, dt); FU.vg.value = damp(FU.vg.value, L.vig, 6, dt);  FU.tm.value = t % 60; FU.sp.value = damp(FU.sp.value, calm ? 0 : b * .28, b ? 9 : 5, dt);
       FU.sat.value = L.sat; FU.con.value = L.con; FU.lf.value = L.lift; FU.bk.value = L.bloom; mBright.uniforms.th.value = L.th; mUp.uniforms.an.value = L.ana; mUp.uniforms.ry.value = L.rays; FU.sh.value.copy(shC); FU.hi.value.copy(hiC); FU.wt.value = L.wet; FU.cu.value = Math.max(L.cau, under * .8); FU.un.value = calm ? 0 : Math.max(under, L.wob); FU.dr.value = Math.max(drops, wx.k === 'pioggia' ? L.drops * wx.a : 0); FU.pt.value.w = pk;
     },
     drop() { if (q <= 0) return false; q--; alloc(); return true; },
