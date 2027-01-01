@@ -74,3 +74,7 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 - Derapata (`GU.derapa`): lo stick decide la velocità laterale anche qui; a stick fermo tiene la linea. In derapata lo stick ha sempre la corsa piena (`inp.d`).
 - Sensibilità: il vecchio 0,7x è il nuovo normale (`BASE` in game.js); i valori salvati si convertono da soli (`sv`).
 - Online: v3.9 su scia (commit cb09e93). Da ora si pubblica sempre direttamente su scia. Record non toccati.
+
+## v3.10 (1/1/2027, richieste di Davide): sterzo più morbido
+- Sensibilità di base -11% (`BASE` .62). Derapata: `lat` 11,5 (era 17), e girando dall'altra parte cambia lato in 0,2 s (prima 0,6 e solo a fondo corsa).
+- Online su scia.

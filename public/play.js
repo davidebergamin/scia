@@ -230,7 +230,7 @@ function makePlay(X) {
       /* parte sempre: verso dello sterzo anche se appena accennato; senza sterzo, dopo un attimo, verso della curva. Premuta in aria, aggancia all'atterraggio */
       const d = Math.abs(c.steer) > .05 ? Math.sign(c.steer) : r.dbt > .1 ? Math.abs(k) > .0025 ? Math.sign(k) : Math.abs(r.lv) > 1.5 ? Math.sign(r.lv) : 0 : 0; if (c.drift && !r.air && d && r.v > 18) startDrift(r, d); r.dbtn = c.drift; return; } r.dbtn = c.drift;
     if (!c.drift || r.v < 14) return endDrift(r, true); r.dt += dt;
-    if (c.steer * r.drift < (r.human ? -.97 : -.55) && k * r.drift < .002) { r.ds += dt; if (r.ds > (r.human ? .6 : .16)) { startDrift(r, -r.drift, r.dl * .8); stat('cambio'); return; } } else r.ds = 0;
+    /* giri dall'altra parte: la derapata cambia lato con te */ if (c.steer * r.drift < (r.human ? -.5 : -.55) && k * r.drift < (r.human ? .009 : .004)) { r.ds += dt; if (r.ds > (r.human ? .2 : .16)) { startDrift(r, -r.drift, r.dl * .8); stat('cambio'); return; } } else r.ds = 0;
     if (r.air) return; const a = r.dl | 0, turn = clamp(k * r.drift * 42, 0, 1), inn = clamp(r.x * r.drift / lim, 0, 1);
     if (r.human) r.en = Math.min(100, r.en + dt * (9 + 9 * turn + 3 * a)); r.dl = Math.min(3, r.dl + dt * (r.dl < 1 ? 1.45 : 1) * (.34 + .95 * turn + .45 * inn * turn + .2 * Math.max(0, steer * r.drift) * turn)); if ((r.dl | 0) > a) { stat('livello' + (r.dl | 0)); r.dlT = .3; if (mine(r)) { snd('drift' + (r.dl | 0)); X.vib(10 + 5 * (r.dl | 0)); } }
   }
@@ -297,7 +297,7 @@ function makePlay(X) {
      dem quanta curva tocca al giocatore (1 = tutta; .7 = la pista aiuta, resta da sterzare ma non si lotta), dri quanto in fretta il muso si raddrizza a stick lasciato, max angolo massimo */
   const GU = {
     /* v3.6: lo stick decide la VELOCITÀ laterale, non una rotazione che si accumula. lat m/s a fondo corsa, k quanto in fretta ci si arriva (e ci si raddrizza a stick lasciato), grip spinta massima: una curva più stretta di così si fa solo derapando */
-    strada: { lat: 22, k: 9.5, grip: 220, dem: .6, max: .62 }, aria: { lat: 24, k: 8, grip: 170, dem: .6, max: .6 }, derapa: { lat: 17, k: 6, grip: 150, dem: .4, max: .6, int: 1.2 },
+    strada: { lat: 22, k: 9.5, grip: 220, dem: .6, max: .62 }, aria: { lat: 24, k: 8, grip: 170, dem: .6, max: .6 }, derapa: { lat: 11.5, k: 5.5, grip: 150, dem: .4, max: .6, int: 1 },
     acqua: { lat: 23, k: 8, grip: 190, dem: .65, max: .62 }, volo: { lat: 32, k: 8, grip: 230, dem: .8, max: .65 }, tuffo: { lat: 28, k: 7, grip: 180, dem: .7, max: .6 }, ghiaccio: { lat: 24, k: 4.6, grip: 110, dem: .8, max: .62 }, fango: { lat: 20, k: 10, grip: 170, dem: .85, max: .52 } };
   const guTipo = (r, zk) => r.drift && !r.air ? GU.derapa : r.glide ? r.dive ? GU.tuffo : GU.volo : r.air ? GU.aria : r.mode === 'acqua' ? GU.acqua : zk === 'ice' ? GU.ghiaccio : zk === 'mud' ? GU.fango : GU.strada;
   const domanda = (g, as) => g.dem * lerp(1, .5, as); // impostazione Aiuto: a metà chiede tre quarti della curva
