@@ -9,7 +9,7 @@ if (fs.existsSync(P + 'snello.js')) F(P + 'snello.js'); F(process.env.CORE||P + 
 { const b = fs.readFileSync(P + 'boards.js', 'utf8'); cx(b.slice(0, b.indexOf('const BOARD_KIT')), 'boards.js'); }
 F(process.env.PLAY || P + 'play.js');
 if (fs.existsSync(P + 'maps/spazio.js') && !process.env.SENZA) F(P + 'maps/spazio.js');
-const TUTTE = ['baia', 'castello', 'cosmo', 'ghiaccio', 'giungla', 'lunapark', 'miniera', 'neon'];
+const TUTTE = ['baia', 'castello', 'cosmo', 'ghiaccio', 'giungla', 'lunapark', 'miniera', 'neon', 'egitto', 'fantasia', 'inferno', 'paradiso'];
 const $ = s => vm.runInThisContext(s);
 /* elenco di mappe dagli argomenti: id, oppure niente = tutte */
 const ids = a => { const q = (a || []).filter(x => TUTTE.includes(x) || fs.existsSync(P + 'maps/' + x + '.js')); return q.length ? q : TUTTE; };

@@ -16,7 +16,7 @@
       w.onmessage = e => {
         if (w !== ws || e.data === 'pong') return; const m = JSON.parse(e.data);
         if (m.t === 'hi') { me = m.id; back = 400; peers = new Map(m.all.map(([i, p]) => [i, mk(i, p)])); peers.set(me, mk(me, { ...mine })); con(true); push(); changed(); ok(api); }
-        else if (m.t === 'p') { if (m.id !== me) { peers.set(m.id, mk(m.id, m.p)); changed(); } } else if (m.t === 'x') { if (m.id !== me && peers.delete(m.id)) changed(); } else if (m.t === 're') push();
+        else if (m.t === 'p') { if (m.id !== me) { peers.set(m.id, mk(m.id, m.p)); changed(); } } else if (m.t === 'x') { if (m.id !== me && peers.delete(m.id)) changed(); } else if (m.t === 're') push(); else if (m.t === 'r') { if (window.Voce) Voce.rx(m.id, m.d); }
       };
       w.onclose = e => { if (w !== ws || dead) return; con(false); if (e.code === 4001) return fail('limit_reached'); setTimeout(go, back); back = Math.min(4000, back * 1.7); };
     }
@@ -26,6 +26,7 @@
       name, connected: () => open, peers: () => snap, emit: () => Promise.reject({ code: 'not_permitted' }), on: () => () => { },
       onPeers(f, x) { const q = [f, x]; subs.add(q); changed(); return () => subs.delete(q); }, onConnection(f, x) { const q = [f, x]; cons.add(q); setTimeout(() => f(open), 0); return () => cons.delete(q); },
       async presence(patch) { if (dead) throw { code: 'upstream_error' }; const n = { ...mine, ...patch }; for (const k in n) if (n[k] == null) delete n[k]; if (JSON.stringify(n).length > 5500) throw { code: 'invalid_argument' }; mine = JSON.parse(JSON.stringify(n)); if (me) { peers.set(me, mk(me, { ...mine })); changed(); } push(); },
+      relay(to, d) { if (open && me) ws.send(JSON.stringify({ $: 'r', to, d })); },
       async leave() { dead = true; clearInterval(ping); clearTimeout(tm); subs.clear(); cons.clear(); document.removeEventListener('visibilitychange', wake); try { ws.close(1000); } catch { } }
     };
     return { api, ready };
@@ -34,7 +35,7 @@
   /* dati della stanza curati dall'interfaccia (aspetto, pronto, saluti, voti, regole): chiave "x" della presenza, separata da quella di net.js */
   let cur = null, mineX = {}; const X_OK = p => { const x = p && p.presence.x; return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }, xs = new Set();
   window.RoomX = {
-    of: id => { const p = cur && cur.peers().find(q => q.peer === id); return p ? X_OK(p) : {}; }, get mine() { return mineX; }, on: f => { xs.add(f); return () => xs.delete(f); },
+    of: id => { const p = cur && cur.peers().find(q => q.peer === id); return p ? X_OK(p) : {}; }, get mine() { return mineX; }, relay: (to, d) => { if (cur) cur.relay(to, d); }, on: f => { xs.add(f); return () => xs.delete(f); },
     set(patch) { mineX = { ...mineX, ...patch }; for (const k in mineX) if (mineX[k] == null) delete mineX[k]; if (cur) cur.presence({ x: mineX }).catch(() => { }); }
   };
   lobby.join = name => { const c = connect(name); return Promise.race([c.ready.then(a => { cur = a; const lv = a.leave; a.leave = () => { if (cur === a) cur = null; return lv(); }; a.onPeers(() => { for (const f of xs) f(); }); const s = window.UI_LOOK ? UI_LOOK() : {}; mineX = { av: s.av, bd: s.bd }; a.presence({ x: mineX }).catch(() => { }); return a; }), new Promise((_, n) => setTimeout(() => { n({ code: 'upstream_error' }); }, 9000))]).catch(e => { c.api.leave(); throw e; }); };

@@ -3,7 +3,7 @@
   const $ = i => document.getElementById(i), N = 8, PATHHW = (p, s) => p.hwAt ? p.hwAt(s) : p.hw; let LAPS = 3;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('scia.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('scia.' + k, JSON.stringify(v)); } catch { } } };
   /* le piste della v3.2 sono più lunghe: record e fantasmi delle versioni vecchie si mettono da parte, non si confrontano */
-  try { if ((store.get('piste', 1) | 0) < 2) { for (const k of Object.keys(localStorage)) if (/^scia\.(best|fant)\./.test(k)) { localStorage.setItem(k.replace('scia.', 'scia.v1.'), localStorage.getItem(k)); localStorage.removeItem(k); } store.set('piste', 2); } } catch { }
+  try { if ((store.get('piste', 1) | 0) < 3) { for (const k of Object.keys(localStorage)) if (/^scia\.(best|fant)\./.test(k)) { localStorage.setItem(k.replace('scia.', 'scia.v' + store.get('piste', 1) + '.'), localStorage.getItem(k)); localStorage.removeItem(k); } store.set('piste', 3); } } catch { }
   const DIFF = [{ n: 'Facile', k: .86, b: .25 }, { n: 'Normale', k: .937, b: .55 }, { n: 'Folle', k: .98, b: 1 }];
   const sel = { rider: clamp(store.get('rider', 0) | 0, 0, 7), track: clamp(store.get('track', 0) | 0, 0, Math.max(0, TRACKS.length - 1)), diff: clamp(store.get('diff', store.get('seen', 0) ? 1 : 0) | 0, 0, 2), av: store.get('av', null), bd: store.get('bd', null), mode: 'solo', laps: 0 };
   if (store.get('diff', null) === null) store.set('diff', sel.diff); // chi arriva per la prima volta parte in Facile

@@ -2,7 +2,7 @@
    Usa l'ibernazione dei WebSocket: a stanza ferma non consuma nulla del piano gratuito. */
 import { DurableObject } from 'cloudflare:workers';
 import { api, wsUser } from './account.js';
-const NAME = /^[a-z0-9][a-z0-9_.-]{0,47}$/, MAX_MSG = 6000, SILENT = 15000;
+const NAME = /^[a-z0-9][a-z0-9_.-]{0,47}$/, MAX_MSG = 6000, SILENT = 15000, MAX_VOCE = 14000;
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
@@ -23,9 +23,10 @@ export class Room extends DurableObject {
   }
   all(msg, not) { for (const w of this.ctx.getWebSockets()) if (w !== not && w.deserializeAttachment()?.id) try { w.send(msg); } catch { } }
   webSocketMessage(ws, msg) {
-    const a = ws.deserializeAttachment(); if (!a?.id || typeof msg !== 'string') return; if (msg.length > MAX_MSG) return ws.close(1009, 'troppo grande');
+    const a = ws.deserializeAttachment(); if (!a?.id || typeof msg !== 'string') return; const voce = msg.startsWith('{"$":"r"'); if (msg.length > (voce ? MAX_VOCE : MAX_MSG)) return ws.close(1009, 'troppo grande');
     const now = Date.now(), r = this.rate.get(a.id) || { n: 0, t: now }; if (now - r.t > 1000) { r.n = 0; r.t = now; } this.rate.set(a.id, r); if (++r.n > 60) return;
     let p; try { p = JSON.parse(msg); } catch { return; } if (!p || typeof p !== 'object' || Array.isArray(p)) return;
+    /* aggancio della chat vocale: va solo al destinatario, non si conserva */ if (voce) { if (typeof p.to !== 'string' || !p.d || typeof p.d !== 'object') return; for (const w of this.ctx.getWebSockets()) if (w.deserializeAttachment()?.id === p.to) { try { w.send(JSON.stringify({ t: 'r', id: a.id, d: p.d })); } catch { } } return; }
     this.state.set(a.id, p); r.last = now; if (p.g) this.begin(a.id, p.g, now); this.all(`{"t":"p","id":"${a.id}","p":${JSON.stringify(p)}}`, ws); this.sweep(now);
   }
   /* Registro delle gare per i risultati online: chi c'era davvero (account dietro ogni telefono) e quando è partita.

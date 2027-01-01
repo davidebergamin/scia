@@ -3,7 +3,7 @@ uso: flock /tmp/gl.lock python3 tools/anteprime.py <id> [foto|clip]"""
 import sys,os,base64,subprocess,shutil
 from playwright.sync_api import sync_playwright
 id=sys.argv[1]; what=sys.argv[2] if len(sys.argv)>2 else 'tutto'; O=os.path.join(os.path.dirname(__file__),'../public/preview'); os.makedirs(O,exist_ok=True); T=f'/tmp/me/clip_{id}'; shutil.rmtree(T,ignore_errors=True); os.makedirs(T)
-SEG={'baia':[.05,.35,.64,.79],'miniera':[.10,.165,.60,.90],'castello':[.10,.23,.48,.82],'neon':[.05,.29,.42,.85],'giungla':[.10,.26,.45,.60],'lunapark':[.14,.29,.60,.85],'ghiaccio':[.07,.39,.57,.87],'cosmo':[.06,.30,.485,.92]}[id]
+SEG={'egitto':[.02,.47,.60,.76],'inferno':[.03,.27,.40,.72],'paradiso':[.02,.17,.44,.63],'fantasia':[.03,.25,.45,.70],'baia':[.05,.22,.47,.72],'miniera':[.10,.165,.60,.90],'castello':[.10,.24,.42,.80],'neon':[.05,.29,.42,.85],'giungla':[.10,.26,.45,.60],'lunapark':[.14,.29,.60,.85],'ghiaccio':[.07,.30,.57,.90],'cosmo':[.08,.20,.45,.90]}[id]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     def page(w,h):

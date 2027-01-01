@@ -1,7 +1,7 @@
 /* Scia: interfaccia. Disegni (volti, paesaggi, icone), HUD di gara, menu, coppa, risultati, impostazioni.
    game.js chiama UI.mount(api) una volta e poi UI.hud.* durante la gara. */
 /* ordine di presentazione uguale per tutti (gli indici viaggiano in rete): livello crescente, le vecchie in fondo */
-{ const O = ['baia', 'giungla', 'miniera', 'lunapark', 'castello', 'neon', 'ghiaccio', 'cosmo'], k = t => { const i = O.indexOf(t.id); return i < 0 ? 99 : i; }; if (typeof TRACKS !== 'undefined') TRACKS.map((t, i) => [k(t), i, t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach((q, i) => TRACKS[i] = q[2]); }
+{ const O = ['baia', 'giungla', 'egitto', 'fantasia', 'miniera', 'lunapark', 'paradiso', 'castello', 'neon', 'ghiaccio', 'inferno', 'cosmo'], k = t => { const i = O.indexOf(t.id); return i < 0 ? 99 : i; }; if (typeof TRACKS !== 'undefined') TRACKS.map((t, i) => [k(t), i, t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach((q, i) => TRACKS[i] = q[2]); }
 const UI = (() => {
   const $ = i => document.getElementById(i), hex = c => typeof c === 'string' ? c : '#' + (c >>> 0).toString(16).padStart(6, '0'), num = c => typeof c === 'string' ? parseInt(c.replace('#', ''), 16) : c >>> 0;
   const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), lum = c => { const n = num(c); return (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) / 255; };
@@ -171,13 +171,13 @@ const UI = (() => {
     if ($('tkA').dataset.t !== t.id) { $('tkA').dataset.t = t.id; $('tkA').replaceChildren(shot(t, 1, { eager: true })); } $('tkN').textContent = t.name; $('tkS').textContent = best ? 'Record ' + fmt(best) : 'Livello ' + lvOf(t.level) + ', ' + api.DIFF[s.diff].n.toLowerCase();
     if ($('tkF').dataset.r !== k) { $('tkF').dataset.r = k; $('tkF').innerHTML = $('proF').innerHTML = face(meD()); $('tkF').style.setProperty('--fb', 'linear-gradient(200deg,var(--haze),var(--deep))'); }
     $('tkG').textContent = api.sel.bd ? boardOf(api.sel.bd).name : '';
-    $('tSub').textContent = s.track + 1 + ' / ' + TRACKS.length; const tm = s.mode === 'time'; $('tTit').textContent = tm ? 'A tempo' : 'Piste'; $('diff').hidden = tm; $('ghst').hidden = !tm; $('diff').innerHTML = seg(api.DIFF.map(d => d.n), s.diff, 'd'); $('ghst').innerHTML = seg(['Con fantasma', 'Da solo'], s.ghost === false ? 1 : 0, 'g'); if (window.Week) Week.paint();
+    $('tSub').textContent = s.track + 1 + ' / ' + TRACKS.length; const tm = s.mode === 'time'; $('tTit').textContent = tm ? 'Contro il fantasma' : 'Piste'; $('diff').hidden = tm; $('ghst').hidden = !tm; $('diff').innerHTML = seg(api.DIFF.map(d => d.n), s.diff, 'd'); $('ghst').innerHTML = seg(['Con il mio fantasma', 'Da solo'], s.ghost === false ? 1 : 0, 'g'); if (window.Week) Week.paint();
   }
   /* coppe: gruppi di quattro piste, più una a sorpresa */
   const PTS = [15, 12, 10, 8, 6, 4, 2, 1], CN = ['Coppa Alba', 'Coppa Zenit', 'Coppa Eclissi', 'Coppa Cometa'];
   const sets = () => { const n = TRACKS.length, o = []; for (let i = 0; i < n && n > 3; i += 4) o.push({ id: 'c' + i, name: CN[i / 4] || 'Coppa ' + (i / 4 + 1), t: [0, 1, 2, 3].map(j => (i + j) % n) }); return o; };
   function cups() {
-    const B = $('cups'); B.replaceChildren(...[...sets(), { id: 'caos', name: 'Coppa Caos', t: null }].map(q => { const b = document.createElement('button'), bp = api.store.get('cup.' + q.id, 0); b.type = 'button'; b.innerHTML = `<span class="th"></span><b>${q.name}</b><small>${q.t ? q.t.map(i => esc(TRACKS[i].name)).join(', ') : 'Quattro piste a caso, sempre diverse'}</small>${bp ? `<em>Miglior posto: ${bp}º</em>` : ''}`; for (const i of q.t || [0, 1, 2, 3].map(j => j * 3 % TRACKS.length)) b.firstChild.append(shot(TRACKS[i], 1)); b.onclick = () => { const l = q.t || [...TRACKS.keys()].sort(() => Math.random() - .5); while (l.length < 4) l.push(l[l.length % TRACKS.length]); cup = { id: q.id, name: q.name, t: l.slice(0, 4), i: 0, pts: {}, done: false }; run(cup.t[0]); }; return b; }));
+    const B = $('cups'); if (B) B.replaceChildren(...[...sets(), { id: 'caos', name: 'Coppa Caos', t: null }].map(q => { const b = document.createElement('button'), bp = api.store.get('cup.' + q.id, 0); b.type = 'button'; b.innerHTML = `<span class="th"></span><b>${q.name}</b><small>${q.t ? q.t.map(i => esc(TRACKS[i].name)).join(', ') : 'Quattro piste a caso, sempre diverse'}</small>${bp ? `<em>Miglior posto: ${bp}º</em>` : ''}`; for (const i of q.t || [0, 1, 2, 3].map(j => j * 3 % TRACKS.length)) b.firstChild.append(shot(TRACKS[i], 1)); b.onclick = () => { const l = q.t || [...TRACKS.keys()].sort(() => Math.random() - .5); while (l.length < 4) l.push(l[l.length % TRACKS.length]); cup = { id: q.id, name: q.name, t: l.slice(0, 4), i: 0, pts: {}, done: false }; run(cup.t[0]); }; return b; }));
   }
   /* tendina: tre lame inclinate coprono lo schermo, sotto si carica, poi si aprono. fn viene chiamata sempre */
   let back0 = () => { }, wiping = false; function wipe(fn, t) {
