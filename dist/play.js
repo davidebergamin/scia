@@ -28,7 +28,7 @@ const TRICKS2 = {
 };
 const TRICK_IDS = Object.keys(TRICKS2), GRIND_IDS = ['50-50', 'nosegrind', 'boardslide', 'tailslide', 'darkslide', 'nosemanual'], GRIND_N = ['50-50', 'Nosegrind', 'Boardslide', 'Tailslide', 'Darkslide', 'Nose manual'];
 /* rail: stick giù = darkslide, su = nose manual, di lato = slide, fermo = 50-50 o nosegrind */
-const grindPick = (c, tn) => c.sy < -.35 ? 4 : c.sy > .35 ? 5 : Math.abs(c.steer) > .3 ? 2 + (tn & 1) : [2, 0, 3, 1][tn & 3];
+const grindPick = (c, tn) => c.sy < -.35 ? 4 : c.sy > .35 ? 5 : Math.abs(c.sd ?? c.steer) > .3 ? 2 + (tn & 1) : [2, 0, 3, 1][tn & 3];
 const EVENTS = [
   { id: 'classica', n: 'Gara classica' }, { id: 'lunare', n: 'Gravità lunare' }, { id: 'doppi', n: 'Doppi oggetti' },
   { id: 'festa', n: 'Festa dei trick: punti doppi' }, { id: 'scia', n: 'Scia potente' }, { id: 'oro', n: 'Pioggia d’oro' }, { id: 'caos', n: 'Casse impazzite' }];
@@ -78,7 +78,7 @@ function makePlay(X) {
     if (r.glide) { const k = clamp((r.h - 8) / 3, 0, 1), a = -lerp(LB.l0, k > .5 ? LB.l1 : Math.min(LB.l0, LB.l1), k) + 1.5, b = lerp(LB.r0, k > .5 ? LB.r1 : Math.min(LB.r0, LB.r1), k) - 1.5; if (b > a && r.x < a) { r.x = Math.min(a, r.x + 24 * dt); r.lv = Math.max(r.lv, 2); } else if (b > a && r.x > b) { r.x = Math.max(b, r.x - 24 * dt); r.lv = Math.min(r.lv, -2); } }
   }
   const wrap = d => d > L / 2 ? d - L : d < -L / 2 ? d + L : d, bump = n => { n *= window.__shake ?? 1; X.shake = Math.max(X.shake, n); if (typeof FX !== 'undefined' && FX.shake) FX.shake(n); };
-  const to = (v, t, m) => v < t ? Math.min(t, v + m) : Math.max(t, v - m), assist = r => r.human && mine(r) ? clamp(window.__assist ?? .5, 0, 1) : .5;
+  const to = (v, t, m) => v < t ? Math.min(t, v + m) : Math.max(t, v - m), /* quanto il dito è girato davvero (0..1), qualunque sia la sensibilità scelta: lo usano trick, rail, surf e cambio di derapata */ voglia = r => r.c.sd ?? r.c.steer, assist = r => r.human && mine(r) ? clamp(window.__assist ?? .5, 0, 1) : .5;
   /* larghezza, zone e corrente: se il motore non le espone valgono i valori di sempre */
   const hwS = (p, s) => p.hwAt ? p.hwAt(s) || p.hw : p.hw, limS = (p, s) => hwS(p, s) - LIM;
   const ZP = { drop: 9, glide: 8, railnet: 7, water: 6, ice: 5, mud: 5, boostfloor: 5, lowgrav: 4, conveyor: 4, under: 2, indoor: 1 };
@@ -154,12 +154,12 @@ function makePlay(X) {
   function drop(r) { const c = r.combo; c.n = 0; c.real = 0; c.score = 0; c.mult = 1; c.t = 0; r.rep = {}; }
   const airLeft = r => { if (r.glide) return 2; const g = ground(r); return (r.vy + Math.sqrt(Math.max(0, r.vy * r.vy + 2 * r.gv * Math.max(0, r.h - g)))) / r.gv; };
   function setTrick(r, id, keep) {
-    const T = TRICKS2[id], s = r.c.steer, left = r.path.kind === 'rail' || r.led ? Math.max(.3, (r.vy + Math.sqrt(Math.max(0, r.vy * r.vy + 36 * Math.max(0, r.h)))) / 18) : airLeft(r) + (keep ? r.trick.t * r.trick.dur : 0); let dir = T.dir; if ((id.startsWith('spin') || id === 'cork' || id === 'barrel') && (Math.abs(s) > .3 ? s > 0 : r.tn % 2)) dir = -dir;
+    const T = TRICKS2[id], s = voglia(r), left = r.path.kind === 'rail' || r.led ? Math.max(.3, (r.vy + Math.sqrt(Math.max(0, r.vy * r.vy + 36 * Math.max(0, r.h)))) / 18) : airLeft(r) + (keep ? r.trick.t * r.trick.dur : 0); let dir = T.dir; if ((id.startsWith('spin') || id === 'cork' || id === 'barrel') && (Math.abs(s) > .3 ? s > 0 : r.tn % 2)) dir = -dir;
     r.trick = { id, n: T.n, ax: T.ax, dir, t: keep ? r.trick.t * .7 : 0, dur: clamp(left * .92, T.d * .7, T.d) }; r.tn++;
   }
   /* tocco = base, tieni premuto = presa, doppio tocco = versione grossa se c'è aria */
   function pick(r, mode) {
-    const x = r.c.steer, y = r.c.sy, ax = Math.abs(x) > .35, up = y > .35, dn = y < -.35, big = r.path.kind === 'rail' || airLeft(r) + (r.trick ? r.trick.t * r.trick.dur : 0) > .62;
+    const x = voglia(r), y = r.c.sy, ax = Math.abs(x) > .35, up = y > .35, dn = y < -.35, big = r.path.kind === 'rail' || airLeft(r) + (r.trick ? r.trick.t * r.trick.dur : 0) > .62;
     if (r.glide) return mode === 'tap' ? 'onefoot' : 'christair';
     if (r.wave && (mode === 'hold' || mode === 'big' && !ax && !up && !dn)) return 'aerial'; // dall'onda
     if (mode === 'big' && big) return dn ? 'mctwist' : up ? 'cork' : ax ? 'spin720' : r.tn % 2 ? 'cork' : 'rodeo';
@@ -230,7 +230,7 @@ function makePlay(X) {
       /* parte sempre: verso dello sterzo anche se appena accennato; senza sterzo, dopo un attimo, verso della curva. Premuta in aria, aggancia all'atterraggio */
       const d = Math.abs(c.steer) > .05 ? Math.sign(c.steer) : r.dbt > .1 ? Math.abs(k) > .0025 ? Math.sign(k) : Math.abs(r.lv) > 1.5 ? Math.sign(r.lv) : 0 : 0; if (c.drift && !r.air && d && r.v > 18) startDrift(r, d); r.dbtn = c.drift; return; } r.dbtn = c.drift;
     if (!c.drift || r.v < 14) return endDrift(r, true); r.dt += dt;
-    /* giri dall'altra parte: la derapata cambia lato con te */ if (c.steer * r.drift < (r.human ? -.5 : -.55) && k * r.drift < (r.human ? .009 : .004)) { r.ds += dt; if (r.ds > (r.human ? .2 : .16)) { startDrift(r, -r.drift, r.dl * .8); stat('cambio'); return; } } else r.ds = 0;
+    /* giri dall'altra parte: la derapata cambia lato con te */ if (voglia(r) * r.drift < -.55 && k * r.drift < (r.human ? .009 : .004)) { r.ds += dt; if (r.ds > (r.human ? .2 : .16)) { startDrift(r, -r.drift, r.dl * .8); stat('cambio'); return; } } else r.ds = 0;
     if (r.air) return; const a = r.dl | 0, turn = clamp(k * r.drift * 42, 0, 1), inn = clamp(r.x * r.drift / lim, 0, 1);
     if (r.human) r.en = Math.min(100, r.en + dt * (9 + 9 * turn + 3 * a)); r.dl = Math.min(3, r.dl + dt * (r.dl < 1 ? 1.45 : 1) * (.34 + .95 * turn + .45 * inn * turn + .2 * Math.max(0, steer * r.drift) * turn)); if ((r.dl | 0) > a) { stat('livello' + (r.dl | 0)); r.dlT = .3; if (mine(r)) { snd('drift' + (r.dl | 0)); X.vib(10 + 5 * (r.dl | 0)); } }
   }
@@ -297,7 +297,7 @@ function makePlay(X) {
      dem quanta curva tocca al giocatore (1 = tutta; .7 = la pista aiuta, resta da sterzare ma non si lotta), dri quanto in fretta il muso si raddrizza a stick lasciato, max angolo massimo */
   const GU = {
     /* v3.6: lo stick decide la VELOCITÀ laterale, non una rotazione che si accumula. lat m/s a fondo corsa, k quanto in fretta ci si arriva (e ci si raddrizza a stick lasciato), grip spinta massima: una curva più stretta di così si fa solo derapando */
-    strada: { lat: 22, k: 9.5, grip: 220, dem: .6, max: .62 }, aria: { lat: 24, k: 8, grip: 170, dem: .6, max: .6 }, derapa: { lat: 22, k: 8, grip: 200, dem: .4, max: .6, int: 1 },
+    strada: { lat: 22, k: 9.5, grip: 220, dem: .6, max: .62 }, aria: { lat: 24, k: 8, grip: 170, dem: .6, max: .6 }, derapa: { lat: 16.5, k: 7.5, grip: 200, dem: .4, max: .6, int: 1 },
     acqua: { lat: 23, k: 8, grip: 190, dem: .65, max: .62 }, volo: { lat: 32, k: 8, grip: 230, dem: .8, max: .65 }, tuffo: { lat: 28, k: 7, grip: 180, dem: .7, max: .6 }, ghiaccio: { lat: 24, k: 4.6, grip: 110, dem: .8, max: .62 }, fango: { lat: 20, k: 10, grip: 170, dem: .85, max: .52 } };
   const guTipo = (r, zk) => r.drift && !r.air ? GU.derapa : r.glide ? r.dive ? GU.tuffo : GU.volo : r.air ? GU.aria : r.mode === 'acqua' ? GU.acqua : zk === 'ice' ? GU.ghiaccio : zk === 'mud' ? GU.fango : GU.strada;
   const domanda = (g, as) => g.dem * lerp(1, .5, as); // impostazione Aiuto: a metà chiede tre quarti della curva
@@ -360,8 +360,8 @@ function makePlay(X) {
     const r0 = stun ? 0 : c.steer; r.dr = damp(r.dr, clamp((r0 - r.r0) / dt, -9, 9), 14, dt); r.r0 = r0; const ret = !r.human && !r.drift && !vol && (r.dr * r0 < 0 || r.dr * r.sm < 0), raw = ret ? clamp(r0 + r.dr * .13 * as, -1, 1) : r0, rate = r.human ? 40 : raw * r.sm < 0 ? 26 : Math.abs(raw) > Math.abs(r.sm) ? 5.3 : 18; r.hold = Math.abs(r.sm) > .6 && r.dr * r.sm > -.5 ? Math.min(1, r.hold + dt * 1.8) : Math.max(0, r.hold - dt * 5);
     r.sm = to(r.sm, raw, rate * r.st.man * dt); const steer = r.sm * (r.drift || vol ? 1 : 1 - (r.human ? .08 : .3) * as * (1 - r.hold) * Math.abs(r.sm));
     /* surf: una curva piena carica il bordo (r.carv), cambiare lato la scarica in velocità. Serpeggiare rende, andare dritti no */
-    if (wat && !r.air && go && !stun) { const a = Math.abs(r.sm), d = Math.sign(r.sm); if (a > .35) { if (r.carvS && r.carvS !== d && r.carv > .3) { boost(r, .25 + r.carv * .55, .95 + r.carv * .05, .6, r.carv > .8); stat('carv'); if (mine(r)) { snd('splash'); X.vib(10); } puff(r, 5 + r.carv * 9 | 0, fluidOf(r.zone).c, 10); r.carv = 0; } r.carvS = d; r.carv = Math.min(1, (r.carv || 0) + a * dt * 1.5); } else r.carv = Math.max(0, (r.carv || 0) - dt * .8); } else if (!wat) r.carv = 0;
-    if (wat && !r.air) { if (Math.abs(r.sm) > .7) { const d = Math.sign(r.sm); if (r.carve && r.carve !== d && r.carT > 0) surfTrick(r, 'cutback', 1.8); r.carve = d; r.carT = .7; } }
+    if (wat && !r.air && go && !stun) { const vo = r.human ? voglia(r) : r.sm, a = Math.abs(vo), d = Math.sign(vo); if (a > .35) { if (r.carvS && r.carvS !== d && r.carv > .3) { boost(r, .25 + r.carv * .55, .95 + r.carv * .05, .6, r.carv > .8); stat('carv'); if (mine(r)) { snd('splash'); X.vib(10); } puff(r, 5 + r.carv * 9 | 0, fluidOf(r.zone).c, 10); r.carv = 0; } r.carvS = d; r.carv = Math.min(1, (r.carv || 0) + a * dt * 1.5); } else r.carv = Math.max(0, (r.carv || 0) - dt * .8); } else if (!wat) r.carv = 0;
+    if (wat && !r.air) { const vo = r.human ? voglia(r) : r.sm; if (Math.abs(vo) > .7) { const d = Math.sign(vo); if (r.carve && r.carve !== d && r.carT > 0) surfTrick(r, 'cutback', 1.8); r.carve = d; r.carT = .7; } }
     if (go && c.be && !stun) { if (r.en >= 25 && r.boost < .9) { r.en -= 25; boost(r, 1.3, 1, 1, true); if (mine(r)) { snd('boost'); X.vib(20); bump(.22); } X.fx.burst(vb.copy(r.w).addScaledVector(r.f, -1.4), 12, [r.d.glow, 0xffffff], 9, .3, .35, 0, va.copy(r.f).multiplyScalar(r.v * .55)); } else if (mine(r) && r.en < 25) X.say('Aria finita: fai trick', 'bad'); } c.be = false;
     if (c.ie) { if (go) useItem(r); c.ie = false; if (mine(r)) X.hudItem(); }
     if (mech && mech.step && go && !r.fin) { M.path = p; mech.step(r, dt, X.time, M); if (r.path !== p) { p = r.path; p.at(r.s, A); } }
@@ -421,7 +421,7 @@ function makePlay(X) {
     /* salto e trick */
     if (rail || r.led) {
       if (r.h < .1) spark(r, 0, 2); r.held = false; if (rail && netOf(p)) { netRail(r, dt); if (go) advance(r, r.v * dt); return finishStep(r, dt, go); }
-      if (c.je && Math.abs(c.steer) > .35) { const d = Math.sign(c.steer); if (rail ? leaveRail(r, d) : (r.led = null, r.grind = null, fly(r, 9, true), r.lv = d * 8, r.jcd = .5, true)) { c.je = false; return finishStep(r, dt, go); } }
+      if (c.je && Math.abs(voglia(r)) > .35) { const d = Math.sign(voglia(r)); if (rail ? leaveRail(r, d) : (r.led = null, r.grind = null, fly(r, 9, true), r.lv = d * 8, r.jcd = .5, true)) { c.je = false; return finishStep(r, dt, go); } }
       if (r.grind) grindRun(r, dt); c.je = false; const base = r.led ? r.led.h || .9 : 0; r.vy -= 18 * dt; const su = r.h > base + .02; r.h = Math.max(base, r.h + r.vy * dt); if (r.h === base) { if (su && r.vy < -4) railLand(r); r.vy = 0; }
     } else if (!r.air) {
       if (go && c.jump && !stun) { r.held = true; r.ch = Math.min(1, r.ch + dt / .6); } else if (r.held) { const ch = r.ch; r.held = false; r.ch = 0; if (go && !stun) { fly(r, 8.6 + ch * 6.6, false); r.h += .05; if (mine(r)) snd('jump'); } } c.je = false;
@@ -446,7 +446,7 @@ function makePlay(X) {
     if (r.fall) { r.vy -= GRAV * dt; r.h += r.vy * dt; c.je = false; if (r.h < -4) { r.h = 0; r.vy = 0; r.fall = false; r.off.set(0, 0, 0); r.v = 48; r.inv = 1.5; r.xf = 0; stat('caduta'); if (mine(r)) { snd('fall'); X.flash = .4; } } return; }
     r.rjb = Math.max(0, (r.rjb || 0) - dt); if (r.h > .25 && !r.glide) { if (c.je && (r.vy < 0 && r.h < 1.5 || r.trick && (r.up || r.trick.t >= .6))) r.rjb = .3; else trickInput(r); }
     else if ((c.je || r.rjb > 0) && r.stun <= 0) { r.rjb = 0; if (r.h > .02 && r.vy < 0) railLand(r);
-      const d = Math.abs(c.steer) > .28 ? Math.sign(c.steer) : 0; if (!d) railHop(r); else { r.vy = 8.2; r.h += .05; if (mine(r)) snd('jump'); }
+      const d = Math.abs(voglia(r)) > .28 ? Math.sign(voglia(r)) : 0; if (!d) railHop(r); else { r.vy = 8.2; r.h += .05; if (mine(r)) snd('jump'); }
       if (d) { const q = track.nextRail ? track.nextRail(p, r.s, d) : null, k = pathOf(q); if (k && k !== p) { const s = clamp(q !== k && q.s != null ? q.s : r.s / p.len * k.len, 0, k.len - 6), h = r.h; X.switchTo(r, k, s, 0, h); r.xf = .55; r.vy = 8.2; combo(r, 'salto' + (r.tn & 1), 'Cambio rail', 110); r.tn++; stat('cambiorail'); } else if (X.time - r.netX < 1.6) { r.fall = true; r.vy = 6; drop(r); r.trick = null; } else { r.netX = X.time; r.v *= .92; r.off.addScaledVector(A.r, d * 1.6); X.fx.burst(r.w, 8, [0xffffff, r.d.glow], 8, .3, .4, 6); if (mine(r)) snd('bounce'); stat('aggancio'); } }
     }
     c.je = false; if (r.fall) return;
@@ -463,7 +463,7 @@ function makePlay(X) {
     r.flap = Math.max(0, r.flap - dt); r.rollT = Math.max(0, r.rollT - dt); const live = r.stun <= 0 && end > 25;
     if (c.je && live && r.flap <= 0) { r.flap = .5; r.vy = Math.max(r.vy, 0) + (r.dive ? 8 : 12); stat('colpo'); FXS('polvere', r.w, { col: 0xffffff }); if (mine(r)) { snd('flap'); X.vib(12); } }
     c.je = false;
-    if (c.drift && !r.rollB && live && r.rollT <= 0) { const d = Math.abs(c.steer) > .15 ? Math.sign(c.steer) : Math.sign(r.lv) || 1; r.rollT = .8; r.lv = d * 27; r.sm = d; r.inv = Math.max(r.inv, .4); if (!r.trick) { setTrick(r, 'barrel'); if (r.trick) r.trick.dir = d; } if (mine(r)) { snd('roll2'); X.vib(12); } }
+    if (c.drift && !r.rollB && live && r.rollT <= 0) { const d = Math.abs(voglia(r)) > .15 ? Math.sign(voglia(r)) : Math.sign(r.lv) || 1; r.rollT = .8; r.lv = d * 27; r.sm = d; r.inv = Math.max(r.inv, .4); if (!r.trick) { setTrick(r, 'barrel'); if (r.trick) r.trick.dir = d; } if (mine(r)) { snd('roll2'); X.vib(12); } }
     r.rollB = !!c.drift;
     for (const u of P.lifts) if (Math.abs(wrap(u.s - r.s)) < u.r * 1.6 && Math.abs(u.x - r.x) < u.r) { q += 12 * (u.pow || 1); r.aero = Math.min(14, r.aero + 12 * dt); if (!r.up2) { r.up2 = true; if (mine(r)) snd('updraft'); } }
     if (guida && !r.dive) for (const g of P.rings) { const d = wrap(g.s - r.s); if (d < 4 || d > 75) continue; const T = d / Math.max(30, r.v), ex = g.x - (r.x + r.lv * T * .5), eh = g.h - .8 - (r.h + r.vy * T * .5); if (Math.abs(ex) < g.r * 1.9 && Math.abs(eh) < g.r * 1.9) { const k = (r.human ? .45 * assist(r) * 2 : 1) * (1 - d / 90); r.lv += clamp(ex, -7, 7) * k * 2.2 * dt; q += clamp(eh, -7, 7) * k; } break; }
@@ -657,7 +657,7 @@ function makePlay(X) {
 
   /* ---------- IA ---------- */
   function think(r, dt, D) {
-    const a = r.ai, c = r.c, p = r.path, M_ = MINDS[r.i % 8], me = X.me, gap = me ? r.prog - me.prog : 0; p.at(r.s, A); p.at(r.s + 22, B); c.je = false; c.sy = 0;
+    const a = r.ai, c = r.c, p = r.path, M_ = MINDS[r.i % 8], me = X.me, gap = me ? r.prog - me.prog : 0; p.at(r.s, A); p.at(r.s + 22, B); c.je = false; c.sy = 0; c.sd = undefined;
     const wave = 1 + Math.sin(X.time * .16 + r.i * 2.1 + P.seed % 7) * .026, lim = limS(p, r.s + 10), W = lim - .5; // giornate sì e no: la classifica si muove
     a.k = r.human ? 1 : D.k * wave * (BOT_K[track.def.id] || 1) * (D.raw ? 1 : gap > 60 ? /* aspettano poco, e solo chi guida */ lerp(1, D.b < .4 ? .93 : .97, clamp((gap - 60) / 200, 0, 1) * Math.min(1, (me.att ?? 1) * 1.5)) : gap < -40 ? lerp(1, D.b < .4 ? 1.15 : 1.08, clamp((-gap - 40) / (D.b < .4 ? 110 : 180), 0, 1)) : 1) * (lead && lead !== r ? 1 + clamp((lead.prog - r.prog - 30) / 900, 0, .05) : .99);
     a.t -= dt; if (a.t <= 0) { a.t = 1.4 + Math.random() * 2.4; a.x = (Math.random() * 2 - 1) * M_[4]; }

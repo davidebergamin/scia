@@ -82,3 +82,8 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 ## v3.11 (1/1/2027, richieste di Davide): derapata ampia, sterzo calmo
 - Davide vuole la DERAPATA più sensibile e che sposti di più (`GU.derapa` lat 22, k 8) e lo STERZO normale meno sensibile (`BASE` .52). Non confondere le due cose.
 - Online su scia.
+
+## v3.12 (1/1/2027, richieste di Davide): derapata = sterzo normale, appena più lenta
+- `GU.derapa` lat 16,5: usa lo stesso comando dello sterzo (`inp.x`), circa 12% più lenta. Segue le impostazioni del giocatore.
+- Trick, cambi di rail, surf e cambio lato della derapata guardano quanto è girato il dito (`c.sd`, `voglia` in play.js), non la sensibilità: con lo sterzo calmo non scattavano più bene.
+- Online su scia.
