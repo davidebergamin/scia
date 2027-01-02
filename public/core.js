@@ -105,7 +105,7 @@ class Path {
     return g;
   }
   /* tratti senza strada disegnata: volo e acqua */
-  bare(s) { const z = this.zoneAt(s, 'glide') || this.zoneAt(s, 'water') || this.zoneAt(s, 'drop') || this.zoneAt(s, 'railnet'); return !!z && !z.deck && s > z.a + 2.2 && s < z.b - 2.2; }
+  bare(s) { const f = q => { const z = this.zoneAt(q, 'glide') || this.zoneAt(q, 'water') || this.zoneAt(q, 'drop') || this.zoneAt(q, 'railnet'); return z && !z.deck ? z : null; }, z = f(s); return !!z && (s > z.a + 2.2 || !!f(z.a - .5)) && (s < z.b - 2.2 || !!f(z.b + .5)); } /* due zone senza strada che si toccano: niente asse di strada in mezzo */
   hole(s) { for (const g of this.gaps) if (s > g.a && s < g.b) return g; return null; }
 }
 
