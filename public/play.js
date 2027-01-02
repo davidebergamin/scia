@@ -62,7 +62,7 @@ function boardStats(bd) {
 }
 
 /* ritmo dei bot per mappa (misurato con un pilota da principiante): stessa sfida ovunque */
-const BOT_K = { castello: .972, neon: .992, giungla: .992, miniera: 1.01, lunapark: 0.983, ghiaccio: 1.015, cosmo: 1.015 };
+const BOT_K = { castello: .972, neon: .992, giungla: .992, miniera: 1.01, lunapark: .965, ghiaccio: 1.015, cosmo: 1.015 };
 
 function makePlay(X) {
   const BASE = 49.6, VB = 66.5, VMAX = 77, /* v3.6: tutti circa il 7% più piano */ LIM = .55, CF = .122, GRAV = 27, LATV = 15.5, TAU = Math.PI * 2, A = newFrame(), B = newFrame(), hz = {}, nr = { s: 0, x: 0, y: 0, r: 0, w: 0, d: 0, c: 1 }, n2 = { s: 0, x: 0, y: 0, r: 0, w: 0, d: 0, c: 1 };
