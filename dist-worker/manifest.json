@@ -30,8 +30,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
-  "hash": "52e83adacb8445a4e598b8dffc4fa8b1",
-  "size": 280874,
+  "hash": "e2c602f08ceba8a846cf877f00677df0",
+  "size": 281038,
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
@@ -40,7 +40,7 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "debceb5e5820d6df9d117b51bcb97fff",
+  "hash": "11d0fc8991c773954fc84979432acbbd",
   "size": 53781,
   "type": "text/javascript; charset=utf-8"
  },
@@ -65,7 +65,7 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "064d85320576b81c881eda7ac9a16ed7",
+  "hash": "47e60974112c7e547421638a287f35e6",
   "size": 81706,
   "type": "text/html; charset=utf-8"
  },
@@ -105,8 +105,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/fantasia.js": {
-  "hash": "c4aad916fab2a5206058642c894ecf05",
-  "size": 60374,
+  "hash": "11f9aea5d0a13736dd6e316ef13f2ef9",
+  "size": 65814,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/ghiaccio.js": {
@@ -115,13 +115,13 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/giungla.js": {
-  "hash": "469a585a79554d0ea1dc440cf6c03bdc",
-  "size": 101120,
+  "hash": "433ff140cf25f35f8b8bc781900dfaf8",
+  "size": 112580,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/inferno.js": {
-  "hash": "f6b6bfd83da6dd24ef0db02cc7ffbbb5",
-  "size": 31122,
+  "hash": "9cbab18785c17c0358850ffd84b42e3a",
+  "size": 33374,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/lunapark.js": {
@@ -150,8 +150,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/spazio.js": {
-  "hash": "e676d52c5c92e26d9ec35404c3729018",
-  "size": 48041,
+  "hash": "788c19da0cac008928dd7d7a7dfa2f46",
+  "size": 48049,
   "type": "text/javascript; charset=utf-8"
  },
  "/musica.js": {

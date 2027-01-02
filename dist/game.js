@@ -49,7 +49,7 @@
 
   /* ---------- stato ---------- */
   /* tabella dello spazio libero (tools/spazio.js): facoltativa, si carica da sola */
-  { const q = document.createElement('script'); q.src = 'maps/spazio.js?v=2d6f1a74a2'; q.async = true; q.onload = () => { if (track && world && !track.libero) track.libero = leggiSpazio(track); }; document.head.append(q); }
+  { const q = document.createElement('script'); q.src = 'maps/spazio.js?v=1eeec67862'; q.async = true; q.onload = () => { if (track && world && !track.libero) track.libero = leggiSpazio(track); }; document.head.append(q); }
   /* ciò che si vede pieno in pista è solido (tools/solidi.js) */
   { const q = document.createElement('script'); q.src = 'maps/solidi.js?v=d055bf900f'; q.async = true; q.onload = () => { if (track) play.carica(); }; document.head.append(q); }
   let track, world, riders = [], me, st = 'menu', time = 0, now = 0, cd = 0, cdN = 9, boxL = [], orbL = [], mineL = [], shotL = [], shake = 0, flash = 0, orbit = 0, results = null, tipQ = [], subT = 0;
