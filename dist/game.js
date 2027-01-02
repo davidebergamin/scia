@@ -49,9 +49,9 @@
 
   /* ---------- stato ---------- */
   /* tabella dello spazio libero (tools/spazio.js): facoltativa, si carica da sola */
-  { const q = document.createElement('script'); q.src = 'maps/spazio.js?v=c7348c39df'; q.async = true; q.onload = () => { if (track && world && !track.libero) track.libero = leggiSpazio(track); }; document.head.append(q); }
+  { const q = document.createElement('script'); q.src = 'maps/spazio.js?v=438e254e9b'; q.async = true; q.onload = () => { if (track && world && !track.libero) track.libero = leggiSpazio(track); }; document.head.append(q); }
   /* ciò che si vede pieno in pista è solido (tools/solidi.js) */
-  { const q = document.createElement('script'); q.src = 'maps/solidi.js?v=e1aaa77eef'; q.async = true; q.onload = () => { if (track) play.carica(); }; document.head.append(q); }
+  { const q = document.createElement('script'); q.src = 'maps/solidi.js?v=d055bf900f'; q.async = true; q.onload = () => { if (track) play.carica(); }; document.head.append(q); }
   let track, world, riders = [], me, st = 'menu', time = 0, now = 0, cd = 0, cdN = 9, boxL = [], orbL = [], mineL = [], shotL = [], shake = 0, flash = 0, orbit = 0, results = null, tipQ = [], subT = 0;
   const F = newFrame(), F2 = newFrame(), F3 = newFrame(), mat = new THREE.Matrix4(), v1 = new V3(), v2 = new V3(), q1 = new THREE.Quaternion(), camP = new V3(), camL = new V3(), camU = new V3(0, 1, 0), O0 = new THREE.Matrix4().makeScale(0, 0, 0);
 

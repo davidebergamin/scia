@@ -213,9 +213,9 @@ c=texture2D(t,q).rgb;const float sharp=1.;
 float inkA=0.,far=1.;
 #ifdef INK
 vec2 qd=(floor(q/px)+.5)*px;float z0=iz(qd),Z=1./max(z0,1e-5);far=smoothstep(ik.y,ik.y*.25,Z);
-if(far>.0){float ms=texture2D(t,q).a;float tk=ik.z*mix(.75,1.25,smoothstep(40.,6.,Z));vec2 o=px*max(1.,floor(tk+.5));
+if(far>.0){float mi=texture2D(t,q).a,ms=smoothstep(.02,.45,mi);mi=smoothstep(.55,.95,mi);/* alfa .5 = strada: luci e riflessi sì, inchiostro no */float tk=ik.z*mix(.75,1.25,smoothstep(40.,6.,Z));vec2 o=px*max(1.,floor(tk+.5));
 float a=iz(qd+vec2(o.x,0.)),b1=iz(qd-vec2(o.x,0.)),c1=iz(qd+vec2(0.,o.y)),d1=iz(qd-vec2(0.,o.y));vec2 lp=(vec2(a+b1,c1+d1)-2.*z0)*Z;
-vec4 dz=(vec4(a,b1,c1,d1)-z0)*-Z;float thin=max(step(.05,min(dz.x,dz.y)),step(.05,min(dz.z,dz.w)));float si=max(-lp.x,-lp.y),so=max(lp.x,lp.y);inkA=max(smoothstep(.05,.14,si),smoothstep(.12,.4,so)*.25);inkA=max(inkA,smoothstep(.007,.018,si)*.5*smoothstep(45.,15.,Z));inkA*=smoothstep(1.5,.95,max(c.r,max(c.g,c.b)))*ik.x*far*mix(1.,smoothstep(ik.y*.5,ik.y*.12,Z)*.75+.25,.7)*(1.-.6*thin)*ms*sharp*(1.-smoothstep(.3,.7,abs(blr)));
+vec4 dz=(vec4(a,b1,c1,d1)-z0)*-Z;float thin=max(step(.05,min(dz.x,dz.y)),step(.05,min(dz.z,dz.w)));float si=max(-lp.x,-lp.y),so=max(lp.x,lp.y);inkA=max(smoothstep(.05,.14,si),smoothstep(.12,.4,so)*.25);inkA=max(inkA,smoothstep(.007,.018,si)*.5*smoothstep(45.,15.,Z));inkA*=smoothstep(1.5,.95,max(c.r,max(c.g,c.b)))*ik.x*far*mix(1.,smoothstep(ik.y*.5,ik.y*.12,Z)*.75+.25,.7)*(1.-.6*thin)*mi*sharp*(1.-smoothstep(.3,.7,abs(blr)));
 #ifdef CAV
 vec2 R=px*floor(ik.z*clamp(46./Z,1.6,5.)+.5);float g1=iz(qd+R),g2=iz(qd-R),g3=iz(qd+vec2(R.x,-R.y)),g4=iz(qd-vec2(R.x,-R.y));vec2 cv=(vec2(g1+g2,g3+g4)-2.*z0)*Z;cv*=step(abs(cv),vec2(.22));float k=clamp((cv.x+cv.y)*30.,-1.,1.)*ik.w*far*ms*sharp;c*=1.-max(k,0.)*.5;c+=c*max(-k,0.)*.38;
 if(sd.z>.01){float n=iz(q+sd.xy*px*ik.z*3.2*clamp(16./Z,.55,1.5));float ri=smoothstep(.12,.45,1.-n*Z)*far*ms*sharp;c+=sc*ri*sd.z*(.16+c*.75);}

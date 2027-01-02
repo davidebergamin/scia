@@ -30,17 +30,17 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
-  "hash": "7c92c38e0c38c9d60c2085c411b988b4",
-  "size": 280607,
+  "hash": "6aaf6793f27d19e9d82f337c4479c267",
+  "size": 280805,
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
-  "hash": "a18404ad06f57bc036bd321bc73eb285",
-  "size": 85078,
+  "hash": "61c4f1252964c6a1b4356de4382f5e94",
+  "size": 85188,
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "4f98582b8d1f3ea4c55bf7775227b9c1",
+  "hash": "0b4c47b522c0c3a5c6b8bbdf3998c357",
   "size": 53781,
   "type": "text/javascript; charset=utf-8"
  },
@@ -65,7 +65,7 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "c1f7939ae91ccc2fb31359ee0acacbcc",
+  "hash": "a9c2076652d3153228070d83007a6bef",
   "size": 81706,
   "type": "text/html; charset=utf-8"
  },
@@ -85,13 +85,13 @@
   "type": "application/manifest+json"
  },
  "/maps/baia.js": {
-  "hash": "0a5b0c85bb2390c2c7240b61d8c81c22",
-  "size": 90978,
+  "hash": "4e055d0f3aefb9d6b3efdebda201e708",
+  "size": 97029,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/castello.js": {
-  "hash": "6bb8226e05d67f1ab5d93e2eafd41e5f",
-  "size": 130622,
+  "hash": "d41100ea2e6707e18c791ac9d6ae7745",
+  "size": 141867,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/cosmo.js": {
@@ -100,8 +100,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/egitto.js": {
-  "hash": "5d376dcc509d8f63a12248d03e1e55cb",
-  "size": 51253,
+  "hash": "3af2484cb20fdff5965c53ecd9889d92",
+  "size": 55545,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/fantasia.js": {
@@ -130,8 +130,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/miniera.js": {
-  "hash": "12c99fa69c096e2d03488f672ae63039",
-  "size": 101697,
+  "hash": "857ea29e887b96ee7bc1e89899b576ae",
+  "size": 110449,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/neon.js": {
@@ -145,13 +145,13 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/solidi.js": {
-  "hash": "e1985ee32b87061fefe680deb6ad7da0",
-  "size": 17444,
+  "hash": "3cec5f2cc30db3087d0ac6f040f32195",
+  "size": 17465,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/spazio.js": {
-  "hash": "20485cc944ce5c8b290e6ebe23589e98",
-  "size": 48939,
+  "hash": "a5fd54c18b8515425758da07ddb457c7",
+  "size": 47951,
   "type": "text/javascript; charset=utf-8"
  },
  "/musica.js": {
