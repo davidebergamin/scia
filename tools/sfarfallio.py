@@ -21,7 +21,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     g=b.new_page(viewport={'width':312,'height':676}); er=[]
     g.on('console',lambda m: er.append(m.text[:300]) if m.type in('error','warning') and 'GPU stall' not in m.text else None); g.on('pageerror',lambda e: er.append('PE '+str(e)))
-    g.goto('http://localhost:8790/_lab.html?map='+mid); g.wait_for_function('window.LAB&&MAPS["'+mid+'"]',timeout=20000); g.evaluate('LAB.build()'); g.add_script_tag(content=JS)
+    g.goto('http://localhost:'+__import__('os').environ.get('PORTA','8790')+'/_lab.html?map='+mid); g.wait_for_function('window.LAB&&MAPS["'+mid+'"]',timeout=20000); g.evaluate('LAB.build()'); g.add_script_tag(content=JS)
     L=g.evaluate('LAB.track.len'); W=g.evaluate(f'(()=>{{const m=LAB.track.main,o=[];for(let s=10;s<m.len;s+={step})o.push(+m.W[Math.round(s/m.ds)%m.N].toFixed(3));return o}})()'); K=g.evaluate('LAB.track.main.kids.length')
     V=[(u,'LAB.view(%s,{})'%u) for u in W]+[('k%d:%s'%(k,f),'LAB.view(0,{kid:%d,f:%s})'%(k,f)) for k in range(K) for f in(.2,.45,.7)]
     tot=0;bad=[]

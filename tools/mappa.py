@@ -13,7 +13,7 @@ with sync_playwright() as p:
     try:
         pg=b.new_page(viewport={'width':W,'height':H}); er=[]
         pg.on('console',lambda m: er.append(m.text[:900]) if m.type in('error','warning') and 'GPU stall' not in m.text else None); pg.on('pageerror',lambda e: er.append('PE '+str(e)+' '+str(e.stack)[:500]))
-        pg.goto('http://localhost:8790/_lab.html?map='+mid+('&new' if '--new' in fl else '')); 
+        pg.goto('http://localhost:'+__import__('os').environ.get('PORTA','8790')+'/_lab.html?map='+mid+('&new' if '--new' in fl else '')); 
         try: pg.wait_for_function('window.LAB&&window.MAPS!==0&&typeof MAPS!=="undefined"&&MAPS["'+mid+'"]',timeout=20000)
         except Exception: print('ERR caricamento',er,pg.evaluate('window.ERR')); sys.exit(1)
         print('costruzione',pg.evaluate('LAB.build()'))

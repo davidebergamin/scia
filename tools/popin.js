@@ -1,5 +1,5 @@
 /* node tools/popin.js <id> — oggetti che compaiono in vista mentre si corre: chi, dove, quanto grandi (pixel su 390 di altezza), quanta nebbia li copre */
-const fs = require('fs'), vm = require('vm'); let src = fs.readFileSync(__dirname + '/check.js', 'utf8'); src = src.slice(0, src.indexOf('const t0 = Date.now()')); (new Function('require', 'process', src))(require, process);
+const fs = require('fs'), vm = require('vm'); let src = fs.readFileSync(__dirname + '/check.js', 'utf8'); src = src.slice(0, src.indexOf('const t0 = Date.now()')); (new Function('require', 'process', '__dirname', src))(require, process, __dirname);
 global.ID = process.argv[2]; console.log(vm.runInThisContext(`(()=>{
   const T=buildTrack(MAPS[ID]),W=buildWorld(T),m=T.main,F=newFrame(),cam=new THREE.PerspectiveCamera(64,2.16,.1,2500),fr=new THREE.Frustum(),pm=new THREE.Matrix4(),sp=new THREE.Sphere(),v=new V3(),out={};
   W.group.updateMatrixWorld(true); const items=[]; const add=(o,sec)=>items.push({o,sec,was:null});
