@@ -5,8 +5,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/assets_env.js": {
-  "hash": "dcc09b6d33149e273321bf45ed506415",
-  "size": 236715,
+  "hash": "95ea940a55582b43bdd8aef5c3eaee86",
+  "size": 236730,
   "type": "text/javascript; charset=utf-8"
  },
  "/assets_life.js": {
@@ -30,8 +30,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
-  "hash": "e2c602f08ceba8a846cf877f00677df0",
-  "size": 281038,
+  "hash": "fe4e374957a4cf6a289141d7558e45ca",
+  "size": 281040,
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
@@ -40,7 +40,7 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "11d0fc8991c773954fc84979432acbbd",
+  "hash": "6d526831193b835fe1cb6c60d24cf24e",
   "size": 53781,
   "type": "text/javascript; charset=utf-8"
  },
@@ -65,7 +65,7 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "47e60974112c7e547421638a287f35e6",
+  "hash": "e034d30e399dcd8856a66f1de8399fa5",
   "size": 81706,
   "type": "text/html; charset=utf-8"
  },
@@ -115,8 +115,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/giungla.js": {
-  "hash": "433ff140cf25f35f8b8bc781900dfaf8",
-  "size": 112580,
+  "hash": "c58810ace0bc5d918e34f84654a94aee",
+  "size": 112987,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/inferno.js": {
@@ -125,8 +125,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/lunapark.js": {
-  "hash": "dfda2bcc5e906717ec0c84595e5931d1",
-  "size": 107856,
+  "hash": "8cf62788fcec45d1c68c627809692bb1",
+  "size": 110947,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/miniera.js": {
@@ -135,23 +135,23 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/neon.js": {
-  "hash": "aa7d3fda708bcecf5f6aeec5d9d369b1",
-  "size": 103109,
+  "hash": "86f72573e3b06a07c4840740f730efa9",
+  "size": 104834,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/paradiso.js": {
-  "hash": "426f4bb5862052b225125f8b81208695",
-  "size": 44172,
+  "hash": "1228b6c675fb1025782ebbbe7266a66b",
+  "size": 47738,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/solidi.js": {
-  "hash": "3cec5f2cc30db3087d0ac6f040f32195",
-  "size": 17465,
+  "hash": "1909ce6d0f7fb008810faf67b51a64ac",
+  "size": 17490,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/spazio.js": {
-  "hash": "788c19da0cac008928dd7d7a7dfa2f46",
-  "size": 48049,
+  "hash": "844b5822068a99d6e32d0ae39796cca0",
+  "size": 48067,
   "type": "text/javascript; charset=utf-8"
  },
  "/musica.js": {
@@ -165,8 +165,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/play.js": {
-  "hash": "2f97b7dc209421dae57e6bee419659c6",
-  "size": 134057,
+  "hash": "e48e27b172742614b2681b82ac53a31a",
+  "size": 134056,
   "type": "text/javascript; charset=utf-8"
  },
  "/preview/baia.mp4": {

@@ -99,3 +99,4 @@ DOPO OGNI MODIFICA ALLE MAPPE: node tools/solidi.js; node tools/spazio.js; node 
 2/1/2027 v3.16: baia, castello, egitto, miniera revisionate dagli agenti (rami ag-*); correnti invisibili da vicino; niente inchiostro sulla strada (alfa .5 nei materiali road, mi/ms in fx.js); bordi puliti fra strade con lo stesso fondo.
 2/1/2027 v3.17: personaggi rifatti (rider/avatar/boards, 8 rivali a tema), cosmo e ghiaccio revisionate, anelli di volo trasparenti da vicino. Mancano: fantasia, giungla, inferno, lunapark, neon (agenti al lavoro), paradiso.
 2/1/2027 v3.18: fantasia, giungla, inferno revisionate; bare() in core.js senza assi di strada fra due zone contigue. Mancano lunapark, neon, paradiso.
+2/1/2027 v3.19: TUTTE le 12 mappe revisionate (lunapark, neon, paradiso); bordo fra pavimentazioni = curva pulita con filo chiaro (core.js, sf). Da fare con calma: miniera, 3 rail sfiorano i tralicci (da prima); grafiche e sagome delle tavole; idee in IDEE.md.
