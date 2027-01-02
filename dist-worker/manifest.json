@@ -20,18 +20,18 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/avatar.js": {
-  "hash": "645e3feb26c84dba34c1b411dfbd76f1",
-  "size": 112274,
+  "hash": "362e61933433b361786d3815492a6f66",
+  "size": 121706,
   "type": "text/javascript; charset=utf-8"
  },
  "/boards.js": {
-  "hash": "7d27c5fda39fcb949ebaaafff2d5165a",
-  "size": 40906,
+  "hash": "6f88e81af6c3ff09b46ee13f2dd3b412",
+  "size": 41059,
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
-  "hash": "6aaf6793f27d19e9d82f337c4479c267",
-  "size": 280805,
+  "hash": "52e83adacb8445a4e598b8dffc4fa8b1",
+  "size": 280874,
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
@@ -40,7 +40,7 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "0b4c47b522c0c3a5c6b8bbdf3998c357",
+  "hash": "debceb5e5820d6df9d117b51bcb97fff",
   "size": 53781,
   "type": "text/javascript; charset=utf-8"
  },
@@ -65,7 +65,7 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "a9c2076652d3153228070d83007a6bef",
+  "hash": "064d85320576b81c881eda7ac9a16ed7",
   "size": 81706,
   "type": "text/html; charset=utf-8"
  },
@@ -95,8 +95,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/cosmo.js": {
-  "hash": "d49c8dbb1ef5d62cf0012be5be376694",
-  "size": 102055,
+  "hash": "3bbf5c53ff0111921bf520c66142bc62",
+  "size": 103948,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/egitto.js": {
@@ -110,8 +110,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/ghiaccio.js": {
-  "hash": "84df6214d580bbb18c48404a82cefe65",
-  "size": 112821,
+  "hash": "695e4ca81dbac4514d89ea253d3ae47c",
+  "size": 118188,
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/giungla.js": {
@@ -150,8 +150,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/maps/spazio.js": {
-  "hash": "a5fd54c18b8515425758da07ddb457c7",
-  "size": 47951,
+  "hash": "e676d52c5c92e26d9ec35404c3729018",
+  "size": 48041,
   "type": "text/javascript; charset=utf-8"
  },
  "/musica.js": {
@@ -480,8 +480,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/rider.js": {
-  "hash": "da4fae33668e44c9aadccc224286d8d3",
-  "size": 125731,
+  "hash": "5cbfcef0b076efc38c9a9b5ba6cdeaa3",
+  "size": 132239,
   "type": "text/javascript; charset=utf-8"
  },
  "/room.js": {
