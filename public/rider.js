@@ -246,7 +246,7 @@ function lodGeo(g, B) {
 /* ---------- materiali ---------- */
 const rT = { value: 0 };
 function riderMats(tex) {
-  const uF = { value: new THREE.Vector2() }, uni = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]); uni.map = { value: tex }; uni.uF = uF; uni.uT = rT; uni.uH = { value: 0 }; uni.uL = { value: new THREE.Vector4(1, 1, 1, 0) };
+  const uF = { value: new THREE.Vector2() }, uni = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]); uni.map = { value: tex }; uni.uF = uF; uni.uT = rT; uni.uH = { value: 0 }; uni.uL = { value: new THREE.Vector4(1, 1, 1, 0) }; uni.uD = { value: new THREE.Vector4(1, 1, 1, 0) };
   const vs = (out) => `#include <common>
 #include <skinning_pars_vertex>
 #include <fog_pars_vertex>
@@ -264,9 +264,9 @@ ${out ? 'float px=.0046*min(1.,.25+7./max(1.,-mvPosition.z));vec2 e=vN.xy/max(.3
   const fs = `#include <common>
 #include <lights_pars_begin>
 #include <fog_pars_fragment>
-uniform sampler2D map;uniform float uT,uH;uniform vec4 uL;varying vec3 vN,vP,vC;varying vec2 vU;varying vec4 vM;
+uniform sampler2D map;uniform float uT,uH;uniform vec4 uL,uD;varying vec3 vN,vP,vC;varying vec2 vU;varying vec4 vM;
 void main(){vec3 c=vC;
-if(vM.z>.01){float v=1.-vU.y,a=vU.x*6.2832,n=.5+.25*sin(a*3.+uT*31.+v*7.)+.25*sin(a*2.-uT*47.+v*13.);if(v>.42+.6*n)discard;gl_FragColor=vec4(mix(vec3(1.),mix(c*1.35,c*c*.9,v*v),smoothstep(.0,.35,v+(1.-vM.z)*.4)),1.);
+if(vM.z>.01){float v=1.-vU.y,a=vU.x*6.2832,n=.5+.25*sin(a*3.+uT*31.+v*7.)+.25*sin(a*2.-uT*47.+v*13.);if(v>.42+.6*n)discard;if(vM.z<.8)c=mix(c,uD.rgb,uD.w);gl_FragColor=vec4(mix(vec3(1.),mix(c*1.35,c*c*.9,v*v),smoothstep(.0,.35,v+(1.-vM.z)*.4)),0.);/* alfa 0 = niente contorno a inchiostro sulla fiamma (fx.js, ms) */
 #include <colorspace_fragment>
 return;}
 if(vU.x>=0.){vec4 t=texture2D(map,vU);c=c*(1.-t.a)+t.rgb;}
@@ -292,7 +292,7 @@ gl_FragColor=vec4(o,1.);
   const mat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: vs(false), fragmentShader: fs, lights: true, fog: true, vertexColors: true, side: THREE.DoubleSide });
   const uo = THREE.UniformsUtils.clone(THREE.UniformsLib.fog); uo.uF = uF;
   const omat = new THREE.ShaderMaterial({ uniforms: uo, vertexShader: vs(true), fragmentShader: '#include <common>\n#include <fog_pars_fragment>\nvarying vec3 vN,vP,vC;varying vec2 vU;varying vec4 vM;void main(){gl_FragColor=vec4(vC*vC*.16+vec3(.012,.01,.03),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <fog_fragment>\n}', fog: true, vertexColors: true, side: THREE.BackSide });
-  return { mat, omat, uF, uH: uni.uH, uL: uni.uL };
+  return { mat, omat, uF, uH: uni.uH, uL: uni.uL, uD: uni.uD };
 }
 
 /* ---------- canali di posa ----------
@@ -333,13 +333,13 @@ const NEWT = {
   aerial: keys([0, X(wind, { cw: 1.4 })], [.22, X(indy, { hy: .38, br: .3, by: .14, Ff: -.5, Fy: .95, Fa: .3 })], [.72, X(indy, { hy: .38, br: .45, by: .18, Ff: -.5, Fy: 1.05, Fa: .3 })], [.88, open], [1, {}]),
   floater: keys([0, { hy: .32, cp: .8 }], [.24, { hy: .72, ha: -.12, cp: .05, bw: 1.25, bp: .1, Ff: -.62, Fy: .86, Fa: .2, Rf: .62, Ry: .86, Ra: -.1, cF: -.4, cR: -.4 }], [.72, { hy: .68, ha: -.1, cp: .1, cr: .15, bw: 1.4, bp: .06, Ff: -.66, Fy: .8, Fa: .2, Rf: .66, Ry: .92, Ra: -.1, cF: -.4, cR: -.4 }], [.86, { hy: .32, cp: .9, Ff: -.5, Fy: .1, Fa: .4, Rf: .5, Ry: .1, Ra: -.4 }], [1, {}]) }; Object.assign(TRK, NEWT);
 const JUMP = {
-  su: keys([0, { hy: .9, ha: -.08, hp: .02, cp: .02, kp: -.22, bp: .46, by: .04, Ff: -.36, Fy: .92, Fa: .42, Rf: .46, Ry: 1.02, Ra: -.3, cF: .1, cR: .1 }]),
-  cima: [keys([0, { hy: .38, hf: -.08, hp: .5, cp: .72, by: .2, bp: -.04, br: .1, Ff: -.72, Fy: .74, Fa: .3, Rf: .76, Ry: .82, Ra: -.2, cF: -.1, cR: -.1 }]),
-    keys([0, { hy: .4, hf: -.14, hp: .55, cp: .9, cr: -.12, by: .2, bw: .28, br: .26, RG: 1, Rf: .27, Ry: .03, Ra: -.02, cR: 1, Ff: -.46, Fy: .98, Fa: .46, kw: .4 }]),
-    keys([0, { hy: .44, hf: -.06, hp: .4, hw: 1.3, cp: .5, cw: .35, by: .18, bw: .82, bp: .08, Ff: -.74, Fy: .6, Fa: .2, Rf: .72, Ry: .98, Ra: -.1, cF: -.2, cR: -.2, kw: -.2 }])],
-  giu: keys([0, { hy: .84, ha: .02, hp: .1, cp: .34, kp: .3, bp: -.12, by: -.04, Ff: -.6, Fy: .56, Fa: .46, Rf: .66, Ry: .64, Ra: -.42, cF: .1, cR: .1 }]),
+  su: keys([0, { hy: .9, ha: -.08, hp: .02, cp: .02, kp: -.22, bp: .46, by: .04, Ff: -.42, Fy: .5, Fa: .36, Rf: .5, Ry: .58, Ra: -.24, cF: .2, cR: .2 }]),
+  cima: [keys([0, { hy: .38, hf: -.08, hp: .5, cp: .72, by: .2, bp: -.04, br: .1, Ff: -.56, Fy: .5, Fa: .3, Rf: .6, Ry: .44, Ra: -.22, cF: .1, cR: .1 }]),
+    keys([0, { hy: .4, hf: -.14, hp: .55, cp: .9, cr: -.12, by: .2, bw: .28, br: .26, RG: 1, Rf: .27, Ry: .03, Ra: -.02, cR: 1, Ff: -.5, Fy: .64, Fa: .34, kw: .4 }]),
+    keys([0, { hy: .44, hf: -.06, hp: .4, hw: 1.3, cp: .5, cw: .35, by: .18, bw: .82, bp: .08, Ff: -.58, Fy: .36, Fa: .22, Rf: .58, Ry: .62, Ra: -.12, cF: .1, cR: .1, kw: -.2 }])],
+  giu: keys([0, { hy: .84, ha: .02, hp: .1, cp: .34, kp: .3, bp: -.12, by: -.04, Ff: -.5, Fy: .32, Fa: .36, Rf: .54, Ry: .38, Ra: -.28, cF: .2, cR: .2 }]),
   terra: keys([0, { hy: .5, cp: .6, Ff: -.6, Fy: .3, Fa: .4, Rf: .64, Ry: .36, Ra: -.4 }], [.22, { hy: .26, hf: -.12, hp: .7, cp: .98, kp: .1, Ff: -.66, Fy: -.02, Fa: .34, Rf: .7, Ry: .02, Ra: -.34, cF: .5, cR: .5 }], [.6, { hy: .6, hp: .3, cp: .4, Ff: -.46, Fy: .5, Fa: .42, Rf: .54, Ry: .56, Ra: -.42 }], [1, {}]) };
-const SL = (v = {}) => keys([0, { hy: .4, hf: -.06, bw: 1.55, by: 0, bp: 0, br: 0, ba: 0, hw: .25, cw: .1, cp: .42, kw: .1, Ff: -.7, Fy: .6, Fa: .22, Rf: .72, Ry: .52, Ra: -.15, cF: -.3, cR: -.3, ...v }]);
+const SL = (v = {}) => keys([0, { hy: .4, hf: -.06, bw: 1.55, by: 0, bp: 0, br: 0, ba: 0, hw: .25, cw: .1, cp: .42, kw: .1, Ff: -.6, Fy: .44, Fa: .22, Rf: .62, Ry: .38, Ra: -.15, cF: 0, cR: 0, ...v }]);
 const GRD = { /* v3.13: la tavola sta SEMPRE di traverso col filo al centro (boardslide), mai appoggiata di punta */
   '50-50': SL(), nosegrind: SL({ hy: .44, Fy: .74, Ry: .4 }), boardslide: SL(), tailslide: SL({ bw: -1.55, hw: -.25, cw: -.1, kw: -.1, Fy: .5, Ry: .64 }),
   darkslide: { t: [0], c: NEWT.darkslide.c, v: [NEWT.darkslide.v[3]], w: [NEWT.darkslide.w[3]] }, nosemanual: SL({ hy: .28, hf: -.1, cp: .7, Fy: .36, Ry: .74 }) };
@@ -360,8 +360,8 @@ const GEST = {
   blast: [.7, keys([0, {}], [.22, { hy: .4, ha: -.1, cp: .3, cw: .5, Ff: .1, Fy: .3, Fa: -.15, Rf: .25, Ry: .3, Ra: -.15, cF: 1, cR: 1 }], [.4, { hy: .5, ha: .12, cp: .55, cw: .0, kw: 0, Ff: -.4, Fy: .46, Fa: .7, Rf: .4, Ry: .46, Ra: .7, cF: -.6, cR: -.6 }], [.75, { hy: .5, ha: .08, cp: .5, cw: .0, kw: 0, Ff: -.4, Fy: .46, Fa: .7, Rf: .4, Ry: .46, Ra: .7, cF: -.6, cR: -.6 }], [1, {}])] };
 /* quale gesto per quale oggetto; si può allargare da fuori: RiderMesh.USE.miooggetto = 'drop' */
 const USE = { throw: 'throw', drop: 'drop', self: 'self', blast: 'blast', impulso: 'throw', dischi: 'throw', scudo: 'self', turbo3: 'self', calamita: 'self', tamburo: 'blast', fumo: 'drop', nuvola: 'self', stella: 'self' };
-const GLIDE = pz({ hy: .58, hf: 0, hp: .75, hw: .3, hr: 0, cp: 1.0, cw: .04, cr: 0, kp: .12, Ff: -.74, Fy: .34, Fa: .3, Rf: .74, Ry: .34, Ra: .3, cF: .8, cR: .8 });
-const SURF = pz({ hy: .44, hf: -.12, hp: .35, cp: .42, cw: .75, kp: 0, Ff: -.46, Fy: .3, Fa: .5, Rf: .52, Ry: .7, Ra: -.36, cF: -.2, cR: -.2 });
+const GLIDE = pz({ hy: .58, hf: 0, hp: .75, hw: .3, hr: 0, cp: 1.0, cw: .04, cr: 0, kp: .12, Ff: -.6, Fy: .2, Fa: .16, Rf: .6, Ry: .2, Ra: .1, cF: .3, cR: .3 });
+const SURF = pz({ hy: .44, hf: -.12, hp: .35, cp: .42, cw: .75, kp: 0, Ff: -.44, Fy: .22, Fa: .42, Rf: .5, Ry: .4, Ra: -.28, cF: .1, cR: .1 });
 /* take-off: mani sulla tavola mentre si trasforma, balzo in piedi */
 const POPUP = keys([0, { hy: .5, cp: .8 }], [.28, { hy: .2, ha: -.1, hp: 1.0, cp: 1.25, kp: -.5, FG: 1, Ff: -.2, Fy: .02, Fa: .42, RG: 1, Rf: .2, Ry: .02, Ra: .3 }], [.5, { hy: .22, ha: -.06, hp: .9, cp: 1.1, kp: -.4, FG: 1, Ff: -.2, Fy: .02, Fa: .42, RG: 1, Rf: .2, Ry: .02, Ra: .3 }], [.76, { hy: .6, cp: .3, Ff: -.5, Fy: .62, Fa: .45, Rf: .55, Ry: .8, Ra: -.35 }], [1, {}]);
 const LIQ = { acqua: [.45, 1, .95, 0], magma: [1, .36, .06, 1], birra: [1, .78, .2, 0], soda: [1, .4, .75, 0], melma: [.6, 1, .2, 0], cioccolata: [1, .75, .5, 0], latte: [1, 1, 1, 0], mercurio: [.85, .92, 1, 0], neon: [.85, .3, 1, 0] };
@@ -400,6 +400,8 @@ const WIN = {
   isa: [1.4, keysL([0, X(up2, { Ff: .2, Fy: .4, Fa: .5, Rf: .2, Ry: .9, Ra: -.5, kr: .25, cF: .6, cR: .6 })], [.42, X(up2, { Ff: .2, Fy: .4, Fa: .5, Rf: .2, Ry: .9, Ra: -.5, kr: .25, cF: .6, cR: .6 })], [.5, X(up2, { Ff: .2, Fy: .9, Fa: .5, Rf: .2, Ry: .4, Ra: -.5, kr: -.25, cF: .6, cR: .6 })], [.92, X(up2, { Ff: .2, Fy: .9, Fa: .5, Rf: .2, Ry: .4, Ra: -.5, kr: -.25, cF: .6, cR: .6 })], [1, X(up2, { Ff: .2, Fy: .4, Fa: .5, Rf: .2, Ry: .9, Ra: -.5, kr: .25 })])],
   zeno: [2.4, keysL([0, X(up2, { Ff: .24, Fy: .76, Fa: .12, Rf: 0, Ry: .05, Ra: -.25, cF: -.1 })], [.4, X(up2, { Ff: .3, Fy: .8, Fa: .5, Rf: 0, Ry: .05, Ra: -.25, cF: -.1 })], [.7, X(up2, { hy: .66, cp: .8, kp: .4, Ff: .35, Fy: .1, Fa: .1, Rf: -.3, Ry: .3, Ra: -.5 })], [1, X(up2, { Ff: .24, Fy: .76, Fa: .12, Rf: 0, Ry: .05, Ra: -.25, cF: -.1 })])] };
 
+const ARM = CN.map(n => /^[FR][fya]$/.test(n)); // braccia: molla più morbida in corsa, così seguono il corpo con un filo di ritardo
+const FLC = [[1, 1, 1], ...[0x35c8ff, 0xffa01f, 0xff3fd0].map(h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; })]; // colori dei livelli della derapata, gli stessi di fx.js
 const STY = ['vega', 'orso', 'lira', 'kito', 'nova', 'rusco', 'isa', 'zeno'];
 
 /* rotazione: parte forte, rallenta a metà (posa leggibile), scatta alla presa */
@@ -421,7 +423,7 @@ class RiderMesh {
     const def = d.st && d.glow !== undefined && d.av && BOARDS.valid(d.bd) ? d : riderDef(d), av = AVATAR.valid(def.av), key = av + '|' + def.bd + (def.fino ? '|f' : ''), a = AVATAR.decode(av); let K = RGEO.get(key);
     if (!K) { const c = AVATAR.colors(a, BOARDS.by(def.bd).c[3]); RGEO.set(key, K = { geo: riderGeo(a, c, def.bd, def.fino), tex: riderAtlas(a, c, def.bd), lv: null, refs: 0 }); K.va = variants(K.geo); } else { RGEO.delete(key); RGEO.set(key, K); } K.refs++; freeOld();
     const M = riderMats(K.tex), U = K.geo.userData; this.K = K; this.d = def; this.q = U.q; this.bd = U.bind; this.CH = U.CH; this.wd = BOARD_KIT.BIND[def.bd]; this.off = false; this.far = 0; let hs = 0; for (const ch of av) hs = hs * 31 + ch.charCodeAt(0) >>> 0; this.sty = STY.includes(def.id) ? def.id : STY[a.po]; // posa: scelta nel garage; i bot tengono la loro
-    this.root = new THREE.Group(); this.root.matrixAutoUpdate = false; this.tilt = new THREE.Group(); this.rig = new THREE.Group(); this.root.add(this.tilt); this.tilt.add(this.rig); this.mat = M.mat; this.omat = M.omat; this.uF = M.uF.value; this.uH = M.uH; this.uL = M.uL.value;
+    this.root = new THREE.Group(); this.root.matrixAutoUpdate = false; this.tilt = new THREE.Group(); this.rig = new THREE.Group(); this.root.add(this.tilt); this.tilt.add(this.rig); this.mat = M.mat; this.omat = M.omat; this.uF = M.uF.value; this.uH = M.uH; this.uL = M.uL.value; this.uD = M.uD.value;
     const bones = Array.from({ length: BN }, () => new THREE.Bone()), sk = this.sk = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); sk.update = function () { if (this.boneTexture !== null) this.boneTexture.needsUpdate = true; };
     this.mesh = new THREE.SkinnedMesh(K.va[0], this.mat); this.out = new THREE.SkinnedMesh(K.va[0], this.omat); this.vr = 0; for (const o of [this.mesh, this.out]) { o.bindMode = 'detached'; o.bind(sk, new THREE.Matrix4()); o.frustumCulled = false; this.rig.add(o); }
     this.x = new Float32Array(NC); this.vx = new Float32Array(NC); this.t = (hs % 900) / 100; this.ch = new Float32Array(17 * 3); this.cv = new Float32Array(17 * 3); this.pp = new V3(); this.first = true; this.s = { L: 0, dr: 0, bo: 0, sp: 0, air: 0, wl: 0, hitT: 9, hk: 'spin', push: 9, blink: 2, lvy: 0, wasAir: false, wasHit: false, wasIdle: false, pit: 0, hr: 0, wg: 0, wa: 0, pop: 9, wvu: 0, bk: 0, use: 0, ui: null, em: '', et: 0, land: 9 };
@@ -432,8 +434,8 @@ class RiderMesh {
   wr(i, X, Y, Z, p, sx = 1, sy = 1, sz = 1) { const m = this.sk.boneMatrices, o = i * 16, b = this.bd[i], a0 = X.x * sx, a1 = X.y * sx, a2 = X.z * sx, b0 = Y.x * sy, b1 = Y.y * sy, b2 = Y.z * sy, c0 = Z.x * sz, c1 = Z.y * sz, c2 = Z.z * sz; m[o] = a0; m[o + 1] = a1; m[o + 2] = a2; m[o + 3] = 0; m[o + 4] = b0; m[o + 5] = b1; m[o + 6] = b2; m[o + 7] = 0; m[o + 8] = c0; m[o + 9] = c1; m[o + 10] = c2; m[o + 11] = 0; m[o + 12] = p.x - a0 * b.x - b0 * b.y - c0 * b.z; m[o + 13] = p.y - a1 * b.x - b1 * b.y - c1 * b.z; m[o + 14] = p.z - a2 * b.x - b2 * b.y - c2 * b.z; m[o + 15] = 1; }
   wq(i, q, p, sx, sy, sz) { this.wr(i, _bx.set(1, 0, 0).applyQuaternion(q), _by.set(0, 1, 0).applyQuaternion(q), _bz.set(0, 0, 1).applyQuaternion(q), p, sx, sy, sz); }
   /* due segmenti: A -> T con piega verso pole; zs=-1 ginocchio in avanti, +1 gomito indietro. Lascia in T il punto raggiunto */
-  limb(i, A, T, pole, l1, l2, zs, mem, dt) {
-    const D = _p[8].subVectors(T, A); let d = D.length(); D.multiplyScalar(1 / (d || 1)); d = clamp(d, Math.abs(l1 - l2) + .06, (l1 + l2) * .995); T.copy(A).addScaledVector(D, d); const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), h = l1 * Math.sqrt(Math.max(0, 1 - c * c)), B = _p[9].copy(pole).addScaledVector(D, -pole.dot(D)).normalize();
+  limb(i, A, T, pole, l1, l2, zs, mem, dt, mx = .995) {
+    const D = _p[8].subVectors(T, A); let d = D.length(); D.multiplyScalar(1 / (d || 1)); d = clamp(d, Math.abs(l1 - l2) + .06, (l1 + l2) * mx); T.copy(A).addScaledVector(D, d); const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), h = l1 * Math.sqrt(Math.max(0, 1 - c * c)), B = _p[9].copy(pole).addScaledVector(D, -pole.dot(D)).normalize();
     if (mem) { if (!mem.ok) { mem.ok = 1; mem.copy(B); } else { mem.addScaledVector(D, -mem.dot(D)); if (mem.lengthSq() < 1e-4) mem.copy(B); mem.normalize().lerp(B, 1 - Math.exp(-13 * dt)); mem.addScaledVector(D, -mem.dot(D)); if (mem.lengthSq() < 1e-4) mem.copy(B); B.copy(mem.normalize()); } } /* il gomito non salta mai da un lato all'altro: ricorda dov'era e ci gira piano */
     _jn.copy(A).addScaledVector(D, l1 * c).addScaledVector(B, h); _ax.crossVectors(D, B).multiplyScalar(-zs);
     _by.subVectors(A, _jn).normalize(); _bz.crossVectors(_ax, _by); this.wr(i, _ax, _by, _bz, A); _by.subVectors(_jn, T).normalize(); _bz.crossVectors(_ax, _by); this.wr(i + 1, _ax, _by, _bz, _jn);
@@ -452,29 +454,35 @@ class RiderMesh {
     const L = s.L, S = -m * L, dr = s.dr, DS = -m * dr, ad = Math.min(1, Math.abs(dr)), bo = s.bo, sp = s.sp, c = clamp(.3 + (o.crouch || 0) * .8 + ad * .2 + bo * .45 + Math.abs(L) * .2 + (s.land < .22 ? .35 : 0), 0, 1.2), br = Math.sin(t * 1.9), rum = sp * Math.sin(t * 37 + m) * .0035;
     g.fill(0); g[I.hy] = .72 - .33 * c + br * .008 * (1 - sp) + rum; g[I.hf] = -.05 - .1 * c + S * .17; g[I.ha] = -.02 + bo * .1; g[I.hp] = .2 + .5 * c; g[I.hw] = 1.1 - bo * .35; g[I.hr] = bo * .1;
     g[I.cp] = .22 + .62 * c + bo * .2 + Math.max(0, -S) * .2 - S * .14; g[I.cw] = .72 - bo * .5 - S * .22; g[I.cr] = bo * .4 - .06; g[I.kp] = bo * .05 - s.air * .1; g[I.kw] = -L * m * .6 - dr * m * .5 + .12; g[I.kr] = -L * .18;
-    g[I.Ff] = -.32 - S * .22; g[I.Fy] = .26 + S * .2 + s.air * .3 - c * .06; g[I.Fa] = .42; g[I.Rf] = .44 - S * .24; g[I.Ry] = .32 - S * .2 + s.air * .34; g[I.Ra] = -.42; // braccia aperte di lato: da dietro si legge la sagoma
+    g[I.Ff] = -.33 - S * .14; g[I.Fy] = .15 + S * .13 + s.air * .12 - c * .05; g[I.Fa] = .36; g[I.Rf] = .41 - S * .16; g[I.Ry] = .19 - S * .13 + s.air * .14; g[I.Ra] = -.3; /* v3.14: mani all'altezza della vita, spalle rilassate */ // braccia aperte di lato: da dietro si legge la sagoma
     if (idle) { g[I.Ff] = -.1; g[I.Rf] = .34; } g[I.cF] = .35; g[I.cR] = .35;
     if (bo > .01) { const w = bo * (1 - s.air * .5); g[I.Ff] = lerp(g[I.Ff], -.4, w); g[I.Fy] = lerp(g[I.Fy], .22, w); g[I.Fa] = lerp(g[I.Fa], -.25, w); g[I.Rf] = lerp(g[I.Rf], .42, w); g[I.Ry] = lerp(g[I.Ry], .34, w); g[I.Ra] = lerp(g[I.Ra], -.62, w); g[I.cR] = lerp(.35, 1, w); }
     /* surf: ginocchia e braccia larghe; in curva bottom turn con la mano interna che riga l'onda; sulla cresta take-off */
     if (s.wa > .01 && !o.air) { applyKeys(SURF, 0, g, s.wa); const w = s.wa * (1 - ad), y = Math.sin(t * 1.9), P = (n, z, k) => { g[n] = lerp(g[n], z, k); }, bt = sst(.25, .95, Math.abs(L)) * w, sd = S > 0 ? 1 : -1; g[I.cr] += y * .12 * w; g[I.ha] += y * .05 * w; g[I.hy] += Math.sin(t * 2.7) * .035 * w; g[I.Fy] += y * .07 * w; g[I.Ry] -= y * .07 * w;
-      if (bt > .01) { P(I.hy, .27, bt); P(I.hf, sd * .2, bt); P(I.hp, sd > 0 ? .7 : .15, bt); P(I.cp, sd > 0 ? .7 : .1, bt); P(I.kr, -L * .3, bt); if (sd > 0) { P(I.Rf, .8, bt); P(I.Ry, -.42 + y * .04, bt); P(I.Ra, -.05, bt); P(I.cR, -.5, bt); P(I.Ff, -.3, bt); P(I.Fy, .62, bt); P(I.Fa, .62, bt); } else { P(I.cw, .4, bt); P(I.Ff, -.8, bt); P(I.Fy, -.42 + y * .04, bt); P(I.Fa, .16, bt); P(I.cF, -.5, bt); P(I.Rf, .5, bt); P(I.Ry, .74, bt); P(I.Ra, -.4, bt); } }
-      const up = sst(.06, .22, o.pit || 0) * w; if (up > .01) { P(I.hy, .36, up); P(I.ha, .16, up); P(I.cp, .95, up); P(I.Fy, .5, up); P(I.Fa, .7, up); P(I.Ry, .9, up); P(I.bp, .1, up); }
+      if (bt > .01) { P(I.hy, .27, bt); P(I.hf, sd * .2, bt); P(I.hp, sd > 0 ? .7 : .15, bt); P(I.cp, sd > 0 ? .7 : .1, bt); P(I.kr, -L * .3, bt); if (sd > 0) { P(I.Rf, .8, bt); P(I.Ry, -.42 + y * .04, bt); P(I.Ra, -.05, bt); P(I.cR, -.5, bt); P(I.Ff, -.4, bt); P(I.Fy, .46, bt); P(I.Fa, .44, bt); } else { P(I.cw, .4, bt); P(I.Ff, -.8, bt); P(I.Fy, -.42 + y * .04, bt); P(I.Fa, .16, bt); P(I.cF, -.5, bt); P(I.Rf, .5, bt); P(I.Ry, .48, bt); P(I.Ra, -.32, bt); } }
+      const up = sst(.06, .22, o.pit || 0) * w; if (up > .01) { P(I.hy, .36, up); P(I.ha, .16, up); P(I.cp, .95, up); P(I.Fy, .5, up); P(I.Fa, .5, up); P(I.Ry, .56, up); P(I.bp, .1, up); }
       if (s.pop < .62) applyKeys(POPUP, s.pop / .62, g, .9); }
     /* derapata: seduto sull'interno, mano interna a sfiorare terra, braccio esterno alto dietro, sguardo in uscita */
-    if (ad > .02 && !TR && !o.air) { const w = Math.min(1, ad * 1.15), sd = DS > 0 ? 1 : -1, P = (n, z) => { g[n] = lerp(g[n], z, w); }; P(I.hy, .3); P(I.hf, sd * .2); P(I.ha, -.08); P(I.hp, sd > 0 ? .15 : .75); P(I.cp, sd > 0 ? .55 : .3); P(I.cr, -.12); if (sd > 0) { P(I.Rf, .78); P(I.Ry, -.5); P(I.Ra, -.16); P(I.cR, -.5); P(I.Ff, -.42); P(I.Fy, .86); P(I.Fa, .42); P(I.cF, -.3); } else { P(I.cw, .5); P(I.Ff, -.78); P(I.Fy, -.5); P(I.Fa, .16); P(I.cF, -.5); P(I.Rf, .46); P(I.Ry, .88); P(I.Ra, -.3); P(I.cR, -.3); } P(I.kr, -dr * .28); g[I.bw] += DS * m * -.0; }
+    if (ad > .02 && !TR && !o.air) { const w = Math.min(1, ad * 1.15), sd = DS > 0 ? 1 : -1, P = (n, z) => { g[n] = lerp(g[n], z, w); }; P(I.hy, .3); P(I.hf, sd * .2); P(I.ha, -.08); P(I.hp, sd > 0 ? .15 : .75); P(I.cp, sd > 0 ? .55 : .3); P(I.cr, -.12); if (sd > 0) { P(I.Rf, .78); P(I.Ry, -.42); P(I.Ra, -.12); P(I.cR, -.5); P(I.Ff, -.46); P(I.Fy, .46); P(I.Fa, .34); P(I.cF, -.1); } else { P(I.cw, .5); P(I.Ff, -.78); P(I.Fy, -.42); P(I.Fa, .16); P(I.cF, -.5); P(I.Rf, .5); P(I.Ry, .48); P(I.Ra, -.26); P(I.cR, -.1); } P(I.kr, -dr * .28); g[I.bw] += DS * m * -.0; }
     /* salto senza trick: stacco teso col muso su, ginocchia al petto in cima (a turno: raccolto, presa, tavola di traverso), gambe che cercano terra in discesa. Lo guida la velocità verticale, quindi vale per saltelli e rampe lunghe */
     if (took) { s.jn = ((s.jn | 0) + 1) % 3; s.jv = Math.max(7, Math.abs(o.vy || 9)); }
     if (o.air && !TR && s.wg < .5) { const f = clamp((o.vy || 0) / s.jv, -1, 1), w = s.air * (1 - s.wg * 2), top = sst(.72, .12, Math.abs(f)); applyKeys(JUMP.su, 0, g, w * sst(.1, .8, f)); applyKeys(JUMP.giu, 0, g, w * sst(-.1, -.75, f)); applyKeys(JUMP.cima[s.jn | 0], 0, g, w * top); g[I.cr] += L * .12 * w; g[I.Fy] += m * L * .18 * w; g[I.Ry] -= m * L * .18 * w; }
     if (!o.air && !TR && s.land < .5 && s.lk > .15 && !(s.wa > .3)) applyKeys(JUMP.terra, s.land / .5, g, s.lk);
-    const wl = s.wl; if (Math.abs(wl) > .05) { const w = Math.abs(wl); g[I.hy] = lerp(g[I.hy], .5, w); g[I.Ff] = lerp(g[I.Ff], .1, w); g[I.Fy] = lerp(g[I.Fy], .7, w); g[I.Ry] = lerp(g[I.Ry], -.1, w); g[I.Rf] = lerp(g[I.Rf], wl * m * -.5, w); g[I.cr] += .1 * w; }
+    const wl = s.wl; if (Math.abs(wl) > .05) { const w = Math.abs(wl); g[I.hy] = lerp(g[I.hy], .5, w); g[I.Ff] = lerp(g[I.Ff], .1, w); g[I.Fy] = lerp(g[I.Fy], .48, w); g[I.Ry] = lerp(g[I.Ry], -.1, w); g[I.Rf] = lerp(g[I.Rf], wl * m * -.5, w); g[I.cr] += .1 * w; }
     if (s.wg > .02 && !TR) { const w = sst(.15, .9, s.wg), f = clamp((o.vy || 0) * .045, -1, 1); applyKeys(GLIDE, 0, g, w); g[I.hp] -= f * .4 * w; g[I.cp] -= f * .55 * w; g[I.hy] += f * .1 * w; g[I.kp] -= f * .2 * w; g[I.Fy] += (m * L * .22 + f * .05) * w; g[I.Ry] += (-m * L * .22 + f * .05) * w; g[I.kr] -= L * .1 * w; }
     if (idle) { const look = Math.sin(t * .43) * Math.sin(t * .23 + 1); g[I.kw] += sst(.25, .7, Math.abs(look)) * Math.sign(look) * .55 * (E ? 0 : 1); if (!menu) { g[I.hy] = .7 + br * .012; g[I.hp] = .15; g[I.cp] = .22 + br * .02; } }
     if (menu) { const M = MENU[o.calm ? 'vega' : sty]; applyKeys(M, M.t.length > 1 ? t * .55 % 1 : 0, g); g[I.hy] += br * .01; g[I.cp] += br * .03; g[I.kr] += Math.sin(t * .8) * .05; g[I.kw] += .5; g[I.hr] += Math.sin(t * .95) * .05; g[I.cr] -= Math.sin(t * .95 - .5) * .05; }
     if (o.grind) { const G = GRD[o.grind.id] || GRD['50-50'], k = Math.sin(t * 5.3) * .1 + Math.sin(t * 2.9) * .09; applyKeys(G, 0, g); g[I.cr] += k; g[I.hf] += k * .4; g[I.Fy] += k * 1.8; g[I.Ry] -= k * 1.8; }
     if (s.push < .85 && !TR && !o.air) applyKeys(DRV.push, s.push / .85, g); if (TR) applyKeys(TRK[tid], tt, g); if (s.uk && !hitting) applyKeys(s.uk[1], s.use / s.uk[0], g, TR ? .5 : 1); if (s.bk > .02 && !hitting && !TR) applyKeys(BACK, 0, g, s.bk); if (hitting) applyKeys(DRV[hk], s.hitT / 1.05, g);
     if (E && !hitting) { applyKeys(E[1], s.et / E[0] % 1, g); if (menu) g[I.kw] += .3; } else if (win && !hitting) applyKeys(WIN[sty][1], t / WIN[sty][0] % 1, g);
+    /* ---- v3.14: inerzia. Le braccia non sono incollate alla posa: restano indietro quando il corpo scatta di lato, salgono quando si scende e ricadono all'atterraggio, e il busto si torce prima dei fianchi ---- */
+    if (!menu && !TR && !hitting && !this.first) {
+      const vl = clamp((s.L + s.dr * .6 - (s.Lp || 0)) / Math.max(dt, .004), -6, 6), lag = s.lg = damp(s.lg || 0, vl, 10, dt), vy = o.air ? clamp((o.vy || 0) * .05, -.5, .5) : 0, cal = 1 - s.air * .5, n1 = Math.sin(t * 1.7) * .6 + Math.sin(t * 2.9 + 1) * .4, n2 = Math.sin(t * 1.45 + 2) * .6 + Math.sin(t * 3.1) * .4, am = (.02 + sp * .025) * cal; s.Lp = s.L + s.dr * .6;
+      const k = m * lag * .035; g[I.Ff] += k; g[I.Rf] += k; g[I.Fy] += m * lag * .022 + n1 * am - vy * .2; g[I.Ry] += -m * lag * .022 + n2 * am - vy * .2; g[I.Fa] += n2 * am * .8; g[I.Ra] += n1 * am * .8; g[I.cF] += .25 - n1 * .12; g[I.cR] += .25 - n2 * .12;
+      g[I.cw] += -m * lag * .05; g[I.cr] += m * lag * .02 + n1 * .012 * sp; g[I.hr] += n2 * .014 * sp; g[I.hy] += Math.abs(lag) * -.01 + n2 * .01 * sp; g[I.kr] -= lag * .012; g[I.kp] += n1 * .02;
+    } else s.Lp = s.L + s.dr * .6;
     /* ---- molle ---- */
-    const fast = TR || hitting || s.uk || E || s.bk > .1 ? 1.9 : 1; for (let i = 0; i < NC; i++) { if (this.first) { x[i] = g[i]; v[i] = 0; continue; } const w = OM[i] * (i === I.sq ? 1 : fast), z = ZE[i], f = 1 + 2 * dt * z * w, oo = w * w, h = 1 / (f + dt * dt * oo), nx = (f * x[i] + dt * v[i] + dt * dt * oo * g[i]) * h; v[i] = (v[i] + dt * oo * (g[i] - x[i])) * h; x[i] = nx; }
+    const fast = TR || hitting || s.uk || E || s.bk > .1 ? 1.9 : 1; for (let i = 0; i < NC; i++) { if (this.first) { x[i] = g[i]; v[i] = 0; continue; } const br_ = fast === 1 && !menu && ARM[i], w = br_ ? 10.5 : OM[i] * (i === I.sq ? 1 : fast), z = br_ ? .62 : ZE[i], f = 1 + 2 * dt * z * w, oo = w * w, h = 1 / (f + dt * dt * oo), nx = (f * x[i] + dt * v[i] + dt * dt * oo * g[i]) * h; v[i] = (v[i] + dt * oo * (g[i] - x[i])) * h; x[i] = nx; }
     /* ---- rotazione di tutto il corpo ---- */
     const R = this.rig, Q = R.quaternion.identity(), q1 = _q[0], cy = .72 * H, e = spinE(tt), PI2 = Math.PI * 2; let flipR = 0, flipY = 0, flipP = 0; if (o.grind && o.grind.id === 'darkslide') flipR = Math.PI;
     if (TR) {
@@ -510,7 +518,9 @@ class RiderMesh {
     const sq = clamp(x[I.sq] + (o.air ? clamp((o.vy || 0) * .003, -.05, .06) : 0) + bo * -.02 - (hitting && hk === 'bounce' ? Math.max(0, .3 - s.hitT * 2) : 0), -.3, .18); R.scale.set(1 - sq * .5, 1 + sq, 1 - sq * .5 + bo * .05);
     /* ---- tavola ---- */
     const bp = _p[1].set(-m * x[I.bf], x[I.by] + rum + (tid === 'kickflip' || tid === 'shuvit' ? Math.sin(Math.PI * sst(.08, .78, tt)) * .16 : 0), -x[I.ba]), bq = _q[1].setFromEuler(_eu.set(x[I.bp] + flipP, m * x[I.bw] + flipY, -m * x[I.br] + flipR + (idle ? Math.sin(t * 1.3) * .02 : 0))); if (tid === 'impossible' && flipP) { const F = _p[2].set(0, .42, -.36), h = sst(.1, .2, tt) * sst(.92, .8, tt); bp.lerp(_p[3].set(0, -.02, .02).applyQuaternion(bq).multiplyScalar(-1).add(F).sub(_p[4].set(0, 0, -.36).applyQuaternion(bq)), h); } this.board(bq, bp);
-    const fl = idle ? .26 : .34 + sp * .3 + bo * .95; for (let k = 0; k < 2; k++) { const n = Math.sin(t * 53 + k * 2) * .06 + Math.sin(t * 31 + k) * .06, w = 1 + bo * .45 + n; const p = _p[2].copy(this.bd[bF + k]).applyQuaternion(bq).add(bp); this.wq(bF + k, bq, p, w, w, Math.max(.05, fl * (1 + n * 1.4))); }
+    const dv = o.drift ? clamp(o.dl || 0, 0, 3) : 0, lv = o.drift ? dv | 0 : clamp(o.tl | 0, 0, 3), pu = o.drift ? o.dlT || 0 : 0; /* v3.14: una sola fiamma, dagli ugelli. In derapata prende il colore del livello, cresce a ogni scatto, e sul turbo che segue resta di quel colore */
+    { const D = this.uD, k = 1 - Math.exp(-16 * dt), c = FLC[lv]; if (lv) { const n = D.w < .02 ? 1 : k; D.x += (c[0] - D.x) * n; D.y += (c[1] - D.y) * n; D.z += (c[2] - D.z) * n; } D.w += ((lv ? 1 : 0) - D.w) * k; s.fd = damp(s.fd || 0, o.drift ? .1 + dv * .2 : lv ? bo * lv * .14 : 0, 12, dt); }
+    const fl = idle ? .26 : .34 + sp * .3 + bo * 1.25 + s.fd + pu * .35; for (let k = 0; k < 2; k++) { const n = Math.sin(t * 53 + k * 2) * .05 + Math.sin(t * 31 + k) * .05, w = 1.15 + bo * .6 + s.fd * 1.1 + pu * .4 + n; const p = _p[2].copy(this.bd[bF + k]); if (s.wa > 0) p.lerp(_p[3].set((k ? -1 : 1) * .1 * Math.sign(p.x * (k ? -1 : 1) || 1), .1, (this.bd.zt || 1.3) - .16), sst(.2, .6, s.wa)); p.applyQuaternion(bq).add(bp); this.wq(bF + k, s.wa > 0 ? _wq.copy(bq).multiply(_wr.setFromEuler(_eu.set(-.2 * s.wa, 0, 0))) : bq, p, w, w, Math.max(.05, fl * (1 + n * 1.4))); }
     const vr = (s.wg > 0 ? 1 : 0) + (s.wa > 0 ? 2 : 0); if (vr !== this.vr) { this.vr = vr; this.out.geometry = this.K.va[vr]; this.mesh.geometry = (this.far ? this.K.lv : this.K.va)[vr]; }
     this.wings(bq, bp, L * sp, clamp((o.vy || 0) * .02, -.25, .25), t); 
     /* ---- bacino, petto, testa ---- */
@@ -528,12 +538,12 @@ class RiderMesh {
     for (let k = 0; k < 2; k++) {
       const fr = k === 0, sd = fr === (m > 0) ? 1 : 0, sg = sd ? 1 : -1, i = bA(sd), o0 = fr ? I.Ff : I.Rf, G = clamp(x[o0 + 3], 0, 1), T = _p[6].set(-m * x[o0] * H, x[o0 + 1] * H, -x[o0 + 2] * H).add(hip);
       if (G > .01) T.lerp(_p[7].set(-m * x[o0], x[o0 + 1] + .05, -x[o0 + 2]).applyQuaternion(bq).add(bp), G);
-      const A = _p[2].set(sg * q.sh * H, .28 * H, 0).applyQuaternion(cq).add(cp), pl = _p[0].set(sg * .75, -.55, .7).applyQuaternion(cq); A.y += clamp((T.y - A.y) * .1, -.02, .05);
+      const A = _p[2].set(sg * q.sh * H, .28 * H, 0).applyQuaternion(cq).add(cp), pl = _p[0].set(sg * (menu ? .75 : .5), menu ? -.55 : -.8, menu ? .7 : .55).applyQuaternion(cq); A.y += clamp((T.y - A.y) * .1, -.02, .05);
       if (G > .01) { const n = _p[7].subVectors(A, T).normalize().multiplyScalar(.09 * G * H); T.add(n); }
       { const r = .275 * H * q.hd, c0 = _w0.set(0, .2 * H * q.hd, 0).applyQuaternion(kq).add(hp), n = _w1.subVectors(T, c0), l = n.length(); if (l < r && l > .001) T.copy(c0).addScaledVector(n, r / l); } // la mano non entra mai nella testa
       /* la mano resta fuori dal busto e dalla sua parte: busto = colonna ovale orientata col petto */
       if (G < .5 && !TR) { const ux = _w0.set(1, 0, 0).applyQuaternion(cq), uy = _w1.set(0, 1, 0).applyQuaternion(cq), uz = _w2.set(0, 0, 1).applyQuaternion(cq), c0 = _p[7].copy(T).sub(cp), y = c0.dot(uy); if (y > -.34 * H && y < .33 * H) { let a = c0.dot(ux), b = c0.dot(uz); const a1 = a * sg < .02 * H ? .02 * H * sg : a, rx = (q.ch + .085) * H, rz = (q.ch * .8 + .085) * H, e = Math.hypot(a1 / rx, b / rz); let a2 = a1, b2 = b; if (e < 1) { const f = 1 / Math.max(e, .15); a2 = a1 * f; b2 = b * f; } T.addScaledVector(ux, a2 - a).addScaledVector(uz, b2 - b); } }
-      this.limb(i, A, T, pl, A1 * H, A2 * H, 1, (this.gom || (this.gom = [new V3(), new V3()]))[sd], dt); this.wr(i + 2, _ax, _by, _bz, T); const cu = x[fr ? I.cF : I.cR] * 1.5 * -sg, C = Math.cos(cu), N = Math.sin(cu), kp = _p[7].copy(T).addScaledVector(_by, -.085 * H); _jn.copy(_ax).multiplyScalar(C).addScaledVector(_by, N); _by.multiplyScalar(C).addScaledVector(_ax, -N); this.wr(i + 3, _jn, _by, _bz, kp);
+      this.limb(i, A, T, pl, A1 * H, A2 * H, 1, (this.gom || (this.gom = [new V3(), new V3()]))[sd], dt, TR || G > .3 ? .985 : .925); /* mai teso come un bastone: il gomito resta sempre un po' piegato */ this.wr(i + 2, _ax, _by, _bz, T); const cu = x[fr ? I.cF : I.cR] * 1.5 * -sg, C = Math.cos(cu), N = Math.sin(cu), kp = _p[7].copy(T).addScaledVector(_by, -.085 * H); _jn.copy(_ax).multiplyScalar(C).addScaledVector(_by, N); _by.multiplyScalar(C).addScaledVector(_ax, -N); this.wr(i + 3, _jn, _by, _bz, kp);
     }
     /* ---- compagno, alucce, girelle ---- */
     _iq.copy(Q).invert(); const CH = this.CH;

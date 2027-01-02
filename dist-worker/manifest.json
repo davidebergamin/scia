@@ -25,8 +25,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/boards.js": {
-  "hash": "8bb8db49093bd99ab951c32690b10fbe",
-  "size": 40857,
+  "hash": "7d27c5fda39fcb949ebaaafff2d5165a",
+  "size": 40906,
   "type": "text/javascript; charset=utf-8"
  },
  "/core.js": {
@@ -35,13 +35,13 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/fx.js": {
-  "hash": "b2c6b17a75b6e1bfc80f4fc99ad1445c",
-  "size": 85740,
+  "hash": "0b9b3e6822c94d9781f80779699931f9",
+  "size": 84582,
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "314f3c3f30bdf675bfa0738149e75ef0",
-  "size": 53525,
+  "hash": "58c5c32ae7ea9bbf4fc489853bd70179",
+  "size": 53581,
   "type": "text/javascript; charset=utf-8"
  },
  "/garage.js": {
@@ -65,7 +65,7 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "b8eefbec7eae0d3ee97b83bc8297f8df",
+  "hash": "d98dcd6f237c997bd35919eff8610f3e",
   "size": 81694,
   "type": "text/html; charset=utf-8"
  },
@@ -165,8 +165,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/play.js": {
-  "hash": "17b596287d23984f64b8be3ae0a790bf",
-  "size": 133740,
+  "hash": "2f97b7dc209421dae57e6bee419659c6",
+  "size": 134057,
   "type": "text/javascript; charset=utf-8"
  },
  "/preview/baia.mp4": {
@@ -480,8 +480,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/rider.js": {
-  "hash": "8234767514cf502de66c91631a77b1f0",
-  "size": 122356,
+  "hash": "d668ca43e474b9341a29a501d5b0c31d",
+  "size": 125104,
   "type": "text/javascript; charset=utf-8"
  },
  "/room.js": {
@@ -510,8 +510,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/ui.js": {
-  "hash": "f47e94d8ef5af3852932048945dcb487",
-  "size": 57384,
+  "hash": "747814eb174606c898fdcc6fe2db7d85",
+  "size": 57382,
   "type": "text/javascript; charset=utf-8"
  },
  "/vie.js": {

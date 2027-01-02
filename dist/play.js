@@ -62,7 +62,7 @@ function boardStats(bd) {
 }
 
 /* ritmo dei bot per mappa (misurato con un pilota da principiante): stessa sfida ovunque */
-const BOT_K = { castello: .972, neon: .992, giungla: .992, miniera: 1.01, lunapark: 1.008, ghiaccio: 1.015, cosmo: 1.015 };
+const BOT_K = { castello: .972, neon: .992, giungla: .992, miniera: 1.01, lunapark: 0.983, ghiaccio: 1.015, cosmo: 1.015 };
 
 function makePlay(X) {
   const BASE = 49.6, VB = 66.5, VMAX = 77, /* v3.6: tutti circa il 7% più piano */ LIM = .55, CF = .122, GRAV = 27, LATV = 15.5, TAU = Math.PI * 2, A = newFrame(), B = newFrame(), hz = {}, nr = { s: 0, x: 0, y: 0, r: 0, w: 0, d: 0, c: 1 }, n2 = { s: 0, x: 0, y: 0, r: 0, w: 0, d: 0, c: 1 };
@@ -148,7 +148,7 @@ function makePlay(X) {
   /* incasso: il turbo arriva solo se dentro la combo c'è un salto "vero" (rampa, onda, rail, parete, volo) */
   function bank(r) {
     const c = r.combo; if (!c.n) return; const tot = Math.round(c.score * c.mult); r.score = (r.score || 0) + tot;
-    if (c.real) { r.en = Math.min(100, r.en + Math.min(22, tot / 34) * (mod() === 'acrobata' ? 2 : 1)); boost(r, Math.min(1.6, .2 + tot / 850), clamp(.94 + tot / 9000, .94, 1.04)); } else r.en = Math.min(100, r.en + 2 * Math.pow(.5, r.hopN));
+    if (c.real) { r.en = Math.min(100, r.en + RIC(r) * (Math.min(22, tot / 34) * (mod() === 'acrobata' ? 2 : 1))); boost(r, Math.min(1.6, .2 + tot / 850), clamp(.94 + tot / 9000, .94, 1.04)); } else r.en = Math.min(100, r.en + RIC(r) * (2 * Math.pow(.5, r.hopN)));
     if (mine(r)) { X.say((c.n > 5 ? 'Leggendario' : c.n > 3 ? 'Pazzesco' : c.n > 1 ? 'Combo' : 'Pulito') + ' +' + tot, 'good'); if (c.real) snd('good'); } if (c.real) puff(r, 8 + Math.min(20, c.n * 4), [r.d.glow, 0xffffff]); drop(r);
   }
   function drop(r) { const c = r.combo; c.n = 0; c.real = 0; c.score = 0; c.mult = 1; c.t = 0; r.rep = {}; }
@@ -179,7 +179,7 @@ function makePlay(X) {
     if (r.hop) { r.hopN = Math.min(5, r.hopN + 1); r.hopT = 3.5; r.v *= 1 - Math.min(.05, .012 * r.hopN); } // ogni saltello in fila costa un po'
     if (r.real && !gl && r.stun <= 0 && r.mode === 'strada') { r.path.at(r.s, A); if (A.t.y < -.1) { boost(r, .35 + Math.min(.4, -A.t.y), .98); flowUp(r, .08); stat('discesa'); if (mine(r)) { snd('trickland'); X.say('Atterraggio in discesa', 'good'); } } } if (r.real && r.stun <= 0) flowUp(r, .03);
     if (gl && r.stun <= 0) { const ok = Math.abs(r.lv) < 5 && r.vy > -13; combo(r, 'planata', ok ? 'Atterraggio perfetto' : 'Planata', ok ? 260 : 90); boost(r, ok ? 1.1 : .4, ok ? 1.02 : .95); stat(ok ? 'atterraggio+' : 'atterraggio'); if (mine(r)) snd(ok ? 'trickland' : 'land'); }
-    if (r.combo.n && r.stun <= 0) { r.combo.t = .75; if (r.real && X.time - (r.lastTr || -9) < .3) { boost(r, .35, .95, .5); r.en = Math.min(100, r.en + 2); if (mine(r)) snd('trickland'); } }
+    if (r.combo.n && r.stun <= 0) { r.combo.t = .75; if (r.real && X.time - (r.lastTr || -9) < .3) { boost(r, .35, .95, .5); r.en = Math.min(100, r.en + RIC(r) * (2)); if (mine(r)) snd('trickland'); } }
     const w = r.mode === 'acqua' && r.path.ground; if (w && r.real && r.stun <= 0) { const sl = (r.path.ground(r.s + 2.5, r.x, X.time) - r.path.ground(r.s, r.x, X.time)) / 2.5; if (sl < -.035) { boost(r, .55, .97, .6); stat('onda+'); if (mine(r)) snd('trickland'); } else if (sl > .07) { r.v *= .86; stat('onda-'); if (fluidOf(r.zone).caldo) r.heat = Math.min(1, r.heat + .45); } } // atterra sul lato che scende: spinta; di petto: freni
     r.pipe = false; r.airT = 0; r.hop = false; r.real = false; if (mine(r)) { if (w) snd('splash'); else if (hard) snd('land'); bump(hard ? .28 : .08); }
     for (let i = 0; i < (hard ? 9 : 3) * (w ? 2 : 1); i++) { const a = Math.random() * TAU; X.fx.emit(r.w.x, r.w.y - .4, r.w.z, r.f.x * r.v * .6 + Math.cos(a) * 6, w ? 7 : 1.5, r.f.z * r.v * .6 + Math.sin(a) * 6, w ? 0xcff6ff : 0xffffff, .32, .4, w ? 18 : 0); }
@@ -189,12 +189,12 @@ function makePlay(X) {
   function railHop(r) { r.vy = 10.4; r.h += .05; r.rtOk = false; setTrick(r, r.c.sy > .35 ? 'frontflip' : r.c.sy < -.35 ? 'backflip' : ['spin360', 'backflip', 'kickflip', 'barrel', 'frontflip', 'rodeo'][r.tn % 6]); r.trick.dur = .62; r.up = false; r.rjb = 0; r.tm = 0; if (mine(r)) { snd('jump'); X.vib(12); } }
   function railLand(r) {
     if (r.trick) { if (r.trick.t > .72) { doneTrick(r); r.rtOk = true; } else { r.trick = null; r.railN = 0; r.v *= .95; if (mine(r)) { snd('bounce'); bump(.3); } } }
-    if (r.rtOk) { r.railN = Math.min(6, (r.railN || 0) + 1); boost(r, .55 + r.railN * .13, .97 + r.railN * .012, .8); r.en = Math.min(100, r.en + 5); puff(r, 10 + r.railN * 3, [r.d.glow, 0xffd21f, 0xffffff], 10); if (mine(r)) { X.say(r.railN > 1 ? 'Rail turbo x' + r.railN : 'Rail turbo', 'good'); snd('trickland'); X.vib(22); } } r.rtOk = false;
+    if (r.rtOk) { r.railN = Math.min(6, (r.railN || 0) + 1); boost(r, .55 + r.railN * .13, .97 + r.railN * .012, .8); r.en = Math.min(100, r.en + RIC(r) * (5)); puff(r, 10 + r.railN * 3, [r.d.glow, 0xffd21f, 0xffffff], 10); if (mine(r)) { X.say(r.railN > 1 ? 'Rail turbo x' + r.railN : 'Rail turbo', 'good'); snd('trickland'); X.vib(22); } } r.rtOk = false;
     if (r.grind) { const o = GRIND_IDS.indexOf(r.grind.id); r.tn++; let s = grindPick(r.c, r.tn); if (s === o) s = o === 2 ? 3 : 2; r.grind = { id: GRIND_IDS[s], t: 0 }; } if (mine(r)) { snd('grind'); bump(.16); }
   }
   /* mai fermo in una posa: ogni secondo e poco più passa a un'altra scivolata */
   function cambia(r) { const g = r.grind; if (!g || r.rem || g.t < .5 || r.trick) return; const c = r.c, s = c.sy < -.35 ? 4 : c.sy > .35 ? 5 : -1; if (s < 0 || GRIND_IDS[s] === g.id) return; /* non cambia più da solo: solo se lo chiedi */ r.tn++; r.grind = { id: GRIND_IDS[s], t: 0 }; }
-  function grindRun(r, dt) { const g = r.grind; g.t += dt; r.combo.t = .75; r.combo.score += 90 * dt * (has('festa') ? 2 : 1); r.en = Math.min(100, r.en + 9 * dt); cambia(r); const h = r.h - (r.led ? r.led.h || .9 : 0); railTasti(r, h); }
+  function grindRun(r, dt) { const g = r.grind; g.t += dt; r.combo.t = .75; r.combo.score += 90 * dt * (has('festa') ? 2 : 1); r.en = Math.min(100, r.en + RIC(r) * (9 * dt)); cambia(r); const h = r.h - (r.led ? r.led.h || .9 : 0); railTasti(r, h); }
   /* sul rail si salta a raffica: in aria ogni tocco è un altro trick, e un tocco appena prima di ricadere fa ripartire subito il salto */
   function railTasti(r, h) { r.rjb = Math.max(0, (r.rjb || 0) - X.dt); const giu = r.vy < 0 && h < 1.5; if (h > .3) { if (r.c.je && (giu || r.trick && (r.up || r.trick.t >= .6))) r.rjb = .3; else trickInput(r); } else if (r.vy <= 0 && (r.c.je || r.rjb > 0)) { if (r.h > .02) railLand(r); railHop(r); } }
   /* via da terra. real = rampa, onda, molla...: il trick vale turbo; hop = saltello col pulsante */
@@ -218,11 +218,12 @@ function makePlay(X) {
   /* ---------- derapata ----------
      Tieni Derapa e sterza: saltello, il board si mette di traverso e la curva la segue da solo.
      Lo stick stringe o allarga; verso l'interno carica prima. Rilascio = mini turbo. Sterzo opposto deciso = cambio di lato. */
+  const RIC = r => r.human ? .45 : 1; // v3.14: quanto si riempie il tasto Turbo: meno di metà di prima, così la spinta vera arriva dalle derapate
   const DB = [[0, 0, 0], [.8, .96, .8], [1.4, 1.02, 1.15], [2.1, 1.07, 1.6]];
   function startDrift(r, d, keep = 0) { r.drift = d; r.dl = keep; r.dt = 0; r.ds = 0; r.dhop = .26; if (mine(r)) { snd('drift'); X.vib(8); } stat('derapa'); }
   function endDrift(r, pay) {
     const l = Math.min(3, Math.floor(r.dl || 0)), d = r.drift; r.drift = 0; r.dl = 0; if (!d || !pay || l < 1) return;
-    boost(r, ...DB[l], l > 1); r.flick = .42; r.fd = d; r.en = Math.min(100, r.en + l * 3); stat('derapata' + l); if (r.combo.n) r.combo.t = .75; if (mine(r)) { X.say(['', 'Mini turbo', 'Super turbo', 'Ultra turbo'][l], 'good'); snd('driftGo'); snd('pad'); X.vib(12 + l * 8); bump(.1 * l); }
+    boost(r, ...DB[l], l > 1); r.flick = .42; r.fd = d; stat('derapata' + l); if (r.combo.n) r.combo.t = .75; if (mine(r)) { X.say(['', 'Mini turbo', 'Super turbo', 'Ultra turbo'][l], 'good'); snd('driftGo'); snd('pad'); X.vib(12 + l * 8); bump(.1 * l); }
     puff(r, 8 + l * 5, [[0, 0x35d0ff, 0xffb11f, 0xff3fb0][l], 0xffffff], 14);
   }
   function drifting(r, steer, dt, lim) {
@@ -232,7 +233,7 @@ function makePlay(X) {
     if (!c.drift || r.v < 14) return endDrift(r, true); r.dt += dt;
     /* v3.13: chi gioca NON cambia lato da solo: per girare la derapata dall'altra parte si lascia il tasto e la si rifà. I bot sì */ if (!r.human && voglia(r) * r.drift < -.55 && k * r.drift < .004) { r.ds += dt; if (r.ds > .16) { startDrift(r, -r.drift, r.dl * .8); stat('cambio'); return; } } else r.ds = 0;
     if (r.air) return; const a = r.dl | 0, turn = clamp(k * r.drift * 42, 0, 1), inn = clamp(r.x * r.drift / lim, 0, 1);
-    if (r.human) r.en = Math.min(100, r.en + dt * (9 + 9 * turn + 3 * a)); r.dl = Math.min(3, r.dl + dt * (r.human ? /* v3.13: tre livelli che salgono col TEMPO che la tieni (circa 1, 2,2 e 3,7 s sul dritto), più in fretta se stai girando davvero */ [1.3, 1.1, .9][Math.min(2, r.dl | 0)] * (.75 + .5 * turn + .15 * inn * turn) : (r.dl < 1 ? 1.45 : 1) * (.34 + .95 * turn + .45 * inn * turn + .2 * Math.max(0, steer * r.drift) * turn))); if ((r.dl | 0) > a) { stat('livello' + (r.dl | 0)); r.dlT = .3; if (mine(r)) { snd('drift' + (r.dl | 0)); X.vib(10 + 5 * (r.dl | 0)); } }
+    /* v3.14: la derapata NON ricarica il tasto Turbo: il suo premio è solo la spinta quando la lasci */ r.dl = Math.min(3, r.dl + dt * (r.human ? /* v3.13: tre livelli che salgono col TEMPO che la tieni (circa 1, 2,2 e 3,7 s sul dritto), più in fretta se stai girando davvero */ [1.3, 1.1, .9][Math.min(2, r.dl | 0)] * (.75 + .5 * turn + .15 * inn * turn) : (r.dl < 1 ? 1.45 : 1) * (.34 + .95 * turn + .45 * inn * turn + .2 * Math.max(0, steer * r.drift) * turn))); if ((r.dl | 0) > a) { stat('livello' + (r.dl | 0)); r.dlT = .3; if (mine(r)) { snd('drift' + (r.dl | 0)); X.vib(10 + 5 * (r.dl | 0)); } }
   }
 
   /* ---------- cambio di percorso ---------- */
@@ -270,7 +271,7 @@ function makePlay(X) {
      Lo riempiono linee perfette, sfiorate, rialzi, atterraggi puliti; lo svuotano muri e colpi. I bot non ce l'hanno. */
   function flowUp(r, n) { if (!r.human) return; const a = r.flow; r.flow = clamp(r.flow + n, 0, 1); if (a < .8 && r.flow >= .8 && !r.flowOn) { r.flowOn = true; stat('flow'); if (mine(r)) { snd('surface'); X.say('In flow', 'good'); } } }
   function flowStep(r, dt) {
-    if (!r.human) return; r.flow = clamp(r.flow + dt * (r.stun > 0 ? -.8 : r.scr > .05 && !r.wall ? -.35 : r.v > 50 ? .012 : r.v < 40 ? -.06 : 0), 0, 1); if (r.flow < .45) r.flowOn = false; r.en = Math.min(100, r.en + r.flow * .6 * dt); r.dirty = r.scr > .05 || r.stun > 0 ? 1 : Math.max(0, r.dirty - dt);
+    if (!r.human) return; r.flow = clamp(r.flow + dt * (r.stun > 0 ? -.8 : r.scr > .05 && !r.wall ? -.35 : r.v > 50 ? .012 : r.v < 40 ? -.06 : 0), 0, 1); if (r.flow < .45) r.flowOn = false; r.en = Math.min(100, r.en + RIC(r) * (r.flow * .6 * dt)); r.dirty = r.scr > .05 || r.stun > 0 ? 1 : Math.max(0, r.dirty - dt);
     if (!mine(r)) return; const lv = r.flow > .3 || r.boost > 0 && r.flow > .2 ? 1 : 0; if (r.lap < X.laps - 1 && Snd.level && lv !== r.mus && X.time > 8) { r.mus = lv; Snd.level(lv); }
     if (r.flow > .6 && r.v > 40 && Math.random() < dt * 26 * r.flow) { const sd = Math.random() < .5 ? -1 : 1; X.fx.emit(r.w.x + r.rt.x * sd * .7 - r.f.x, r.w.y + .1, r.w.z + r.rt.z * sd * .7 - r.f.z, r.f.x * r.v * .7, 1.5 + Math.random() * 2, r.f.z * r.v * .7, r.flow > .8 ? 0xffe14d : 0xffffff, .3, .5, 0, 2); }
   }
@@ -279,10 +280,10 @@ function makePlay(X) {
     P.apex = []; const N = main.N, K = main.K, w = Math.round(24 / main.ds); for (let i = 0; i < N; i++) { const k = Math.abs(K[i]); if (k < .0155) continue; let top = true; for (let j = -w; j <= w && top; j++) { const q = K[(i + j + N) % N]; if (Math.abs(q) > k || Math.abs(q) === k && j < 0) top = false; } if (!top) continue; const s = i * main.ds, z = zoneOf(main, s, null); if (holeAt(main, s, 0) || z && /glide|drop|railnet|water/.test(z.k)) continue; main.at(s, A); if (A.u.y < .55) continue; P.apex.push({ s, sg: Math.sign(K[i]), k: Math.abs(K[i]), hot: -9 }); }
   }
   function lineStep(r, s0) {
-    if (!r.human || r.path !== main || r.air || r.led || r.grind) return; for (const q of P.apex) { const a = wrap(q.s - s0), b = wrap(q.s - r.s); if (!(a > 0 && b <= 0 && a - b < 6)) continue; const e = r.x * q.sg / limS(main, q.s); if (e > .38 && r.v > (q.k > .018 ? 34 : 44) && e < .96 && r.dirty <= 0) { q.hot = X.now; r.lineN++; { const d = clamp(((q.k || .01) - .01) / .02, 0, 1); boost(r, .45 + d * .75, .98 + d * .05, .8 + d * .4, d > .4); r.en = Math.min(100, r.en + 4 + d * 12); } flowUp(r, .12); stat('linea'); if (mine(r)) { snd('orb', Math.min(5, r.lineN - 1)); snd('scia'); X.vib(10); X.say(r.lineN > 1 ? 'Linea perfetta x' + r.lineN : 'Linea perfetta', 'good'); } puff(r, 8, [0xffe14d, 0xffffff], 9); } else r.lineN = 0; }
+    if (!r.human || r.path !== main || r.air || r.led || r.grind) return; for (const q of P.apex) { const a = wrap(q.s - s0), b = wrap(q.s - r.s); if (!(a > 0 && b <= 0 && a - b < 6)) continue; const e = r.x * q.sg / limS(main, q.s); if (e > .38 && r.v > (q.k > .018 ? 34 : 44) && e < .96 && r.dirty <= 0) { q.hot = X.now; r.lineN++; { const d = clamp(((q.k || .01) - .01) / .02, 0, 1); boost(r, .45 + d * .75, .98 + d * .05, .8 + d * .4, d > .4); r.en = Math.min(100, r.en + RIC(r) * (4 + d * 12)); } flowUp(r, .12); stat('linea'); if (mine(r)) { snd('orb', Math.min(5, r.lineN - 1)); snd('scia'); X.vib(10); X.say(r.lineN > 1 ? 'Linea perfetta x' + r.lineN : 'Linea perfetta', 'good'); } puff(r, 8, [0xffe14d, 0xffffff], 9); } else r.lineN = 0; }
   }
   /* sfiorare un rivale o un ostacolo a tutta: aria e flow */
-  function graze(r, k, x) { if (!r.human || r.nmT > 0 || r.stun > 0 || r.v < 46) return; r.nmT = .9; r.en = Math.min(100, r.en + 3 * k); flowUp(r, .05 * k); stat('sfiorata'); if (mine(r)) { snd('near', clamp(x / 3, -.9, .9)); if (k > 1) X.say('Per un pelo', 'good'); } }
+  function graze(r, k, x) { if (!r.human || r.nmT > 0 || r.stun > 0 || r.v < 46) return; r.nmT = .9; r.en = Math.min(100, r.en + RIC(r) * (3 * k)); flowUp(r, .05 * k); stat('sfiorata'); if (mine(r)) { snd('near', clamp(x / 3, -.9, .9)); if (k > 1) X.say('Per un pelo', 'good'); } }
   /* rialzo: Salto alla fine dello stordimento (parte un ticchettio) e si riparte di slancio. Troppo presto = niente */
   const RISE = .3, GRACE = .16;
   function rise(r) {
@@ -408,7 +409,7 @@ function makePlay(X) {
         if (pipe > .5 && !r.air && out > 4 && go && !stun) { fly(r, 10 + Math.min(8, out * .55), true); r.pipe = true; r.lv = -sd * 3; stat('pipe'); if (mine(r)) { snd('bigair'); X.say('Tocca Salto: trick', 'tip'); } }
         else if (!r.air) {
           if (c.jump && !stun && r.v > 26 && r.wallT < 3) { // parete: tieni Salto sul bordo
-            r.wall = sd; r.wallT += dt; if (!r.wallOn) { r.wallOn = true; combo(r, 'wall', 'Wallride', 90); stat('wallride'); if (mine(r)) snd('wall'); } r.combo.t = .75; r.combo.score += 80 * dt; r.en = Math.min(100, r.en + 7 * dt); spark(r, sd * .8); r.lv = sd * .5;
+            r.wall = sd; r.wallT += dt; if (!r.wallOn) { r.wallOn = true; combo(r, 'wall', 'Wallride', 90); stat('wallride'); if (mine(r)) snd('wall'); } r.combo.t = .75; r.combo.score += 80 * dt; r.en = Math.min(100, r.en + RIC(r) * (7 * dt)); spark(r, sd * .8); r.lv = sd * .5;
           } else if (r.human) { /* bordo: ci si struscia, non ci si pianta. Un tocco all'impatto secondo quanto era deciso, poi velocità che cala finché resti a contatto; lo sterzo verso l'interno stacca subito */
             if (out > 3 && !(r.urtoT > X.time) && r.star <= 0) { const k = clamp((out - 3) / 20, 0, 1); r.v *= 1 - .04 * k; r.urtoT = X.time + .5; stat('urto'); if (k > .7) endDrift(r, false); if (mine(r)) { snd(wat ? 'splash' : 'bump'); X.vib(6 + 8 * k | 0); } spark(r, sd * .8, 2 + 4 * k | 0); }
             if (out > 0) r.lv = damp(r.lv, 0, 16, dt); r.edgeT += dt; r.boost = Math.max(0, r.boost - dt * .4); r.v -= Math.max(0, r.v - 40) * 1.1 * dt; /* v3.8: rallenta un pochino e basta, 50 -> circa 45 */ if (!wat) r.scr = .12; spark(r, sd * .8, 1);
@@ -450,7 +451,7 @@ function makePlay(X) {
       if (d) { const q = track.nextRail ? track.nextRail(p, r.s, d) : null, k = pathOf(q); if (k && k !== p) { const s = clamp(q !== k && q.s != null ? q.s : r.s / p.len * k.len, 0, k.len - 6), h = r.h; X.switchTo(r, k, s, 0, h); r.xf = .55; r.vy = 8.2; combo(r, 'salto' + (r.tn & 1), 'Cambio rail', 110); r.tn++; stat('cambiorail'); } else if (X.time - r.netX < 1.6) { r.fall = true; r.vy = 6; drop(r); r.trick = null; } else { r.netX = X.time; r.v *= .92; r.off.addScaledVector(A.r, d * 1.6); X.fx.burst(r.w, 8, [0xffffff, r.d.glow], 8, .3, .4, 6); if (mine(r)) snd('bounce'); stat('aggancio'); } }
     }
     c.je = false; if (r.fall) return;
-    if (r.h > 0 || r.vy > 0) { r.vy -= 19 * dt; r.h += r.vy * dt; if (r.h <= 0) { r.h = 0; r.vy = 0; railLand(r); } } else if (r.grind) { r.grind.t += dt; cambia(r); r.combo.score += 60 * dt; r.en = Math.min(100, r.en + 6 * dt); }
+    if (r.h > 0 || r.vy > 0) { r.vy -= 19 * dt; r.h += r.vy * dt; if (r.h <= 0) { r.h = 0; r.vy = 0; railLand(r); } } else if (r.grind) { r.grind.t += dt; cambia(r); r.combo.score += 60 * dt; r.en = Math.min(100, r.en + RIC(r) * (6 * dt)); }
     runTrick(r, dt); r.combo.t = Math.max(r.combo.t, .5);
   }
   const TIMERS = ['botT', 'stun', 'inv', 'shield', 'boost', 'star', 'mag', 'slow', 'jcd', 'ink', 'flick', 'dhop', 'hopT', 'actT', 'wvT', 'dlT', 'hitT', 'nmT', 'recG', 'surfT', 'carT'];
@@ -470,7 +471,7 @@ function makePlay(X) {
     q = Math.min(q, (top - r.h) * 3); q = Math.max(q, (1.7 - r.h) * 4); if (end > 0 && end < 62) q = lerp(q, clamp((2.6 - r.h) / Math.max(.3, end / Math.max(30, r.v)), -24, 6), smooth(1 - end / 62));
     r.vy = damp(r.vy, q, r.flap > .3 ? 2.2 : 9.5, dt); r.h = clamp(r.h + r.vy * dt, .6, top + 4); r.airT += dt;
     r.aero = clamp(r.aero + ((r.vy < 0 ? -r.vy * .75 : -r.vy * .3) - r.aero * .55) * dt, -4, 16); if (r.human && r.fermo > 1.2 && !r.dive) r.aero = Math.max(-16, r.aero - 20 * dt); // chi non guida plana piano e resta indietro
-    for (const g of P.rings) { const d = wrap(g.s - r.s); if (d < .5 && d > -2.5 && Math.abs(g.x - r.x) < g.r && Math.abs(g.h - r.h - .8) < g.r && r.rg !== g.i) { r.rg = g.i; r.rgT = X.time; boost(r, .75, .99, .8); r.en = Math.min(100, r.en + 4); stat('anello'); g.hot = X.now; if (g.o) g.o.hot = X.now; puff(r, 10, [0xffd21f, 0xffffff]); if (mine(r)) { snd('ring', g.i % 6); X.vib(10); } } }
+    for (const g of P.rings) { const d = wrap(g.s - r.s); if (d < .5 && d > -2.5 && Math.abs(g.x - r.x) < g.r && Math.abs(g.h - r.h - .8) < g.r && r.rg !== g.i) { r.rg = g.i; r.rgT = X.time; boost(r, .75, .99, .8); r.en = Math.min(100, r.en + RIC(r) * (4)); stat('anello'); g.hot = X.now; if (g.o) g.o.hot = X.now; puff(r, 10, [0xffd21f, 0xffffff]); if (mine(r)) { snd('ring', g.i % 6); X.vib(10); } } }
   }
   function finishStep(r, dt, go) {
     const p = r.path; let p2 = p;
@@ -527,10 +528,10 @@ function makePlay(X) {
     let tot = 0; const w = ITEM_IDS.map(id => { const [a, b, c] = ITEM_W[id]; let v = q < .5 ? lerp(a, b, q * 2) : lerp(b, c, q * 2 - 1); if (id === 'nuvola' && st || r.pl === n && c === 0 || r.pl === 1 && !a) v = 0; if (id === r.lastI) v *= .25; tot += v; return v; });
     let k = Math.random() * tot; for (let i = 0; i < w.length; i++) if ((k -= w[i]) <= 0 && w[i]) return ITEM_IDS[i]; return 'scudo';
   }
-  function give(r, gold) { const id = draw_(r, gold); r.lastI = id; if (!r.item) { r.item = id; r.itemN = id === 'turbo3' ? 3 : 1; } else if (!r.item2) r.item2 = id; else { r.en = Math.min(100, r.en + 12); return; } stat('presa:' + id); if (!r.human) r.ai.it = 1 + Math.random() * 4 * MINDS[r.i % 8][3] + 1; if (mine(r)) { snd('box'); X.hudItem(); } }
+  function give(r, gold) { /* v3.14: un oggetto solo alla volta. Se ne hai già uno ti tieni quello */ if (r.item) return; const id = draw_(r, gold); r.lastI = id; r.item = id; r.itemN = id === 'turbo3' ? 3 : 1; stat('presa:' + id); if (!r.human) r.ai.it = 1 + Math.random() * 4 * MINDS[r.i % 8][3] + 1; if (mine(r)) { snd('box'); X.hudItem(); } }
   function openBox(r, b) {
     b.t = 5; X.fx.burst(r.w, b.k === 2 ? 20 : 10, [0xffd21f, 0xff5436, 0xffffff], 9, .5, .4, 6, va.copy(r.f).multiplyScalar(r.v * .8)); if (r.rem) return;
-    give(r, b.k === 2); if (b.k === 1 || has('doppi')) give(r); if (b.k === 2) { boost(r, .8, 1.02); if (!r.item2) give(r, true); }
+    give(r, b.k === 2); if (b.k === 2) boost(r, .8, 1.02);
   }
   function ahead(r, max = 1e9) { let t = null, bd = max; for (const q of X.riders) { const d = q.prog - r.prog; if (q !== r && !q.fin && d > 2 && d < bd) { bd = d; t = q; } } return t; }
   const pi = r => track.paths.indexOf(r.path), rnd2 = v => +v.toFixed(1), pt = (r, o = 2.3) => vc.copy(r.w).addScaledVector(r.u, o);
@@ -548,7 +549,7 @@ function makePlay(X) {
     else if (it === 'tamburo') { ev({ k: 'i', r: r.i }); drum(r); }
     else if (it === 'nuvola') { let n = 0; for (const q of [...X.riders].filter(q => q !== r && !q.fin && q.prog > r.prog).sort((a, b) => a.prog - b.prog)) if (n < 3) { n++; storm(r, q); ev({ k: 'l', r: r.i, g: q.i }); } if (!n) boost(r, 1.2, 1); m && snd('storm'); }
     else if (it === 'stella') { r.star = 5; ev({ k: 'u', r: r.i, y: it }); r.v = Math.min(79, r.v + 12); m && snd('star'); }
-    if (spent) { stat('usa:' + it); r.item = r.item2; r.item2 = null; r.itemN = r.item === 'turbo3' ? 3 : 1; }
+    if (spent) { stat('usa:' + it); r.item = null; r.itemN = 1; }
     if (m) X.hudItem();
   }
   /* temporale: la nuvola ti sta sopra 2,2 secondi con il cerchio che si stringe, poi il fulmine. In aria non ti prende */
@@ -577,7 +578,7 @@ function makePlay(X) {
     const R = X.riders, me = X.me; lead = null; for (const r of R) if (!r.fin && (!lead || r.prog > lead.prog)) lead = r; let push = 0; actorsAt(X.time);
     for (let i = 0; i < R.length; i++) {
       const a = R[i], wa = a.mode === 'acqua'; a.slipT = 0;
-      if (!a.fin && !a.fall) for (const b of P.boxes) if (b.t <= 0 && b.path === a.path && Math.abs(b.s - a.s) < 2.6 && Math.abs(boxX(b) - a.x) < 1.95 && Math.abs(a.h - (b.gl ? a.h : b.h)) < 3) openBox(a, b);
+      if (!a.fin && !a.fall && !a.item) for (const b of P.boxes) if (b.t <= 0 && b.path === a.path && Math.abs(b.s - a.s) < 2.6 && Math.abs(boxX(b) - a.x) < 1.95 && Math.abs(a.h - (b.gl ? a.h : b.h)) < 3) openBox(a, b);
       for (let j = 0; j < R.length; j++) if (j !== i) {
         const b = R[j]; if (a.path !== b.path) continue; let d = b.s - a.s; if (a.path === main) d = wrap(d); const dx = b.x - a.x; if (d > 44 || d < -6) continue;
         if (d > 3.5 && d < (wa ? 44 : 36) && Math.abs(dx) < (wa ? 3.4 : 2.4) && Math.abs(a.h - b.h) < 4 && b.v > 34 && (!a.air || a.glide)) a.slipT = 1; // sull'acqua la scia si cavalca: più larga e più lunga
@@ -588,14 +589,14 @@ function makePlay(X) {
           if (j > i && push < 6 && Math.abs(dx) < 1.35 && Math.abs(d) < 2 && a.path.kind !== 'rail' && !a.led && !b.led) { push++; const s = dx >= 0 ? 1 : -1, pu = (1.35 - Math.abs(dx)) * .5; if (!a.rem) { a.x -= s * pu * .6; a.lv -= s * 2.2; } if (!b.rem) { b.x += s * pu * .6; b.lv += s * 2.2; } const ab = a.boost > 0, bb = b.boost > 0; if (ab !== bb) { const l = ab ? b : a; if (!l.rem) l.v *= 1 - 1.2 * dt; } if ((a === me || b === me) && X.now - (me.bt || 0) > .3) { me.bt = X.now; snd('bump'); bump(.2); X.fx.burst(va.addVectors(a.w, b.w).multiplyScalar(.5), 8, [0xffd21f, 0xffffff], 10, .35, .3, 10, vb.copy(me.f).multiplyScalar(me.v)); } }
         }
       }
-      const full = a.slip >= 1; a.slip = clamp(a.slip + (a.slipT ? dt * (has('scia') ? 2 : wa ? 1.3 : .95) : -dt * 1.1), 0, 1); if (a.slip >= 1 && !a.slipB) { a.slipB = true; if (a === me) snd('scia'); } if (full && !a.slipT && a.slipB && !a.rem && X.time - (a.slipK || -99) > 13) { a.slipB = false; a.slipK = X.time; boost(a, has('scia') ? 1.3 : .85, 1); stat('fionda'); if (a === me) X.say('Fionda', 'good'); } if (a.slip <= 0) a.slipB = false; if (a.slipT && !a.rem) a.en = Math.min(100, a.en + dt * 1.5);
+      const full = a.slip >= 1; a.slip = clamp(a.slip + (a.slipT ? dt * (has('scia') ? 2 : wa ? 1.3 : .95) : -dt * 1.1), 0, 1); if (a.slip >= 1 && !a.slipB) { a.slipB = true; if (a === me) snd('scia'); } if (full && !a.slipT && a.slipB && !a.rem && X.time - (a.slipK || -99) > 13) { a.slipB = false; a.slipK = X.time; boost(a, has('scia') ? 1.3 : .85, 1); stat('fionda'); if (a === me) X.say('Fionda', 'good'); } if (a.slip <= 0) a.slipB = false; if (a.slipT && !a.rem) a.en = Math.min(100, a.en + RIC(a) * (dt * 1.5));
       if (a.rem || a.fall) continue;
       for (const e of P.ents) { if (e.path !== a.path || e.o === a || e.age < .25) continue; let d = e.s - a.s; if (a.path === main) d = wrap(d); if (Math.abs(d) < 5 && Math.abs(e.x - a.x) < 4 && a.h < 4.5 && a.star <= 0 && !a.fin && !(a.smk > X.time)) { a.smk = X.time + 4; if (a.shield > 0) { a.shield = 0; if (mine(a)) snd('block'); continue; } a.ink = 1.2; a.v *= .86; stat('hit:fumo'); mark(e.o, a, 'fumo'); if (mine(a)) snd('ink'); } }
       if (X.st !== 'count' && !a.fin) { hazards(a); actors(a); }
     }
     for (const b of P.boxes) if (b.t > 0) b.t -= dt; for (let i = P.ents.length - 1; i >= 0; i--) { const e = P.ents[i]; e.age += dt; if ((e.t -= dt) <= 0) P.ents.splice(i, 1); } for (let i = P.hits.length - 1; i >= 0; i--) if ((P.hits[i].t -= dt) <= 0) P.hits.splice(i, 1);
     shots(dt);
-    for (let i = P.drones.length - 1; i >= 0; i--) { const d = P.drones[i], t = d.tg; if ((d.t -= dt) > 0) continue; P.drones.splice(i, 1); d.zap = .22; P.hits.push({ bolt: t, t: .25, col: 0xfff6b0 }); FXS('fulmine', t.w, { vel: va.copy(t.f).multiplyScalar(t.v), rt: t.rt, u: t.u, f: t.f }); if (mine(t)) snd('zap'); if (t.rem || t.fin) continue; if (t.air && t.h - ground(t) > .75 || t.glide && Math.abs(t.lv) > 7 || t.path.kind === 'rail' && t.h > .4) { say(t, 'Schivato'); if (mine(t)) snd('dodge'); t.en = Math.min(100, t.en + 15); stat('schivata'); } else hurt(t, 'nuvola', d.o); }
+    for (let i = P.drones.length - 1; i >= 0; i--) { const d = P.drones[i], t = d.tg; if ((d.t -= dt) > 0) continue; P.drones.splice(i, 1); d.zap = .22; P.hits.push({ bolt: t, t: .25, col: 0xfff6b0 }); FXS('fulmine', t.w, { vel: va.copy(t.f).multiplyScalar(t.v), rt: t.rt, u: t.u, f: t.f }); if (mine(t)) snd('zap'); if (t.rem || t.fin) continue; if (t.air && t.h - ground(t) > .75 || t.glide && Math.abs(t.lv) > 7 || t.path.kind === 'rail' && t.h > .4) { say(t, 'Schivato'); if (mine(t)) snd('dodge'); t.en = Math.min(100, t.en + RIC(t) * (15)); stat('schivata'); } else hurt(t, 'nuvola', d.o); }
   }
   function shots(dt) {
     for (let i = P.shots.length - 1; i >= 0; i--) {
@@ -659,7 +660,7 @@ function makePlay(X) {
   function think(r, dt, D) {
     const a = r.ai, c = r.c, p = r.path, M_ = MINDS[r.i % 8], me = X.me, gap = me ? r.prog - me.prog : 0; p.at(r.s, A); p.at(r.s + 22, B); c.je = false; c.sy = 0; c.sd = undefined;
     const wave = 1 + Math.sin(X.time * .16 + r.i * 2.1 + P.seed % 7) * .026, lim = limS(p, r.s + 10), W = lim - .5; // giornate sì e no: la classifica si muove
-    a.k = r.human ? 1 : D.k * wave * (BOT_K[track.def.id] || 1) * (D.raw ? 1 : gap > 60 ? /* aspettano poco, e solo chi guida */ lerp(1, D.b < .4 ? .93 : .97, clamp((gap - 60) / 200, 0, 1) * Math.min(1, (me.att ?? 1) * 1.5)) : gap < -40 ? lerp(1, D.b < .4 ? 1.15 : 1.08, clamp((-gap - 40) / (D.b < .4 ? 110 : 180), 0, 1)) : 1) * (lead && lead !== r ? 1 + clamp((lead.prog - r.prog - 30) / 900, 0, .05) : .99);
+    a.k = r.human ? 1 : D.k * .984 /* v3.14: chi gioca ricarica meno turbo, i rivali scendono uguale */ * wave * (BOT_K[track.def.id] || 1) * (D.raw ? 1 : gap > 60 ? /* aspettano poco, e solo chi guida */ lerp(1, D.b < .4 ? .93 : .97, clamp((gap - 60) / 200, 0, 1) * Math.min(1, (me.att ?? 1) * 1.5)) : gap < -40 ? lerp(1, D.b < .4 ? 1.15 : 1.08, clamp((-gap - 40) / (D.b < .4 ? 110 : 180), 0, 1)) : 1) * (lead && lead !== r ? 1 + clamp((lead.prog - r.prog - 30) / 900, 0, .05) : .99);
     a.t -= dt; if (a.t <= 0) { a.t = 1.4 + Math.random() * 2.4; a.x = (Math.random() * 2 - 1) * M_[4]; }
     let tx = a.x * (p === main ? 1 : .35) + clamp(B.k * 200, -.5, .5) * W, press = false; a.want = null;
     if (r.glide) {
@@ -669,7 +670,7 @@ function makePlay(X) {
     }
     if (p === main) {
       for (let i = 0; i < p.kids.length; i++) { const k = p.kids[i], d = wrap(k.s0 - r.s); if (d < -190 || d > 130 || !kidOpen(k, r)) continue; const key = r.lap + ':' + i; if (a.plan[key] == null) a.plan[key] = Math.random() < (k.secret ? .12 : r.human ? .8 : k.kind === 'rail' ? .3 + M_[1] * .4 : .2 + D.b * .2 + M_[2] * .25); if (!a.plan[key]) continue; if (d > 0) { tx = clamp(k.x0 || 0, -W, W); a.want = k; if (k.kind === 'high') press = p.ramps.some(q => { const e = wrap(q.s - r.s); return e > 0 && e < 55; }); } else if (d > -60 && near(k, r.s, nr) && nr.y < 1.4 && Math.abs(nr.x) < lim + 2.5) { tx = clamp(nr.x, -W, W); a.want = k; } }
-      if (!r.item2) for (const b of P.boxes) if (b.t <= 0 && b.path === p) { const d = wrap(b.s - r.s); if (d > 5 && d < 52 && Math.abs(boxX(b) - tx) < 3.6 && !a.want) { tx = boxX(b); break; } }
+      if (!r.item) for (const b of P.boxes) if (b.t <= 0 && b.path === p) { const d = wrap(b.s - r.s); if (d > 5 && d < 52 && Math.abs(boxX(b) - tx) < 3.6 && !a.want) { tx = boxX(b); break; } }
       for (const q of P.props) { const d = wrap(q.s - (q.len || 12) - r.s); if (d > 4 && d < 60 && Math.abs((q.x || 0) - tx) < 4 && !a.want) tx = M_[1] > .45 ? q.x || 0 : tx; }
       for (const z of P.haz) { const d = wrap(z.s - r.s); if (d < 1 || d > 62) continue; hazState(z, X.time + d / Math.max(30, r.v), hz); if (z.k === 'geyser') { if (M_[1] > .5 && hz.on) tx = hz.x; continue; } if (!hz.on && z.k !== 'gate') continue; tx = around(tx, hz.x, z.k === 'gate' ? 5.6 : (z.w || HAZ[z.k].w) + 1.4, r.x, W); if (z.k === 'spinner' && Math.abs(r.x - hz.x) < 7) press = d > r.v * .16; }
       for (const q of P.acts) if (q.hit !== 'none' && q.hit !== 'launch') for (let i = 0; i < q.n; i++) { if (q.c[i * 4 + 3] < .05) continue; let d = wrap(q.c[i * 4] - r.s); if (d < -4 || d > 80) continue; if (q.pp[i] !== p) continue; const o = act(q, i, X.time + Math.max(0, d) / Math.max(30, r.v)); d = wrap(o.s - r.s); if (d < 0 || d > 62 || o.h > 3.5) continue; tx = around(tx, o.x, q.r * (typeof o.sc === 'number' ? o.sc : 1) + 1.5, r.x, W); }
@@ -717,7 +718,7 @@ function makePlay(X) {
   }
   function reset(seed) {
     seed = (seed >>> 0) || 1; P.seed = seed; P.fresh = true; const R = rng(seed); R(); P.ev = EVENTS[0]; P.ents = []; P.shots.length = 0; P.drones.length = 0; P.hits = []; P.stats = {}; P.myTricks = 0; stormT = -99; lead = null; idN = 0; P.boxes = []; sync(); if (mech && mech.reset) mech.reset();
-    const bad = s => { const z = zoneOf(main, s, null); return holeAt(main, s, 0) || z && (z.k === 'glide' || z.k === 'drop' || z.k === 'railnet'); }, free = s => !bad(s) && !P.haz.some(z => Math.abs(wrap(z.s - s)) < 9), add = (path, s, x, k, h = 0, mv = 0) => P.boxes.push({ path, s, x, x0: x, k, h, mv, ph: R() * TAU, t: 0 });
+    const bad = s => { const z = zoneOf(main, s, null); return holeAt(main, s, 0) || z && (z.k === 'glide' || z.k === 'drop' || z.k === 'railnet'); }, free = s => !bad(s) && !P.haz.some(z => Math.abs(wrap(z.s - s)) < 9), add = (path, s, x, k, h = 0, mv = 0) => P.boxes.push({ path, s, x, x0: x, k: k === 1 ? 0 : k /* niente casse doppie: l'oggetto è uno solo */, h, mv, ph: R() * TAU, t: 0 });
     if (X.mode !== 'time' && mod() !== 'purezza') {
       (track.def.boxes || []).forEach(u => { let s = main.sOf(Array.isArray(u) ? u[0] : u) + (R() - .5) * 24; for (let n = 0; n < 40 && !free(s); n++) s = (s + 5) % L; const w = hwS(main, s), n = w < 7 ? 2 : w > 14 ? 4 : 3, st = Math.min(4, (w * 2 - 4) / n), mv = R() < (has('caos') ? .95 : .3) ? st * .5 + R() * st * .5 : 0, dbl = R() * n | 0, sh = (R() - .5) * 2; for (let j = 0; j < n; j++) add(main, (s + (R() < .3 ? (j % 2) * 5 : 0) + L) % L, clamp((j - (n - 1) / 2) * st + sh, -w + 1.4, w - 1.4), 0, 0, 0); });
       for (const k of main.kids) if (k.kind !== 'rail') add(k, k.len * (.45 + R() * .15), (R() - .5) * 4 * clamp(k.hw / 5, .3, 1), 0);
