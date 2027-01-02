@@ -298,14 +298,14 @@ c=mix(c,fl.rgb,fl.a);c+=(h1(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(clamp(c,
   function spawn(kind, p, o = pO) { const f = SP[kind]; if (!f) return; const g = { col: o.col, vel: o.vel, k: o.k, r: o.r, rt: o.rt || sR, u: o.u || UPV, f: o.f || sF }; f(p, g, o.col == null ? 0xffffff : o.col, o.k || 1, o.vel || null); }
 
   /* ---------- fiamme e derapata disegnate: una striscia agganciata al board, uguale a ogni frequenza di fotogrammi ---------- */
-  const JN = 14; let J, jn = 0; const ja = new V3();
+  const JN = 20; let J, jn = 0; const ja = new V3();
   function jetMesh() {
     J = inst({ iP: 3, iD: 3, iS: 3, iC: 4, iQ: 2 }, JN, new THREE.ShaderMaterial({
       ...NOR, side: THREE.DoubleSide, uniforms: { t: U(0) }, vertexShader: 'attribute vec3 iP,iD,iS;attribute vec4 iC;attribute vec2 iQ;varying vec4 c;varying vec2 p,k;void main(){c=iC;k=iQ;p=vec2(position.x*.5+.5,position.y);vec4 m=viewMatrix*vec4(iP+iD*p.x+iS*p.y,1.);c.a*=smoothstep(1.8,3.6,-m.z);gl_Position=projectionMatrix*m;}',
       fragmentShader: `varying vec4 c;varying vec2 p,k;uniform float t;${N2}void main(){vec3 q=c.rgb;float a=0.;
-if(k.x<.5){float x=p.x/max(k.y,.05);if(x>1.)discard;float y=abs(abs(p.y)-.5)*2.;float wv=.10*sin(x*15.-t*34.)+.05*sin(x*31.-t*53.+sign(p.y)*2.);float w=smoothstep(-.06,.16,x)*pow(max(1.-x,0.),.62)*(.86+wv);
-float e=fwidth(y)*1.2+.01;a=smoothstep(w,w-e,y);if(a<.02)discard;float m=smoothstep(w*.72-x*.12,w*.72-x*.12-e,y),h=smoothstep(w*.40-x*.22,w*.40-x*.22-e,y);float dm=smoothstep(.34,.26,y*1.3+abs(fract(x*4.5-t*3.)-.5)*.9)*step(.18,x)*step(x,.8);
-q=mix(q*q*.75+q*.12,q*1.05,m);q=mix(q,mix(q,vec3(1.,.97,.88),.82),max(h,dm*.8));a*=mix(.8,.97,m);}
+if(k.x<.5){float x=p.x,s=k.y;float wb=x*x*(.16*sin(x*7.-t*19.+s*5.)+.09*sin(x*13.-t*31.+s*9.)),pw=.5*smoothstep(-.05,.10,x)*pow(max(1.-x,0.),.75)*(1.+.10*sin(t*27.-x*9.+s*7.))+.0001;
+float d=abs(p.y+wb)/pw,bd=smoothstep(1.,.45,d),co=smoothstep(.62,.05,d)*smoothstep(.72,.05,x),hl=exp(-pow(abs(p.y+wb*.7)/(pw+.22),2.)*3.2)*smoothstep(1.,.35,x)*smoothstep(-.02,.1,x)*(1.-smoothstep(.75,1.,abs(p.y)));
+a=max(bd*smoothstep(1.,.62,x)*.98,hl*.34);if(a<.01)discard;q=mix(q*1.25,vec3(1.15,1.13,1.08),co*.9);}
 else{float L=k.x;vec2 g=vec2(p.x,p.y*.62);float r=length(g),an=atan(g.y,g.x);float n=L<1.5?3.:5.;if(L>2.5)an+=.10*(abs(fract(r*5.5)-.5)*2.-.5);float s=an*n/1.35+.5,id=floor(s),b=abs(fract(s)-.5)*2.,tk=floor(t*18.);float ln=(.62+.36*h1(vec2(id,tk)))*(1.-.13*abs(id));
 if(abs(id)>(n-1.)*.5||r>ln)discard;float w=(L<1.5?.62:.86)*(1.-r/ln)*smoothstep(-.12,.2,r);float e=.10;a=smoothstep(w+e,w,b);if(a<.02)discard;float co=smoothstep(w*.5+e,w*.5,b)*smoothstep(ln*.8,ln*.45,r);q=mix(q*q*.7+q*.2,q*1.08,smoothstep(w*.9,w*.6,b));q=mix(q,vec3(1.,.98,.92),co*.85);if(L>1.5){vec2 z=g-vec2(.12,0.);float st=abs(z.x)*abs(z.y);q=mix(q,vec3(1.),smoothstep(.0012,.0004,st)*smoothstep(.2,.08,length(z)));}}
 gl_FragColor=vec4(q,a*c.a);${OUT}}` }), 5.2); J.g.instanceCount = 0; J.m.visible = false;
@@ -315,7 +315,9 @@ gl_FragColor=vec4(q,a*c.a);${OUT}}` }), 5.2); J.g.instanceCount = 0; J.m.visible
     r._jb = damp(r._jb || 0, r.boost > 0 ? 1 : 0, r.boost > 0 ? 16 : 7, dt); const wl = r.path.kind === 'rail' ? .2 : .1;
     /* il livello della derapata colora il turbo: fiamma che cresce mentre carichi, e dello stesso colore quando la lasci */
     if (r.drift) { r._pd = clamp(r.dl | 0, 0, 3); r._tl = 0; } else { if (r._pd) { r._tl = r._pd; r._pd = 0; r._tt = .3; } if (r._tt > 0) r._tt -= dt; else if (!(r.boost > 0) && r._jb < .05) r._tl = 0; }
-    /* v3.14: qui non si disegna più nessuna fiamma. Ce n'è una sola, quella degli ugelli (rider.js), che cresce e cambia colore: niente doppioni, e in acqua resta attaccata alla tavola */
+    /* v3.15: la fiamma è morbida e luminosa, una per ugello. Posizione e verso li dà lo scheletro della tavola (RiderMesh.ugello), quindi segue ogni movimento, anche in acqua e nei trick. I coni del modello restano solo nei menu e da lontano */
+    const M = r.mesh; if (!M || !M.ugello || !M.fz || !M.root.visible || jn + 2 > JN) return; r._jt = 3; const l = r.drift ? clamp(r.dl | 0, 0, 3) : r._tl || 0, pu = r.drift && r.dlT > 0 ? r.dlT / .3 : 0, col = l ? DC[l] : r.d.glow;
+    for (let n = 0; n < 2; n++) { M.ugello(n, w, y3); y3.multiplyScalar(M.fz[0] * 1.2); v.copy(cam.position).sub(w); ja.crossVectors(y3, v).normalize().multiplyScalar(.27 * M.fz[1] * (1 + pu * .35)); jetPut(w, y3, ja, col, 1, 0, n + (r.i || 0) * .37); }
   }
   function jetsEnd() { J.m.visible = jn > 0; J.g.instanceCount = jn; J.m.material.uniforms.t.value = now % 60; if (jn) for (const k in J.A) J.A[k].needsUpdate = true; jnL = jn; }
   let jnL = 0;
