@@ -40,8 +40,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/game.js": {
-  "hash": "58c5c32ae7ea9bbf4fc489853bd70179",
-  "size": 53581,
+  "hash": "ef3eb299d0eda5f43788b3e95e669fba",
+  "size": 53740,
   "type": "text/javascript; charset=utf-8"
  },
  "/garage.js": {
@@ -65,8 +65,8 @@
   "type": "image/png"
  },
  "/index.html": {
-  "hash": "d98dcd6f237c997bd35919eff8610f3e",
-  "size": 81694,
+  "hash": "867209aaa34368cc3fe3cc830239039f",
+  "size": 81706,
   "type": "text/html; charset=utf-8"
  },
  "/intro.js": {
@@ -480,8 +480,8 @@
   "type": "text/javascript; charset=utf-8"
  },
  "/rider.js": {
-  "hash": "d668ca43e474b9341a29a501d5b0c31d",
-  "size": 125104,
+  "hash": "386ee958dc9db26460887566e1952d73",
+  "size": 125160,
   "type": "text/javascript; charset=utf-8"
  },
  "/room.js": {

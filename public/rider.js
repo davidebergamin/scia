@@ -555,7 +555,7 @@ class RiderMesh {
     if (CH.A) this.soft(0, bCA, CH.A, F, dt, hq, cq, kq, hip, cp, hp, sp); if (CH.B) this.soft(5, bCB, CH.B, F, dt, hq, cq, kq, hip, cp, hp, sp); if (CH.C) this.soft(13, bCC, CH.C, F, dt, hq, cq, kq, hip, cp, hp, sp);
     if (CH.J.on) for (let k = 0; k < 2; k++) this.flap(9 + k * 2, bJ + k, F, dt, hq, hip, sp);
     /* ---- faccia ---- */
-    s.blink -= dt; if (s.blink < -.12) s.blink = 1.4 + Math.random() * 3; const fc = win || en === 'laugh' || en === 'wave' || en === 'dance' ? 3 : en === 'lose' || hitting ? 1 : (en === 'flex' || TR || bo > .5 || ad > .5 || s.uk) ? 2 : s.blink < 0 ? 1 : 0; this.uF.set((fc % 2) * .25, -(fc >> 1) * .5); this.uH.value = hitting ? Math.max(0, .7 - s.hitT * 5) : 0; this.first = false;
+    s.blink -= dt; if (s.blink < -.12) s.blink = 1.4 + Math.random() * 3; const fc = win || en === 'laugh' || en === 'wave' || en === 'dance' ? 3 : en === 'lose' || hitting ? 1 : (en === 'flex' || TR || bo > .5 || ad > .5 || s.uk) ? 2 : s.blink < 0 ? 1 : 0; this.uF.set((fc % 2) * .25, -(fc >> 1) * .5); this.uH.value = Math.max(hitting ? Math.max(0, .7 - s.hitT * 5) : 0, (o.inv || 0) * (.14 + .1 * Math.sin(t * 11))); this.first = false;
   }
   /* ali: tre pezzi per lato. 0 -> 1 in circa .35 s: esce il braccio, si apre il pannello, scatta la punta */
   wings(bq, bp, L, lift, t) {
